@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Generate Example 2: Multi-Scale Brain MRI Segmentation U-Net (Layout B: Left Macro + Right Micro).
+"""Generate Example 2: 3D Hybrid CNN-Transformer U-Net with Deep Supervision (Layout B — MICCAI Oral Grade).
 
-Classic MICCAI-style medical image segmentation architecture showcasing:
-  - Left Panel (a): Real axial FLAIR Brain MRI -> Physical Hourglass Encoder-Decoder U-Net morphology
-    (stepped 3D resolution slabs HxW -> H/2 -> H/4 bottleneck -> H/2 -> HxW with horizontal Skip Connections ⊕)
-    -> Predicted Lesion Mask & 3D Volume Output.
-  - Right Panel (b): Unboxed Attention Skip-Gate Diagram + Intuitive Overlapping Venn Dice Loss Geometry
-    (Pred M̂ ∩ GT M*) + generous 16.4 px borderless segmentation objective strip.
-  - 100% pure-vector SVG (zero <filter> tags) + 1 realistic FLAIR Brain MRI slice, calibrated to 1080 x 506 px.
+Rich, publication-grade classic medical segmentation architecture showcasing:
+  - Left Panel (a): Real axial FLAIR Brain MRI -> 4-Scale Hybrid Hourglass Pyramid
+    (3D Conv Enc-1 H×W -> Enc-2 H/2 -> Enc-3 H/4 -> Shifted-Window ViT Bottleneck H/8 -> Dec-3 -> Dec-2 -> Dec-1)
+    with 3 Attention Skip Bridges (⊕) AND Multi-Scale Deep Supervision taps (ŷ₃, ŷ₂, ŷ₁)
+    -> Right Teal Column showing (1) Glowing Lesion Mask Overlay, (2) Epistemic Uncertainty Halo, (3) 3D Volume.
+  - Right Panel (b): Spatial-Channel Skip Gate (with residual bypass ⊕) + Region Dice & Hausdorff Boundary Distance
+    Geometry (M̂ ∩ M* & d_H(∂M̂, ∂M*)) + Deep Supervision Multi-Scale Loss Strip.
+  - 100% pure-vector SVG (zero <filter> tags) + 1 realistic FLAIR Brain MRI slice, calibrated to 1080 x 512 px.
 """
 from __future__ import annotations
 
@@ -24,7 +25,6 @@ from svg_primitives import (  # noqa: E402
     icon_flame,
     icon_medical_cross,
     icon_owl,
-    icon_snowflake,
     op_circle,
     standard_defs,
 )
@@ -37,14 +37,14 @@ def _img_data_uri(path: Path) -> str:
 
 
 def res_slab(x: float, y: float, w: float, h: float, fill: str, stroke: str, lbl: str, sub_txt: str = "") -> str:
-    """Draw a 3D multi-scale feature map slab whose height visually encodes spatial resolution."""
+    """Draw a 3D multi-scale feature map slab whose size visually encodes spatial resolution."""
     parts = []
     for k in (2, 1):
-        ox, oy = k * 3.0, -k * 2.2
+        ox, oy = k * 2.8, -k * 2.0
         bf = "#EDF4FC" if fill == P["blue_f"] else ("#FCEAF0" if fill == P["rose_f"] else "#E6F5F0")
         parts.append(
             f'<rect x="{x+ox:.1f}" y="{y+oy:.1f}" width="{w:.1f}" height="{h:.1f}" rx="2" '
-            f'fill="{bf}" stroke="{stroke}" stroke-width="0.75"/>'
+            f'fill="{bf}" stroke="{stroke}" stroke-width="0.72"/>'
         )
     parts.append(
         f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="2" '
@@ -52,12 +52,12 @@ def res_slab(x: float, y: float, w: float, h: float, fill: str, stroke: str, lbl
     )
     if sub_txt:
         parts.append(
-            f'<text x="{x+w/2:.1f}" y="{y+h/2-2:.1f}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700" fill="{P["ink"]}">{lbl}</text>'
-            f'<text x="{x+w/2:.1f}" y="{y+h/2+15:.1f}" text-anchor="middle" font-family="Times New Roman, serif" font-size="12.4" font-style="italic" font-weight="700" fill="{stroke}">{sub_txt}</text>'
+            f'<text x="{x+w/2:.1f}" y="{y+h/2-2:.1f}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11.6" font-weight="700" fill="{P["ink"]}">{lbl}</text>'
+            f'<text x="{x+w/2:.1f}" y="{y+h/2+14:.1f}" text-anchor="middle" font-family="Times New Roman, serif" font-size="12.0" font-style="italic" font-weight="700" fill="{stroke}">{sub_txt}</text>'
         )
     else:
         parts.append(
-            f'<text x="{x+w/2:.1f}" y="{y+h/2+4.5:.1f}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700" fill="{P["ink"]}">{lbl}</text>'
+            f'<text x="{x+w/2:.1f}" y="{y+h/2+4.2:.1f}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11.8" font-weight="700" fill="{P["ink"]}">{lbl}</text>'
         )
     return "\n    ".join(parts)
 
@@ -67,209 +67,232 @@ def build_medical_svg() -> str:
     sub = "#2C3540"
     mri_uri = _img_data_uri(Path(__file__).resolve().parent / "assets" / "brain_mri.jpg")
 
-    # Input MRI (86x86 at x=28, y=72) & Output Segmented MRI (86x86 at x=540, y=72)
-    mx1, my1, ms = 28.0, 72.0, 86.0
-    mx2, my2 = 540.0, 72.0
-    lx1, ly1 = mx1 + ms * 0.617, my1 + ms * 0.339
+    mx1, my1, ms = 24.0, 64.0, 84.0
+    mx2, my2 = 542.0, 60.0
     lx2, ly2 = mx2 + ms * 0.617, my2 + ms * 0.339
 
     return f'''<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="506" viewBox="0 0 1080 506">
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="512" viewBox="0 0 1080 512">
   <defs>
     {standard_defs()}
     <clipPath id="clip-mri-in"><rect x="{mx1:.1f}" y="{my1:.1f}" width="{ms:.1f}" height="{ms:.1f}" rx="2.5"/></clipPath>
     <clipPath id="clip-mri-out"><rect x="{mx2:.1f}" y="{my2:.1f}" width="{ms:.1f}" height="{ms:.1f}" rx="2.5"/></clipPath>
   </defs>
-  <rect width="1080" height="506" fill="#FFFFFF"/>
+  <rect width="1080" height="512" fill="#FFFFFF"/>
 
-  <!-- ========================================================================= -->
-  <!-- PANEL (a): LEFT MACRO SPINE (61% WIDTH) — HOURGLASS U-NET SEGMENTATION    -->
-  <!-- ========================================================================= -->
+  <!-- PANEL (a): LEFT MACRO SPINE (61% WIDTH) — 4-SCALE HYBRID CNN-TRANSFORMER U-NET -->
   <g id="layer-panel-a">
-    <rect x="518" y="10" width="140" height="462" fill="#F4FBF8"/>
-    <rect x="12" y="10" width="646" height="462" rx="3" fill="none" stroke="{ink}" stroke-width="1.05" stroke-dasharray="5,3"/>
-    <line x1="518" y1="10" x2="518" y2="472" stroke="{ink}" stroke-width="1.15" stroke-dasharray="6,3.5"/>
+    <rect x="518" y="10" width="142" height="468" fill="#F4FBF8"/>
+    <rect x="12" y="10" width="648" height="468" rx="3" fill="none" stroke="{ink}" stroke-width="1.05" stroke-dasharray="5,3"/>
+    <line x1="518" y1="10" x2="518" y2="478" stroke="{ink}" stroke-width="1.15" stroke-dasharray="6,3.5"/>
 
-    <text x="24" y="31" font-family="Times New Roman, serif" font-size="16.2" font-weight="700" fill="{P['blue_deep']}">(a) Multi-Scale U-Net Spine</text>
-    <text x="588" y="31" text-anchor="middle" font-family="Times New Roman, serif" font-size="15.8" font-weight="700" fill="{P['teal_deep']}">Mask Output</text>
+    <text x="24" y="30" font-family="Times New Roman, serif" font-size="16.2" font-weight="700" fill="{P['blue_deep']}">(a) 4-Scale Hybrid CNN–ViT U-Net Spine</text>
+    <text x="589" y="30" text-anchor="middle" font-family="Times New Roman, serif" font-size="13.8" font-weight="700" fill="{P['teal_deep']}">Mask &amp; Uncertainty</text>
   </g>
 
-  <!-- ZONE A1: REAL BRAIN FLAIR MRI INPUT -->
+  <!-- ZONE A1: REAL FLAIR MRI VOLUME INPUT -->
   <g id="layer-input">
     <image href="{mri_uri}" x="{mx1:.1f}" y="{my1:.1f}" width="{ms:.1f}" height="{ms:.1f}" preserveAspectRatio="xMidYMid slice" clip-path="url(#clip-mri-in)"/>
     <rect x="{mx1:.1f}" y="{my1:.1f}" width="{ms:.1f}" height="{ms:.1f}" rx="2.5" fill="none" stroke="{ink}" stroke-width="1.15"/>
-    <text x="71" y="177" text-anchor="middle" font-family="Times New Roman, serif" font-size="14.4" font-weight="700" fill="{ink}">FLAIR MRI</text>
-    <text x="71" y="196" text-anchor="middle" font-family="Times New Roman, serif" font-size="13.4" font-style="italic" fill="{sub}">X ∈ ℝ<tspan dy="-4" font-size="9.4" font-style="normal">H×W</tspan></text>
+    <text x="66" y="168" text-anchor="middle" font-family="Times New Roman, serif" font-size="14.2" font-weight="700" fill="{ink}">3D FLAIR MRI</text>
+    <text x="66" y="187" text-anchor="middle" font-family="Times New Roman, serif" font-size="13.0" font-style="italic" fill="{sub}">X ∈ ℝ<tspan dy="-4" font-size="9.0" font-style="normal">D×H×W</tspan></text>
 
-    <path d="M 114,115 L 146,115" fill="none" stroke="{ink}" stroke-width="1.35" marker-end="url(#arr)"/>
+    <!-- Patch / Voxel Intensity Strip -->
+    <rect x="20" y="212" width="92" height="40" rx="2" fill="{P['slate_f']}" stroke="{ink}" stroke-width="0.9"/>
+    <text x="66" y="229" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10.2" font-weight="700" fill="{P['blue_deep']}">Z-Norm + Patch</text>
+    <text x="66" y="245" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.6" font-style="italic" fill="{sub}">128³ voxel crop</text>
+    <path d="M 108,106 L 136,106" fill="none" stroke="{ink}" stroke-width="1.3" marker-end="url(#arr)"/>
   </g>
 
-  <!-- ZONE A2: PHYSICAL HOURGLASS U-NET MORPHOLOGY (CONTRACTING -> BOTTLENECK -> EXPANDING) -->
+  <!-- ZONE A2: 4-SCALE HOURGLASS PYRAMID + 3 ATTN SKIPS + DEEP SUPERVISION -->
   <g id="layer-unet">
-    <!-- Encoder Header -->
-    {icon_owl(162, 54, scale=1.18)}
-    <text x="180" y="59" font-family="Helvetica, Arial, sans-serif" font-size="13.0" font-weight="700" fill="{P['blue_deep']}">Encoder</text>
+    {icon_owl(150, 50, scale=1.14)}
+    <text x="167" y="55" font-family="Helvetica, Arial, sans-serif" font-size="12.6" font-weight="700" fill="{P['blue_deep']}">3D Conv Enc.</text>
 
-    <!-- Decoder Header -->
-    {icon_flame(478, 54)}
-    <text x="434" y="59" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="13.0" font-weight="700" fill="{P['rose_deep']}">Decoder</text>
+    {icon_flame(468, 50)}
+    <text x="418" y="55" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12.6" font-weight="700" fill="{P['rose_deep']}">Decoder</text>
 
-    <!-- Level 1 (Full Res H x W) -->
-    {res_slab(150, 74, 82, 82, P["blue_f"], P["blue_deep"], "Enc-1", "H × W")}
-    {res_slab(398, 74, 82, 82, P["rose_f"], P["rose_deep"], "Dec-1", "H × W")}
+    <!-- Scale 1: H x W -->
+    {res_slab(140, 68, 80, 68, P["blue_f"], P["blue_deep"], "Enc-1", "H × W")}
+    {res_slab(386, 68, 80, 68, P["rose_f"], P["rose_deep"], "Dec-1", "H × W")}
+    <path d="M 226,102 L 290,102" fill="none" stroke="{P['amber_deep']}" stroke-width="1.25" stroke-dasharray="4,2.2" marker-end="url(#arr-amber)"/>
+    {op_circle(304, 102, "⊕", r=10.5, fill=P["amber_f"])}
+    <path d="M 314.5,102 L 382,102" fill="none" stroke="{P['amber_deep']}" stroke-width="1.25" marker-end="url(#arr-amber)"/>
+    <text x="304" y="85" text-anchor="middle" font-family="Times New Roman, serif" font-size="12.2" font-style="italic" font-weight="700" fill="{P['amber_deep']}">Skip Gate 1</text>
 
-    <!-- Skip Connection Level 1 with Attention Gate Operator -->
-    <path d="M 238,115 L 302,115" fill="none" stroke="{P['amber_deep']}" stroke-width="1.3" stroke-dasharray="4,2.5" marker-end="url(#arr-amber)"/>
-    {op_circle(316, 115, "⊕", r=11.0, fill=P["amber_f"])}
-    <path d="M 327,115 L 394,115" fill="none" stroke="{P['amber_deep']}" stroke-width="1.3" marker-end="url(#arr-amber)"/>
-    <text x="316" y="96" text-anchor="middle" font-family="Times New Roman, serif" font-size="12.6" font-style="italic" font-weight="700" fill="{P['amber_deep']}">Attn Skip 1</text>
+    <!-- Down/Up 1 <-> 2 -->
+    <path d="M 180,136 L 180,168" fill="none" stroke="{P['blue_deep']}" stroke-width="1.3" marker-end="url(#arr-navy)"/>
+    <text x="170" y="156" text-anchor="end" font-family="Helvetica, Arial, sans-serif" font-size="10.4" font-weight="700" fill="{P['blue_deep']}">↓2×</text>
+    <path d="M 426,172 L 426,140" fill="none" stroke="{P['rose_deep']}" stroke-width="1.3" marker-end="url(#arr-rose)"/>
+    <text x="436" y="159" font-family="Helvetica, Arial, sans-serif" font-size="10.4" font-weight="700" fill="{P['rose_deep']}">↑2×</text>
 
-    <!-- Downsample 1 -> 2 & Upsample 2 -> 1 -->
-    <path d="M 191,156 L 191,206" fill="none" stroke="{P['blue_deep']}" stroke-width="1.35" marker-end="url(#arr-navy)"/>
-    <text x="176" y="186" text-anchor="end" font-family="Helvetica, Arial, sans-serif" font-size="11.2" font-weight="700" fill="{P['blue_deep']}">↓2×</text>
-    <path d="M 439,210 L 439,160" fill="none" stroke="{P['rose_deep']}" stroke-width="1.35" marker-end="url(#arr-rose)"/>
-    <text x="454" y="189" font-family="Helvetica, Arial, sans-serif" font-size="11.2" font-weight="700" fill="{P['rose_deep']}">↑2×</text>
+    <!-- Scale 2: H/2 -->
+    {res_slab(148, 172, 74, 56, P["blue_f"], P["blue_deep"], "Enc-2", "H/2")}
+    {res_slab(382, 172, 74, 56, P["rose_f"], P["rose_deep"], "Dec-2", "H/2")}
+    <path d="M 228,200 L 290,200" fill="none" stroke="{P['amber_deep']}" stroke-width="1.25" stroke-dasharray="4,2.2" marker-end="url(#arr-amber)"/>
+    {op_circle(304, 200, "⊕", r=10.0, fill=P["amber_f"])}
+    <path d="M 314,200 L 378,200" fill="none" stroke="{P['amber_deep']}" stroke-width="1.25" marker-end="url(#arr-amber)"/>
+    <text x="304" y="185" text-anchor="middle" font-family="Times New Roman, serif" font-size="12.0" font-style="italic" font-weight="700" fill="{P['amber_deep']}">Skip Gate 2</text>
 
-    <!-- Level 2 (Half Res H/2 x W/2) -->
-    {res_slab(162, 210, 78, 66, P["blue_f"], P["blue_deep"], "Enc-2", "H/2")}
-    {res_slab(390, 210, 78, 66, P["rose_f"], P["rose_deep"], "Dec-2", "H/2")}
+    <!-- Down/Up 2 <-> 3 -->
+    <path d="M 185,228 L 185,260" fill="none" stroke="{P['blue_deep']}" stroke-width="1.3" marker-end="url(#arr-navy)"/>
+    <path d="M 419,264 L 419,232" fill="none" stroke="{P['rose_deep']}" stroke-width="1.3" marker-end="url(#arr-rose)"/>
 
-    <!-- Skip Connection Level 2 with Attention Gate Operator -->
-    <path d="M 246,243 L 302,243" fill="none" stroke="{P['amber_deep']}" stroke-width="1.3" stroke-dasharray="4,2.5" marker-end="url(#arr-amber)"/>
-    {op_circle(316, 243, "⊕", r=11.0, fill=P["amber_f"])}
-    <path d="M 327,243 L 386,243" fill="none" stroke="{P['amber_deep']}" stroke-width="1.3" marker-end="url(#arr-amber)"/>
-    <text x="316" y="226" text-anchor="middle" font-family="Times New Roman, serif" font-size="12.6" font-style="italic" font-weight="700" fill="{P['amber_deep']}">Attn Skip 2</text>
+    <!-- Scale 3: H/4 -->
+    {res_slab(156, 264, 68, 48, P["blue_f"], P["blue_deep"], "Enc-3", "H/4")}
+    {res_slab(380, 264, 68, 48, P["rose_f"], P["rose_deep"], "Dec-3", "H/4")}
+    <path d="M 230,288 L 290,288" fill="none" stroke="{P['amber_deep']}" stroke-width="1.2" stroke-dasharray="4,2.2" marker-end="url(#arr-amber)"/>
+    {op_circle(304, 288, "⊕", r=9.5, fill=P["amber_f"])}
+    <path d="M 313.5,288 L 376,288" fill="none" stroke="{P['amber_deep']}" stroke-width="1.2" marker-end="url(#arr-amber)"/>
 
-    <!-- Downsample 2 -> Bottleneck & Upsample Bottleneck -> 2 -->
-    <path d="M 201,276 L 201,354 L 250,354" fill="none" stroke="{P['blue_deep']}" stroke-width="1.35" marker-end="url(#arr-navy)"/>
-    <path d="M 382,354 L 429,354 L 429,280" fill="none" stroke="{P['rose_deep']}" stroke-width="1.35" marker-end="url(#arr-rose)"/>
+    <!-- Down/Up 3 <-> Bottleneck -->
+    <path d="M 190,312 L 190,374 L 232,374" fill="none" stroke="{P['blue_deep']}" stroke-width="1.3" marker-end="url(#arr-navy)"/>
+    <path d="M 376,374 L 414,374 L 414,316" fill="none" stroke="{P['rose_deep']}" stroke-width="1.3" marker-end="url(#arr-rose)"/>
 
-    <!-- Level 3: Compact Deep Bottleneck (H/4, Context Transformer) -->
-    {res_slab(254, 324, 122, 58, P["blue_mid"], P["blue_deep"], "Bottleneck", "Global Context (H/4)")}
+    <!-- Scale 4: Global Shifted-Window ViT Bottleneck (H/8) -->
+    {res_slab(236, 346, 134, 54, P["blue_mid"], P["blue_deep"], "3D Swin-ViT", "W-MSA + FFN (H/8)")}
 
-    <!-- Subtle note at bottom of U-Net -->
-    <text x="315" y="424" text-anchor="middle" font-family="Times New Roman, serif" font-size="14.2" font-style="italic" font-weight="700" fill="{sub}">Multi-scale feature pyramid (1× → 1/4× → 1×)</text>
-    <text x="315" y="447" text-anchor="middle" font-family="Times New Roman, serif" font-size="13.4" fill="{P['rose_deep']}">∇<tspan dy="1.8" font-size="9.0" font-style="italic">θ</tspan><tspan dy="-1.8">ℒ</tspan><tspan dy="1.8" font-size="9.0">seg</tspan><tspan dy="-1.8"> updates Encoder, Gates &amp; Decoder</tspan></text>
+    <!-- Deep Supervision Multi-Scale Taps (ŷ3, ŷ2, ŷ1 -> Deep Sup rail) -->
+    <path d="M 454,288 L 484,288 L 484,432" fill="none" stroke="{P['loss_deep']}" stroke-width="1.15" stroke-dasharray="3.5,2"/>
+    <path d="M 462,200 L 484,200" fill="none" stroke="{P['loss_deep']}" stroke-width="1.15" stroke-dasharray="3.5,2"/>
+    <circle cx="484" cy="200" r="2.4" fill="{P['loss_deep']}"/>
+    <circle cx="484" cy="288" r="2.4" fill="{P['loss_deep']}"/>
+    <text x="494" y="204" font-family="Times New Roman, serif" font-size="11.6" font-style="italic" font-weight="700" fill="{P['loss_deep']}">ŷ₂</text>
+    <text x="494" y="292" font-family="Times New Roman, serif" font-size="11.6" font-style="italic" font-weight="700" fill="{P['loss_deep']}">ŷ₃</text>
 
-    <!-- Forward wire Dec-1 -> Mask Output -->
-    <path d="M 486,115 L 535,115" fill="none" stroke="{ink}" stroke-width="1.35" marker-end="url(#arr)"/>
-  </g>
-
-  <!-- ZONE A3: SEGMENTED LESION MASK & CLINICAL READOUT (RIGHT TEAL COLUMN OF a) -->
-  <g id="layer-output">
-    <!-- Real MRI with glowing teal predicted lesion segmentation mask + amber contour -->
-    <image href="{mri_uri}" x="{mx2:.1f}" y="{my2:.1f}" width="{ms:.1f}" height="{ms:.1f}" preserveAspectRatio="xMidYMid slice" clip-path="url(#clip-mri-out)"/>
-    <rect x="{mx2:.1f}" y="{my2:.1f}" width="{ms:.1f}" height="{ms:.1f}" rx="2.5" fill="none" stroke="{P['teal_deep']}" stroke-width="1.3"/>
-    <circle cx="{lx2:.1f}" cy="{ly2:.1f}" r="6.8" fill="#14B8A6" fill-opacity="0.72" stroke="#FBBF24" stroke-width="1.35"/>
-
-    <text x="583" y="177" text-anchor="middle" font-family="Times New Roman, serif" font-size="14.4" font-weight="700" fill="{P['teal_deep']}">Pred Mask <tspan font-style="italic">M̂</tspan></text>
-
-    <line x1="534" y1="200" x2="642" y2="200" stroke="#BFE2D9" stroke-width="0.95" stroke-dasharray="3,2"/>
-
-    <!-- Pure-Vector Enlarged Lesion Mask Contour Icon -->
-    <rect x="546" y="218" width="84" height="72" rx="2.5" fill="#FFFFFF" stroke="{P['teal_deep']}" stroke-width="0.95"/>
-    <path d="M 570,256 C 566,240 584,230 600,236 C 614,242 616,262 602,272 C 588,280 573,270 570,256 Z"
-          fill="{P['teal_f']}" stroke="{P['teal_deep']}" stroke-width="1.6"/>
-    <path d="M 574,254 C 571,242 586,234 598,239 C 610,244 611,260 599,268 C 587,274 576,266 574,254 Z"
-          fill="none" stroke="{P['rose_deep']}" stroke-width="1.2" stroke-dasharray="3,2"/>
-    <text x="588" y="309" text-anchor="middle" font-family="Times New Roman, serif" font-size="13.6" font-weight="700" fill="{ink}">Lesion Contour</text>
-
-    <line x1="534" y1="332" x2="642" y2="332" stroke="#BFE2D9" stroke-width="0.95" stroke-dasharray="3,2"/>
-
-    <!-- Clinician Badge -->
-    {icon_doctor(564, 368, scale=1.42)}
-    {icon_medical_cross(614, 368, r=7.2)}
-    <text x="588" y="405" text-anchor="middle" font-family="Times New Roman, serif" font-size="14.6" font-weight="700" fill="{P['teal_deep']}">3D Volume</text>
-    <text x="588" y="426" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12.6" font-weight="700" fill="{ink}">1.84 cm³</text>
-    <text x="588" y="448" text-anchor="middle" font-family="Times New Roman, serif" font-size="12.4" font-style="italic" fill="{sub}">Sub-mm ROI</text>
-  </g>
-
-  <!-- CROSS-PANEL ZOOM CALLOUT (Skip Gate & Mask -> Panel b) -->
-  <path d="M 658,115 L 676,115" fill="none" stroke="{P['amber_deep']}" stroke-width="1.35" stroke-dasharray="4,2.5" marker-end="url(#arr-amber)"/>
-
-  <!-- ========================================================================= -->
-  <!-- PANEL (b): RIGHT MICRO ANATOMY (37% WIDTH) — ATTN GATE & DICE GEOMETRY    -->
-  <!-- ========================================================================= -->
-  <g id="layer-panel-b">
-    <rect x="678" y="10" width="390" height="462" rx="3" fill="#FAFCFF" stroke="{P['blue_deep']}" stroke-width="1.05"/>
-    <text x="692" y="32" font-family="Times New Roman, serif" font-size="16.2" font-weight="700" fill="{P['blue_deep']}">(b) Attention Skip &amp; Dice Objective</text>
-    <line x1="690" y1="41" x2="1056" y2="41" stroke="#CBD5E1" stroke-width="0.8"/>
-
-    <!-- UPPER HALF OF (b): UNBOXED ATTENTION SKIP-GATE FLOW -->
-    <text x="873" y="66" text-anchor="middle" font-family="Times New Roman, serif" font-size="15.2" font-weight="700" fill="{ink}">Spatial Attention Gate (<tspan font-style="italic">α</tspan>)</text>
-
-    <!-- Inputs x_l (Encoder) and g (Decoder) -> + -> ReLU -> σ -> ⊗ -->
-    <rect x="700" y="84" width="54" height="28" rx="2" fill="{P['blue_f']}" stroke="{P['blue_deep']}" stroke-width="0.95"/>
-    <text x="727" y="103" text-anchor="middle" font-family="Times New Roman, serif" font-size="14.6" font-weight="700" font-style="italic" fill="{P['blue_deep']}">x<tspan dy="2" font-size="9.6" font-style="normal">l</tspan></text>
-
-    <rect x="700" y="136" width="54" height="28" rx="2" fill="{P['rose_f']}" stroke="{P['rose_deep']}" stroke-width="0.95"/>
-    <text x="727" y="155" text-anchor="middle" font-family="Times New Roman, serif" font-size="14.6" font-weight="700" font-style="italic" fill="{P['rose_deep']}">g<tspan dy="2" font-size="9.6" font-style="normal">l+1</tspan></text>
-
-    <path d="M 754,98 L 784,98 L 784,114" fill="none" stroke="{P['blue_deep']}" stroke-width="1.2" marker-end="url(#arr-sm)"/>
-    <path d="M 754,150 L 784,150 L 784,134" fill="none" stroke="{P['rose_deep']}" stroke-width="1.2" marker-end="url(#arr-sm)"/>
-    {op_circle(784, 124, "+", r=10.0, fill="#FFFFFF")}
-
-    <path d="M 794,124 L 826,124" fill="none" stroke="{ink}" stroke-width="1.2" marker-end="url(#arr-sm)"/>
-    <rect x="830" y="109" width="70" height="30" rx="2" fill="{P['amber_f']}" stroke="{P['amber_deep']}" stroke-width="1.0"/>
-    <text x="865" y="129" text-anchor="middle" font-family="Times New Roman, serif" font-size="14.4" font-weight="700" fill="{P['amber_deep']}">σ(Conv)</text>
-
-    <path d="M 900,124 L 932,124" fill="none" stroke="{P['amber_deep']}" stroke-width="1.25" marker-end="url(#arr-amber)"/>
-    <text x="916" y="116" text-anchor="middle" font-family="Times New Roman, serif" font-size="13.8" font-style="italic" font-weight="700" fill="{P['amber_deep']}">α</text>
-
-    <!-- Bypass of x_l into multiplication operator ⊗ -->
-    <path d="M 727,84 L 727,76 L 946,76 L 946,110" fill="none" stroke="{P['blue_deep']}" stroke-width="1.15" stroke-dasharray="3.5,2" marker-end="url(#arr-navy)"/>
-    {op_circle(946, 124, "×", r=10.5, fill=P["amber_f"])}
-
-    <path d="M 956.5,124 L 986,124" fill="none" stroke="{ink}" stroke-width="1.25" marker-end="url(#arr-sm)"/>
-    <rect x="990" y="109" width="56" height="30" rx="2" fill="{P['teal_f']}" stroke="{P['teal_deep']}" stroke-width="1.0"/>
-    <text x="1018" y="129" text-anchor="middle" font-family="Times New Roman, serif" font-size="14.8" font-weight="700" font-style="italic" fill="{P['teal_deep']}">x̂<tspan dy="2" font-size="9.6" font-style="normal">l</tspan></text>
-
-    <text x="873" y="182" text-anchor="middle" font-family="Times New Roman, serif" font-size="13.8" font-style="italic" fill="{sub}">Suppresses background noise before skip fusion</text>
-
-    <line x1="694" y1="202" x2="1052" y2="202" stroke="#CBD5E1" stroke-width="0.85" stroke-dasharray="3,2"/>
-
-    <!-- LOWER HALF OF (b): INTUITIVE OVERLAPPING VENN DICE GEOMETRY -->
-    <text x="873" y="228" text-anchor="middle" font-family="Times New Roman, serif" font-size="15.4" font-weight="700" fill="{ink}">Region &amp; Boundary Overlap</text>
-
-    <!-- Overlapping Venn Circles: GT Mask M* (Blue) & Pred Mask M^ (Rose) — wide 48px intersection lens! -->
-    <circle cx="841" cy="300" r="56" fill="{P['blue_f']}" fill-opacity="0.68" stroke="{P['blue_deep']}" stroke-width="1.7"/>
-    <circle cx="905" cy="300" r="56" fill="{P['rose_f']}" fill-opacity="0.62" stroke="{P['rose_deep']}" stroke-width="1.7" stroke-dasharray="4.5,2.5"/>
-    <text x="810" y="305" text-anchor="middle" font-family="Times New Roman, serif" font-size="16.2" font-weight="700" font-style="italic" fill="{P['blue_deep']}">M<tspan dy="-4.5" font-size="10.4" font-style="normal">*</tspan></text>
-    <text x="936" y="305" text-anchor="middle" font-family="Times New Roman, serif" font-size="16.2" font-weight="700" font-style="italic" fill="{P['rose_deep']}">M̂</text>
-    <text x="873" y="305" text-anchor="middle" font-family="Times New Roman, serif" font-size="13.8" font-weight="700" fill="{ink}">M̂∩M<tspan dy="-3.8" font-size="9.2">*</tspan></text>
-
-    <!-- Dice Formula directly beneath Venn diagram -->
-    <text x="873" y="384" text-anchor="middle" font-family="Times New Roman, serif" font-size="14.6" font-weight="700" fill="{sub}">
-      Dice = 2|M̂ ∩ M<tspan dy="-4" font-size="9.6">*</tspan><tspan dy="4">| / (|M̂| + |M</tspan><tspan dy="-4" font-size="9.6">*</tspan><tspan dy="4">|)</tspan>
+    <!-- Multi-Scale Deep Supervision Bar at Bottom of Panel (a) -->
+    <rect x="140" y="424" width="356" height="36" rx="2.5" fill="{P['loss_f']}"/>
+    <text x="318" y="447" text-anchor="middle" font-family="Times New Roman, serif" font-size="14.2" font-weight="700" fill="{P['loss_deep']}">
+      Deep Supervision: <tspan font-style="italic">ŷ₁ (1×), ŷ₂ (½×), ŷ₃ (¼×)</tspan> → ℒ<tspan dy="2" font-size="9.6">seg</tspan>
     </text>
 
-    <!-- Generous Borderless Lavender Objective Strip (16.4 px!) -->
-    <rect x="696" y="408" width="354" height="40" rx="2.5" fill="{P['loss_f']}"/>
-    <text x="873" y="434" text-anchor="middle" font-family="Times New Roman, serif" font-size="16.4" font-weight="700" fill="{ink}">
-      ℒ<tspan dy="2.2" font-size="10.8">seg</tspan><tspan dy="-2.2"> = </tspan><tspan font-weight="400">ℒ</tspan><tspan dy="2.2" font-size="10.4" font-weight="400">Dice</tspan><tspan dy="-2.2" font-weight="400">(<tspan font-style="italic">M̂, M</tspan></tspan><tspan dy="-4.4" font-size="10.0" font-weight="400">*</tspan><tspan dy="4.4" font-weight="400">) + ℒ</tspan><tspan dy="2.2" font-size="10.4" font-weight="400">BCE</tspan><tspan dy="-2.2" font-weight="400"> + ℒ</tspan><tspan dy="2.2" font-size="10.4" font-weight="400">Bdry</tspan>
+    <!-- Forward wire Dec-1 -> Mask Output -->
+    <path d="M 472,102 L 537,102" fill="none" stroke="{ink}" stroke-width="1.35" marker-end="url(#arr)"/>
+  </g>
+
+  <!-- ZONE A3: LESION MASK + EPISTEMIC UNCERTAINTY HALO + CLINICAL VOLUME -->
+  <g id="layer-output">
+    <!-- 1. Real MRI + Glowing Lesion Segmentation Mask -->
+    <image href="{mri_uri}" x="{mx2:.1f}" y="{my2:.1f}" width="{ms:.1f}" height="{ms:.1f}" preserveAspectRatio="xMidYMid slice" clip-path="url(#clip-mri-out)"/>
+    <rect x="{mx2:.1f}" y="{my2:.1f}" width="{ms:.1f}" height="{ms:.1f}" rx="2.5" fill="none" stroke="{P['teal_deep']}" stroke-width="1.3"/>
+    <circle cx="{lx2:.1f}" cy="{ly2:.1f}" r="6.8" fill="#14B8A6" fill-opacity="0.74" stroke="#FBBF24" stroke-width="1.35"/>
+    <text x="584" y="162" text-anchor="middle" font-family="Times New Roman, serif" font-size="14.2" font-weight="700" fill="{P['teal_deep']}">Pred Mask <tspan font-style="italic">M̂</tspan></text>
+
+    <line x1="534" y1="178" x2="646" y2="178" stroke="#BFE2D9" stroke-width="0.9" stroke-dasharray="3,2"/>
+
+    <!-- 2. Boundary Uncertainty Halo Visualization (high-conf core vs uncertain rim) -->
+    <rect x="544" y="192" width="90" height="76" rx="2.5" fill="#1E293B" stroke="{ink}" stroke-width="0.95"/>
+    <path d="M 566,232 C 561,211 584,199 604,207 C 621,214 624,239 607,252 C 589,262 570,250 566,232 Z"
+          fill="{P['amber_mid']}" fill-opacity="0.45" stroke="#FBBF24" stroke-width="1.5" stroke-dasharray="3,2"/>
+    <path d="M 573,231 C 570,217 586,209 599,214 C 611,219 613,235 601,244 C 589,251 576,243 573,231 Z"
+          fill="#14B8A6" fill-opacity="0.85" stroke="#FFFFFF" stroke-width="1.0"/>
+    <text x="589" y="286" text-anchor="middle" font-family="Times New Roman, serif" font-size="13.8" font-weight="700" fill="{ink}">Uncertainty <tspan font-style="italic">Û</tspan></text>
+    <text x="589" y="303" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10.4" font-weight="600" fill="{sub}">core vs. rim entropy</text>
+
+    <line x1="534" y1="322" x2="646" y2="322" stroke="#BFE2D9" stroke-width="0.9" stroke-dasharray="3,2"/>
+
+    <!-- 3. Clinician Volume & Boundary Metric -->
+    {icon_doctor(564, 356, scale=1.40)}
+    {icon_medical_cross(614, 356, r=7.0)}
+    <text x="590" y="394" text-anchor="middle" font-family="Times New Roman, serif" font-size="14.6" font-weight="700" fill="{P['teal_deep']}">Lesion Report</text>
+    <text x="590" y="416" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12.6" font-weight="700" fill="{ink}">Vol: 1.84 cm³</text>
+    <text x="590" y="437" text-anchor="middle" font-family="Times New Roman, serif" font-size="12.6" font-style="italic" fill="{sub}">HD95 &lt; 1.2 mm</text>
+    <text x="590" y="458" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11.0" font-weight="700" fill="{P['teal_deep']}">Verified ROI</text>
+  </g>
+
+  <!-- CROSS-PANEL ZOOM CALLOUT (a -> b) -->
+  <path d="M 660,102 L 676,102" fill="none" stroke="{P['amber_deep']}" stroke-width="1.35" stroke-dasharray="4,2.5" marker-end="url(#arr-amber)"/>
+
+  <!-- PANEL (b): RIGHT MICRO ANATOMY — HYBRID SKIP GATE + REGION & HAUSDORFF BOUNDARY GEOMETRY -->
+  <g id="layer-panel-b">
+    <rect x="678" y="10" width="390" height="468" rx="3" fill="#FAFCFF" stroke="{P['blue_deep']}" stroke-width="1.05"/>
+    <text x="692" y="32" font-family="Times New Roman, serif" font-size="16.2" font-weight="700" fill="{P['blue_deep']}">(b) Attention Skip &amp; Boundary Loss</text>
+    <line x1="690" y1="41" x2="1056" y2="41" stroke="#CBD5E1" stroke-width="0.8"/>
+
+    <!-- UPPER: HYBRID SPATIAL-CHANNEL ATTENTION GATE WITH RESIDUAL BYPASS -->
+    <text x="873" y="65" text-anchor="middle" font-family="Times New Roman, serif" font-size="15.0" font-weight="700" fill="{ink}">Gated Skip Fusion (<tspan font-style="italic">α<tspan dy="1.8" font-size="9.6" font-style="normal">s</tspan></tspan><tspan dy="-1.8">)</tspan></text>
+
+    <rect x="694" y="84" width="46" height="27" rx="2" fill="{P['blue_f']}" stroke="{P['blue_deep']}" stroke-width="0.95"/>
+    <text x="717" y="102.5" text-anchor="middle" font-family="Times New Roman, serif" font-size="14.2" font-weight="700" font-style="italic" fill="{P['blue_deep']}">x<tspan dy="2" font-size="9.2" font-style="normal">l</tspan></text>
+
+    <rect x="694" y="136" width="46" height="27" rx="2" fill="{P['rose_f']}" stroke="{P['rose_deep']}" stroke-width="0.95"/>
+    <text x="717" y="154.5" text-anchor="middle" font-family="Times New Roman, serif" font-size="14.2" font-weight="700" font-style="italic" fill="{P['rose_deep']}">g<tspan dy="2" font-size="9.2" font-style="normal">l+1</tspan></text>
+
+    <path d="M 740,97.5 L 766,97.5 L 766,113" fill="none" stroke="{P['blue_deep']}" stroke-width="1.2" marker-end="url(#arr-sm)"/>
+    <path d="M 740,149.5 L 766,149.5 L 766,134" fill="none" stroke="{P['rose_deep']}" stroke-width="1.2" marker-end="url(#arr-sm)"/>
+    {op_circle(766, 123.5, "+", r=9.5, fill="#FFFFFF")}
+
+    <path d="M 775.5,123.5 L 792,123.5" fill="none" stroke="{ink}" stroke-width="1.2" marker-end="url(#arr-sm)"/>
+    <rect x="796" y="109" width="88" height="29" rx="2" fill="{P['amber_f']}" stroke="{P['amber_deep']}" stroke-width="1.0"/>
+    <text x="840" y="128" text-anchor="middle" font-family="Times New Roman, serif" font-size="13.2" font-weight="700" fill="{P['amber_deep']}">σ(1×1 Conv)</text>
+
+    <path d="M 884,123.5 L 908,123.5" fill="none" stroke="{P['amber_deep']}" stroke-width="1.25" marker-end="url(#arr-amber)"/>
+    <text x="896" y="116" text-anchor="middle" font-family="Times New Roman, serif" font-size="13.4" font-style="italic" font-weight="700" fill="{P['amber_deep']}">α</text>
+
+    <!-- Multiply bypass x_l * α -->
+    <path d="M 717,84 L 717,75 L 922,75 L 922,110" fill="none" stroke="{P['blue_deep']}" stroke-width="1.1" stroke-dasharray="3.5,2" marker-end="url(#arr-navy)"/>
+    {op_circle(922, 123.5, "×", r=10.0, fill=P["amber_f"])}
+
+    <!-- Residual add + x_l -->
+    <path d="M 932,123.5 L 954,123.5" fill="none" stroke="{ink}" stroke-width="1.2" marker-end="url(#arr-sm)"/>
+    {op_circle(966, 123.5, "+", r=9.5, fill=P["blue_f"])}
+    <path d="M 922,75 L 966,75 L 966,111" fill="none" stroke="{P['blue_deep']}" stroke-width="1.1" stroke-dasharray="3.5,2" marker-end="url(#arr-navy)"/>
+
+    <path d="M 975.5,123.5 L 998,123.5" fill="none" stroke="{ink}" stroke-width="1.2" marker-end="url(#arr-sm)"/>
+    <rect x="1002" y="109" width="48" height="29" rx="2" fill="{P['teal_f']}" stroke="{P['teal_deep']}" stroke-width="1.0"/>
+    <text x="1026" y="128" text-anchor="middle" font-family="Times New Roman, serif" font-size="14.6" font-weight="700" font-style="italic" fill="{P['teal_deep']}">x̂<tspan dy="2" font-size="9.4" font-style="normal">l</tspan></text>
+
+    <text x="873" y="182" text-anchor="middle" font-family="Times New Roman, serif" font-size="13.8" font-weight="700" fill="{sub}">
+      <tspan font-style="italic">x̂<tspan dy="1.8" font-size="9.2" font-style="normal">l</tspan></tspan><tspan dy="-1.8"> = (1 + </tspan><tspan font-style="italic">α</tspan>) ⊙ <tspan font-style="italic">x<tspan dy="1.8" font-size="9.2" font-style="normal">l</tspan></tspan><tspan dy="-1.8" font-weight="400" font-style="italic">  (residual gating)</tspan>
+    </text>
+
+    <line x1="694" y1="201" x2="1052" y2="201" stroke="#CBD5E1" stroke-width="0.85" stroke-dasharray="3,2"/>
+
+    <!-- LOWER: REGION DICE OVERLAP + HAUSDORFF BOUNDARY DISTANCE GEOMETRY -->
+    <text x="873" y="226" text-anchor="middle" font-family="Times New Roman, serif" font-size="15.2" font-weight="700" fill="{ink}">Region Dice &amp; Boundary Distance (<tspan font-style="italic">d<tspan dy="1.8" font-size="9.6" font-style="normal">H</tspan></tspan><tspan dy="-1.8">)</tspan></text>
+
+    <!-- Overlapping Venn Circles with explicit Hausdorff Boundary Distance arrow d_H -->
+    <circle cx="841" cy="300" r="56" fill="{P['blue_f']}" fill-opacity="0.68" stroke="{P['blue_deep']}" stroke-width="1.75"/>
+    <circle cx="905" cy="300" r="56" fill="{P['rose_f']}" fill-opacity="0.62" stroke="{P['rose_deep']}" stroke-width="1.75" stroke-dasharray="4.5,2.5"/>
+    <text x="809" y="305" text-anchor="middle" font-family="Times New Roman, serif" font-size="16.0" font-weight="700" font-style="italic" fill="{P['blue_deep']}">M<tspan dy="-4.5" font-size="10.2" font-style="normal">*</tspan></text>
+    <text x="937" y="305" text-anchor="middle" font-family="Times New Roman, serif" font-size="16.0" font-weight="700" font-style="italic" fill="{P['rose_deep']}">M̂</text>
+    <text x="873" y="305" text-anchor="middle" font-family="Times New Roman, serif" font-size="13.8" font-weight="700" fill="{ink}">M̂∩M<tspan dy="-3.8" font-size="9.2">*</tspan></text>
+
+    <!-- Explicit Hausdorff Surface Distance Callout exactly spanning ∂M* to ∂M̂ at y=260 -->
+    <path d="M 883,260 L 941,260" fill="none" stroke="{P['amber_deep']}" stroke-width="1.8" marker-start="url(#arr-amber)" marker-end="url(#arr-amber)"/>
+    <text x="996" y="264" text-anchor="middle" font-family="Times New Roman, serif" font-size="13.2" font-style="italic" font-weight="700" fill="{P['amber_deep']}">d<tspan dy="1.8" font-size="8.8" font-style="normal">H</tspan><tspan dy="-1.8">(∂M̂,∂M</tspan><tspan dy="-3.8" font-size="8.8" font-style="normal">*</tspan><tspan dy="3.8">)</tspan></text>
+
+    <text x="873" y="384" text-anchor="middle" font-family="Times New Roman, serif" font-size="14.4" font-weight="700" fill="{sub}">
+      Dice = 2|M̂ ∩ M<tspan dy="-4" font-size="9.4">*</tspan><tspan dy="4">| / (|M̂| + |M</tspan><tspan dy="-4" font-size="9.4">*</tspan><tspan dy="4">|)</tspan>
+    </text>
+
+    <!-- Generous Borderless Multi-Scale Objective Strip -->
+    <rect x="694" y="408" width="358" height="42" rx="2.5" fill="{P['loss_f']}"/>
+    <text x="873" y="435" text-anchor="middle" font-family="Times New Roman, serif" font-size="15.6" font-weight="700" fill="{ink}">
+      ℒ<tspan dy="2.2" font-size="10.4">seg</tspan><tspan dy="-2.2"> = ∑</tspan><tspan dy="2.2" font-size="9.8" font-style="italic">s</tspan><tspan dy="-2.2" font-weight="400"> <tspan font-style="italic">w</tspan></tspan><tspan dy="2.2" font-size="9.6" font-style="italic" font-weight="400">s</tspan><tspan dy="-2.2" font-weight="400">(ℒ</tspan><tspan dy="2.2" font-size="10.0" font-weight="400">Dice</tspan><tspan dy="-2.2" font-weight="400">+ℒ</tspan><tspan dy="2.2" font-size="10.0" font-weight="400">BCE</tspan><tspan dy="-2.2" font-weight="400">) + ℒ</tspan><tspan dy="2.2" font-size="10.0" font-weight="400">Bdry</tspan>
     </text>
   </g>
 
   <!-- CENTERED SINGLE-ROW SEMANTIC LEGEND -->
-  <g id="layer-legend" transform="translate(54, 0)">
-    <rect x="18" y="484.5" width="12.5" height="11.5" rx="1" fill="{P['blue_f']}" stroke="{P['blue_deep']}" stroke-width="0.85"/>
-    <text x="35.5" y="495" font-family="Times New Roman, serif" font-size="14.2" fill="{ink}">Encoder Pyramid</text>
+  <g id="layer-legend" transform="translate(34, 0)">
+    <rect x="18" y="490.5" width="12.5" height="11.5" rx="1" fill="{P['blue_f']}" stroke="{P['blue_deep']}" stroke-width="0.85"/>
+    <text x="35.5" y="501" font-family="Times New Roman, serif" font-size="14.2" fill="{ink}">3D Conv / Swin Enc.</text>
 
-    {icon_flame(164, 490.5)}
-    <rect x="174" y="484.5" width="12.5" height="11.5" rx="1" fill="{P['rose_f']}" stroke="{P['rose_deep']}" stroke-width="0.85"/>
-    <text x="191.5" y="495" font-family="Times New Roman, serif" font-size="14.2" fill="{ink}">Decoder Pyramid</text>
+    {icon_flame(184, 496.5)}
+    <rect x="194" y="490.5" width="12.5" height="11.5" rx="1" fill="{P['rose_f']}" stroke="{P['rose_deep']}" stroke-width="0.85"/>
+    <text x="211.5" y="501" font-family="Times New Roman, serif" font-size="14.2" fill="{ink}">Decoder Pyramid</text>
 
-    <rect x="318" y="484.5" width="12.5" height="11.5" rx="1" fill="{P['amber_f']}" stroke="{P['amber_deep']}" stroke-width="0.85"/>
-    <text x="335.5" y="495" font-family="Times New Roman, serif" font-size="14.2" fill="{ink}">Attention Skip Gate</text>
+    <rect x="336" y="490.5" width="12.5" height="11.5" rx="1" fill="{P['amber_f']}" stroke="{P['amber_deep']}" stroke-width="0.85"/>
+    <text x="353.5" y="501" font-family="Times New Roman, serif" font-size="14.2" fill="{ink}">Skip Gate / Boundary</text>
 
-    <rect x="478" y="484.5" width="12.5" height="11.5" rx="1" fill="{P['loss_f']}" stroke="{P['loss_deep']}" stroke-width="0.85"/>
-    <text x="495.5" y="495" font-family="Times New Roman, serif" font-size="14.2" fill="{ink}">Loss (ℒ<tspan dy="2" font-size="9.4">seg</tspan><tspan dy="-2">)</tspan></text>
+    <rect x="504" y="490.5" width="12.5" height="11.5" rx="1" fill="{P['loss_f']}" stroke="{P['loss_deep']}" stroke-width="0.85"/>
+    <text x="521.5" y="501" font-family="Times New Roman, serif" font-size="14.2" fill="{ink}">Deep Sup. (ℒ)</text>
 
-    <rect x="588" y="484.5" width="12.5" height="11.5" rx="1" fill="{P['teal_f']}" stroke="{P['teal_deep']}" stroke-width="0.85"/>
-    <text x="605.5" y="495" font-family="Times New Roman, serif" font-size="14.2" fill="{ink}">Lesion Mask Output</text>
+    <rect x="630" y="490.5" width="12.5" height="11.5" rx="1" fill="{P['teal_f']}" stroke="{P['teal_deep']}" stroke-width="0.85"/>
+    <text x="647.5" y="501" font-family="Times New Roman, serif" font-size="14.2" fill="{ink}">Mask / Uncertainty</text>
 
-    <line x1="752" y1="490.5" x2="780" y2="490.5" stroke="{ink}" stroke-width="1.15" stroke-dasharray="4,2.5" marker-end="url(#arr-sm)"/>
-    <text x="787" y="495" font-family="Times New Roman, serif" font-size="14.2" fill="{ink}">Skip / Zoom</text>
+    <line x1="788" y1="496.5" x2="816" y2="496.5" stroke="{ink}" stroke-width="1.15" stroke-dasharray="4,2.5" marker-end="url(#arr-sm)"/>
+    <text x="823" y="501" font-family="Times New Roman, serif" font-size="14.2" fill="{ink}">Skip / Sup.</text>
   </g>
 </svg>
 '''
@@ -278,7 +301,7 @@ def build_medical_svg() -> str:
 def main() -> None:
     out_svg = Path(__file__).resolve().parent / "medical_pipeline.svg"
     out_svg.write_text(build_medical_svg(), encoding="utf-8")
-    print(f"Wrote medical SVG (U-Net Segmentation, Layout B) -> {out_svg}")
+    print(f"Wrote medical SVG (Hybrid Swin-UNet + Deep Sup, Layout B) -> {out_svg}")
 
 
 if __name__ == "__main__":

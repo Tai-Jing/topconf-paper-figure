@@ -12,14 +12,14 @@
 [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-1B6B5F.svg)](SKILL.md)
 [![Pure Vector](https://img.shields.io/badge/Export-100%25%20Vector%20SVG%20%E2%86%92%20PDF-4A3F8C.svg)](scripts/svg_tool.py)
 
-![Showcase 1: Open-Vocabulary Visual Grounding — Layout A (Top Macro Spine + Bottom Twin Micro Panels)](examples/demo_pipeline.png)
-*Example 1 — Layout A: Top Macro Spine + Bottom Micro Anatomy ([`examples/build_demo_pipeline.py`](examples/build_demo_pipeline.py)): Open-vocabulary scene grounding (`ViT + Text Enc -> Cross-Attn + DETR Decoder -> Bounding Box`), unboxed `4×4` patch-word attention matrix, GIoU box-overlap geometry, and generous `~7.5 pt` printed equations (`154` pure vector paths + 1 real scene photo, `0` raster filters).*
+![Showcase 1: Multi-Scale Open-Vocab Grounding & Mask — Layout A (Top Macro Spine + Bottom Twin Micro Panels)](examples/demo_pipeline.png)
+*Example 1 — Layout A: Top Macro Spine + Bottom Micro Anatomy ([`examples/build_demo_pipeline.py`](examples/build_demo_pipeline.py)): Multi-scale open-vocabulary grounding & referring mask segmentation (`Swin/ViT + FPN P3–P5 -> N×Bi-Fusion -> Top-K Query Selector -> Decoder -> Dynamic Mask Z_obj ⊗ P3 & Box/Class Heads`), real tabletop photo with translucent mask + bounding box, `4×4` patch-word attention matrix + residual cross-attention block, Hungarian bipartite matching graph, and multi-task GIoU/Mask objective (`183` pure vector paths + 1 scene photo, `0` raster filters).*
 
-![Showcase 2: Multi-Scale Brain MRI Segmentation U-Net — Layout B (Left Macro + Right Micro)](examples/medical_pipeline.png)
-*Example 2 — Layout B: Left Macro Spine + Right Micro Dissection ([`examples/build_medical_pipeline.py`](examples/build_medical_pipeline.py)): Classic MICCAI multi-scale hourglass U-Net with stepped 3D resolution slabs (`H×W -> H/2 -> H/4`), spatial attention skip gates (`⊕`), predicted lesion mask & contour over realistic axial FLAIR MRI, and intuitive overlapping Venn Dice loss geometry (`108` vector paths + 1 MRI slice, `0` filters).*
+![Showcase 2: 4-Scale Hybrid CNN–ViT Brain MRI U-Net — Layout B (Left Macro + Right Micro)](examples/medical_pipeline.png)
+*Example 2 — Layout B: Left Macro Spine + Right Micro Dissection ([`examples/build_medical_pipeline.py`](examples/build_medical_pipeline.py)): 4-scale hybrid CNN–Transformer U-Net (`Enc 1–3 -> 3D Swin-ViT Bottleneck -> Dec 3–1`) with 3 spatial attention skip gates (`⊕`), multi-scale deep supervision taps (`ŷ₁, ŷ₂, ŷ₃`), real axial FLAIR MRI lesion mask + epistemic uncertainty halo (`Û`), residual skip-gating block, and overlapping Venn Dice + Hausdorff boundary distance (`d_H`) geometry (`138` vector paths + 1 MRI slice, `0` filters).*
 
-![Showcase 3: Embodied Robot Diffusion Policy — Layout C (Clean Horizontal Flow, Morphology-First)](examples/agent_pipeline.png)
-*Example 3 — Layout C: Clean Horizontal Flow ([`examples/build_agent_pipeline.py`](examples/build_agent_pipeline.py)): Vision-Language-Action robot diffusion policy with hero 3D robot conditioner, real RGB camera view + 6-DoF joint bars, noisy-to-smooth iterative denoising DiT (`T -> 0`), reverse noise schedule, and 3-phase closed-loop trajectory control (`97` vector paths + 2 assets, `0` filters).*
+![Showcase 3: FiLM-Conditioned 3D Visuomotor Diffusion Policy with CFG — Layout C (Clean Horizontal Flow)](examples/agent_pipeline.png)
+*Example 3 — Layout C: Clean Horizontal Flow ([`examples/build_agent_pipeline.py`](examples/build_agent_pipeline.py)): Embodied 3D visuomotor diffusion policy with hero 3D robot VLA conditioner (`2D+3D Fusion`, `Horizon Window`, `FiLM Proj φ`), multi-view RGB + 3D point-cloud + 6-DoF joint inputs, `N×Diffusion DiT` iterative DDIM denoising (`T -> 0`), classifier-free guidance (`CFG`) vector steering + noise decay schedule, and 6-DoF end-effector trajectory + gripper aperture closed-loop control (`132` vector paths + 2 assets, `0` filters).*
 
 ---
 
@@ -81,11 +81,11 @@ topconf-paper-figure/
 │   └── svg_tool.py                 # CLI: lint, export (auto-fallback), render-png, zoom, check-pdf
 └── examples/
     ├── assets/                     # High-contrast royalty-free domain visual anchors (tabletop photo, FLAIR MRI, 3D robot)
-    ├── build_demo_pipeline.py      # Example 1 (Layout A · Vision/CV): Open-Vocabulary Visual Grounding
+    ├── build_demo_pipeline.py      # Example 1 (Layout A · Vision/CV): Multi-Scale Open-Vocab Grounding & Mask
     ├── demo_pipeline.{svg,pdf,png} # Editable SVG, lossless vector PDF & high-DPI preview
-    ├── build_medical_pipeline.py   # Example 2 (Layout B · Medical AI): Multi-Scale Brain MRI U-Net Segmentation
+    ├── build_medical_pipeline.py   # Example 2 (Layout B · Medical AI): 4-Scale Hybrid Swin-UNet + Deep Sup
     ├── medical_pipeline.{svg,pdf,png}
-    ├── build_agent_pipeline.py     # Example 3 (Layout C · Robotics/VLA): Embodied Robot Diffusion Policy
+    ├── build_agent_pipeline.py     # Example 3 (Layout C · Robotics/VLA): FiLM-CFG 3D Diffusion Policy
     └── agent_pipeline.{svg,pdf,png}
 ```
 
