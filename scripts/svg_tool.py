@@ -68,8 +68,12 @@ def cmd_lint(args: argparse.Namespace) -> int:
             "message": "Detected <filter>/filter=url(...). Headless Chrome rasterizes filtered shapes into bitmap tiles in PDF; use flat crisp strokes instead.",
         })
 
-    # 2. Oversized SaaS-style rounded corners
-    big_rx = [float(m) for m in re.findall(r'\brx\s*=\s*["\']([0-9]+(?:\.[0-9]+)?)', text) if float(m) > 6.0]
+    # 2. Oversized SaaS-style rounded corners on <rect> elements (ignore <ellipse> mascot heads)
+    big_rx = []
+    for m in re.finditer(r"<rect\b[^>]*>", text):
+        rm = re.search(r'\brx\s*=\s*["\']([0-9]+(?:\.[0-9]+)?)', m.group(0))
+        if rm and float(rm.group(1)) > 6.0:
+            big_rx.append(float(rm.group(1)))
     if big_rx:
         issues.append({
             "severity": "warning",

@@ -12,8 +12,11 @@
 [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-1B6B5F.svg)](SKILL.md)
 [![Pure Vector](https://img.shields.io/badge/Export-100%25%20Vector%20SVG%20%E2%86%92%20PDF-4A3F8C.svg)](scripts/svg_tool.py)
 
-![Showcase Pure-Vector Architecture Diagram](examples/demo_pipeline.png)
-*Generated 100% programmatically via `examples/build_demo_pipeline.py` + `scripts/svg_tool.py` (`227` pure vector paths, `0` embedded bitmaps, `0` SVG raster filters, calibrated directly to ICML/CVPR `\textwidth = 6.75 in`).*
+![Showcase 1: Multimodal Distillation Architecture](examples/demo_pipeline.png)
+*Example 1 (`examples/build_demo_pipeline.py`): Teacher–Student Contrastive Distillation (`227` pure vector paths, `0` embedded bitmaps, `0` SVG raster filters, calibrated to ICML/CVPR `\textwidth = 6.75 in`).*
+
+![Showcase 2: Medical Imaging & Physiological Signal Multimodal Architecture](examples/medical_pipeline.png)
+*Example 2 (`examples/build_medical_pipeline.py`): Medical Imaging + ECG Multimodal MoE & Clinical Calibration (`216` pure vector paths, `0` bitmaps, featuring built-in pure-vector owl/cat/fox/robot/doctor mascots & MRI/ECG icons).*
 
 ---
 
@@ -26,8 +29,8 @@ Most AI-generated architecture diagrams immediately scream **"AI-made SaaS dashb
 - **Gallery-Matched Style Emulation（从顶会图库精准匹配仿照风格）**：Actively browses [topconf-paper-figure-gallery.cn](https://topconf-paper-figure-gallery.cn/) at design time to select 1–2 published CVPR / ICML / NeurIPS diagrams whose structural topology best matches your paper's method, then emulates their visual grammar (framing, stroke hierarchy, pastel balance, block idioms) without copying unrelated content.
 - **Zero AI / Dashboard Look（彻底去 AI 味）**：Pure white canvas, crisp `#1A1A1A` technical linework, sharp or micro-chamfered corners (`rx <= 3`), strictly 90° orthogonal routing, and zero `<filter>` drop shadows.
 - **Strict Semantic Color Unification（同物同色、异物异色）**：Every muted pastel maps 1-to-1 to a single semantic role (Frozen Backbone = Sky Blue, Trainable Adapter = Soft Rose, Counterfactual Contrast = Warm Amber, Sibling Loss Blocks = Soft Lavender, Merged Deployed Model = Soft Teal), backed by a centered single-row legend.
-- **0.5-Second Conceptual Clarity（以美观和一秒看懂为先）**：Distills dense paper equations into clean conceptual terms that map 1-to-1 to incoming arrows, uses intuitive `✓/✗` traffic-light gates and pure-vector academic micro-icons (`❄` frozen, `🔥` trainable, `🛡` verify, `⚡` speedup, minimalist teacher/student heads), and bans orphan punctuation or mystery labels.
-- **Print-Scale Exactness（按双栏印刷尺寸精准定标）**：Calibrates SVG canvas dimensions directly to `\textwidth` (`1080 × 480–520 px` for `6.75 in` two-column venues) so labels print legibly at `5.5–7.5 pt` at 100% zoom without overflowing page budgets.
+- **0.5-Second Conceptual Clarity & Pure-Vector Mascot/Icon Library**：Distills dense paper equations into clean conceptual terms that map 1-to-1 to incoming arrows, uses intuitive `✓/✗` traffic-light gates and a built-in pure-vector academic icon/mascot library (wise owl, agile cat, clever fox, mini-robot, professor/student/doctor heads, `❄` frozen, `🔥` trainable, `🛡` verify, `⚡` speedup, MRI slice & ECG wave), and bans orphan punctuation or mystery labels.
+- **Print-Scale Exactness & Readable Font Floor**：Calibrates SVG canvas dimensions directly to `\textwidth` (`1080 × 480–520 px` for `6.75 in` two-column venues) so main labels print at `5.5–7.5 pt` and micro-labels stay `>= 4.6–5.2 pt` — crisp and effortless to read at 100% zoom without overflowing page budgets.
 - **Lossless Vector Export + Mandatory Pixel QA（无损矢量导出 + 强制逐像素验收）**：Includes `scripts/svg_tool.py` with automatic cross-platform fallback (`Chrome / Chromium → Inkscape → rsvg-convert → CairoSVG`), automatic `<filter>` rasterization linting, high-DPI PNG rendering, zoomed wire-junction crops, and compiled LaTeX page-count checking.
 
 ---
@@ -72,10 +75,10 @@ topconf-paper-figure/
 ├── scripts/
 │   └── svg_tool.py                 # CLI: lint, export (auto-fallback), render-png, zoom, check-pdf
 └── examples/
-    ├── build_demo_pipeline.py      # End-to-end runnable example generator
-    ├── demo_pipeline.svg           # Editable pure-vector SVG source (Figma / Illustrator / Inkscape)
-    ├── demo_pipeline.pdf           # 100% lossless pure-vector PDF (227 drawings, 0 bitmaps)
-    └── demo_pipeline.png           # High-DPI rendered preview
+    ├── build_demo_pipeline.py      # Example 1: Multimodal Teacher–Student Distillation generator
+    ├── demo_pipeline.{svg,pdf,png} # Editable SVG, lossless vector PDF & high-DPI preview
+    ├── build_medical_pipeline.py   # Example 2: Medical Imaging + ECG Multimodal MoE generator
+    └── medical_pipeline.{svg,pdf,png} # Editable SVG, lossless vector PDF & high-DPI preview
 ```
 
 ---

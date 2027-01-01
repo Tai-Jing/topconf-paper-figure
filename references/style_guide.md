@@ -74,7 +74,7 @@ For **ICML / CVPR / ACL two-column** (`\textwidth = 6.75 in = 486 pt`):
 - **Recommended canvas:** `1080 × 480–520 px` (`scale = 486 / 1080 = 0.45×`).
 - **Stage headers (`(I)–(IV)` & section titles):** `14.5–15.5 px` → `6.5–7.0 pt` printed.
 - **Module titles, math equations, legend:** `12.5–14.5 px` → `5.6–6.5 pt` printed.
-- **Micro-labels (`Attention`, `FFN`, bar ticks):** `9.6–11.5 px` → `4.4–5.2 pt` printed.
+- **Micro-labels (`Attention`, `FFN`, bar ticks, gate tags):** **`>= 10.2–11.5 px`** → **`>= 4.6–5.2 pt`** printed (**never shrink readable text below `4.5 pt` printed**; only math subscripts/superscripts may sit at `8.0–9.0 px`).
 - **Font pairing:** `Times New Roman, serif` (with italic math variables) for
   titles, equations, and legend; `Helvetica, Arial, sans-serif` (weight 600–700)
   for compact block tags (`Attention`, `FFN`, `skip`, `Blank`).

@@ -12,8 +12,11 @@
 [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-1B6B5F.svg)](SKILL.md)
 [![Pure Vector](https://img.shields.io/badge/Export-100%25%20%E7%BA%AF%E7%9F%A2%E9%87%8F%20SVG%20%E2%86%92%20PDF-4A3F8C.svg)](scripts/svg_tool.py)
 
-![纯矢量顶会架构图示例](examples/demo_pipeline.png)
-*上图由本仓库 [`examples/build_demo_pipeline.py`](examples/build_demo_pipeline.py) 与 [`scripts/svg_tool.py`](scripts/svg_tool.py) 100% 程序化生成（共 `227` 条纯矢量路径、`0` 张位图、`0` 处 SVG 光栅化滤镜，严格按 ICML/CVPR 双栏 `\textwidth = 6.75 in` 印刷尺寸定标）。*
+![示例 1：多模态对比蒸馏纯矢量架构图](examples/demo_pipeline.png)
+*示例 1（[`examples/build_demo_pipeline.py`](examples/build_demo_pipeline.py)）：师生对比蒸馏架构图（`227` 条纯矢量路径、`0` 张位图、`0` 处光栅化滤镜，按 ICML/CVPR 双栏 `\textwidth = 6.75 in` 精准定标）。*
+
+![示例 2：医学影像与生理信号多模态 MoE 纯矢量架构图](examples/medical_pipeline.png)
+*示例 2（[`examples/build_medical_pipeline.py`](examples/build_medical_pipeline.py)）：医学影像（MRI）+ 生理信号（ECG）多模态 MoE 与临床决策架构图（`216` 条纯矢量路径、`0` 张位图，内置猫头鹰/小猫/小狐狸/机器人/医生等纯矢量学术图标）。*
 
 ---
 
@@ -30,8 +33,8 @@
 - **顶会图库风格匹配仿照**：工作流内置从 [topconf-paper-figure-gallery.cn](https://topconf-paper-figure-gallery.cn/) 检索并挑选 **1–2 张与当前论文方法拓扑最匹配的真实顶会主图**（如师生蒸馏、循环/迭代模型、对比反事实、训练+零开销部署等），提炼并仿照其分区框架、线条层次、色板饱和度与模块语言，绝不套用千篇一律的 AI 模板。
 - **彻底去 AI 味**：纯白底色、纯黑锐利技术线条（`#1A1A1A`, `0.95–1.15 pt`）、直角或极小技术倒角（`rx <= 3`）、严格 90° 正交折线箭头，**严禁 `<filter>` 阴影滤镜**。
 - **语义配色严格统一（同物同色、异物异色）**：低饱和柔和学术色板，每种颜色严格绑定唯一语义——冻结底座（天蓝）、可训练模块（淡粉）、反事实/对比信号（暖橙虚线）、并列 Loss 目标（淡紫）、离线合并部署模型（青绿），底部配水平居中的单行色卡图例。
-- **以美观与 0.5 秒看懂为先**：架构图不堆砌次要超参，只保留与数据流箭头一一对应的核心概念公式；用直观的 **绿 ✓ / 红 ✗ 三档判定卡片**、简洁几何/柱状微图与手绘纯矢量学术图标（❄ 冻结、🔥 可训练、🛡 校验、⚡ 加速、极简师生小头像）取代晦涩公式，严禁框外悬空孤立逗号或未定义符号。
-- **精准双栏印刷定标**：按会议实际版心宽度（双栏 `\textwidth = 6.75 in = 486 pt` 对应约 `1080 × 480–520 px`）直接定标画布，保证实际印刷字号在 `5.5–7.5 pt`、PDF 100% 视图清晰可读，同时严控论文总页数不溢出。
+- **以美观与 0.5 秒看懂为先 + 内置纯矢量小人/小动物图标库**：架构图不堆砌次要超参，只保留与数据流箭头一一对应的核心概念公式；内置手绘纯矢量学术图标与吉祥物库（**智慧猫头鹰 `icon_owl`、灵巧小猫 `icon_cat`、机敏小狐狸 `icon_fox`、极简机器人 `icon_robot`、教授/学生/医生小头像、MRI 切片、ECG 心电波、❄ 冻结、🔥 可训练、🛡 校验、绿 ✓ / 红 ✗ 三档判定、⚡ 加速**），严禁框外悬空孤立逗号或未定义符号。
+- **精准双栏印刷定标（字号严格防过小）**：按会议实际版心宽度（双栏 `\textwidth = 6.75 in = 486 pt` 对应约 `1080 × 480–520 px`）直接定标画布，保证主文字印刷字号在 `5.5–7.5 pt`、细标注不低于 `4.6–5.2 pt`，PDF 100% 视图清晰可读，同时严控论文总页数不溢出。
 - **无损矢量导出 + 强制逐像素 QA 闭环**：内置跨平台工具脚本 [`scripts/svg_tool.py`](scripts/svg_tool.py)，自动按 **`Chrome / Chromium → Inkscape → rsvg-convert → CairoSVG`** 降级导出纯矢量 PDF，自动扫描光栅化滤镜，并强制渲染高清整图、密集连线区**局部放大图**及论文整页 PDF 做肉眼验收。
 
 ---
@@ -78,10 +81,10 @@ topconf-paper-figure/
 ├── scripts/
 │   └── svg_tool.py                 # 跨平台 CLI 工具：lint / export / render-png / zoom / check-pdf
 └── examples/
-    ├── build_demo_pipeline.py      # 可直接运行的脱敏示范图生成脚本
-    ├── demo_pipeline.svg           # 100% 可编辑纯矢量源文件（支持 Figma / Illustrator / Inkscape）
-    ├── demo_pipeline.pdf           # 100% 无损纯矢量 PDF（227 条路径、0 张位图）
-    └── demo_pipeline.png           # 高清渲染预览图
+    ├── build_demo_pipeline.py      # 示例 1：多模态师生对比蒸馏架构图脚本
+    ├── demo_pipeline.{svg,pdf,png} # 示例 1 可编辑 SVG、无损 PDF 与高清预览
+    ├── build_medical_pipeline.py   # 示例 2：医学影像 + 生理信号多模态 MoE 脚本
+    └── medical_pipeline.{svg,pdf,png} # 示例 2 可编辑 SVG、无损 PDF 与高清预览
 ```
 
 ---

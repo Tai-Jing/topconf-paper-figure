@@ -53,9 +53,11 @@ diagrams from `https://topconf-paper-figure-gallery.cn/`:
   sizing, and the pixel-QA checklist. Read before designing a new diagram.
 - [Reusable SVG Vector Primitives](references/svg_primitives.py) — pure-vector
   Python helpers for 3D stacked tensor slices, diagonal-hatched `<pattern>`
-  tokens, mathematical operator circles (`+`, `−`), orthogonal arrows, and
-  tasteful academic micro-icons (snowflake, flame, teacher/student heads,
-  shield, check/cross badges, lightning bolt).
+  tokens, mathematical operator circles (`+`, `−`), orthogonal arrows,
+  tasteful academic micro-icons & cute vector mascots (wise owl, agile cat,
+  clever fox, mini-robot, professor/student/clinician heads, snowflake, flame,
+  shield, check/cross, lightning bolt), and domain icons (MRI slice, ECG wave,
+  medical cross).
 - [SVG Export & QA CLI](scripts/svg_tool.py) — multi-command helper (`lint`,
   `export`, `render-png`, `zoom`, `check-pdf`) with automatic cross-platform
   export fallback (`Chrome/Chromium -> Inkscape -> rsvg-convert -> CairoSVG`).
@@ -106,9 +108,11 @@ Consult [references/style_guide.md](references/style_guide.md) and lock in:
      use **`1080 × 480–520 px`** (`~0.45×` print scale).
    - Single-column width (NeurIPS / ICLR, `\textwidth = 5.5 in`):
      use **`920 × 420–460 px`** (`~0.43×` print scale).
-   - Target printed font sizes: stage headers `6.8–7.5 pt` (`15–16.5 px` at
-     `0.45×`), module labels/equations `5.8–6.8 pt` (`13–15 px`), micro-labels
-     `>= 5.0 pt` (`>= 11 px`).
+   - Target printed font sizes (**never too small** — must stay effortlessly
+     legible at 100% zoom on the compiled PDF page): stage headers `6.8–7.5 pt`
+     (`15–16.5 px` at `0.45×`), module labels/equations `5.8–6.8 pt`
+     (`13–15 px`), and micro-labels **`>= 4.8–5.0 pt`** (`>= 10.5–11 px` on a
+     `1080 px` canvas; avoid sub-`10 px` body text).
 3. **Strict 1-to-1 semantic color table:** Assign each muted pastel fill to
    **one and only one** entity class (e.g., Frozen weights = sky blue,
    Trainable adapter = soft rose, Contrastive/auxiliary signal = warm amber,
