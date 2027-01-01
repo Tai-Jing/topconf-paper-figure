@@ -12,14 +12,14 @@
 [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-1B6B5F.svg)](SKILL.md)
 [![Pure Vector](https://img.shields.io/badge/Export-100%25%20%E7%BA%AF%E7%9F%A2%E9%87%8F%20SVG%20%E2%86%92%20PDF-4A3F8C.svg)](scripts/svg_tool.py)
 
-![示例 1：视觉语言深度压缩架构图（主线 + 整体/局部展开 + 形态代框范式）](examples/demo_pipeline.png)
-*示例 1 — 版式 A：顶部主线 + 底部双局部解剖（[`examples/build_demo_pipeline.py`](examples/build_demo_pipeline.py)）：一条贯穿顶部的 3D 叠片主线（`32L -> 8L` + 交叉虚线跳过块）让读者 0.5 秒看懂做法，直接用 `⊖` 算子替代冗余中转框，去框化几何流形与大字号公式（`~7.5 pt` 印刷字号），嵌入真实 VQA 实景照（`247` 条纯矢量路径 + 1 张实景图、`0` 处滤镜）。*
+![示例 1：开放词汇视觉定位架构图 — 版式 A（上主线 + 下双局部解剖）](examples/demo_pipeline.png)
+*示例 1 — 版式 A：顶部主线 + 底部双局部解剖（[`examples/build_demo_pipeline.py`](examples/build_demo_pipeline.py)）：经典 CVPR 开放词汇视觉定位（`Image ViT + Text Enc -> Cross-Attn + DETR Dec -> 检测框定位`），融合实景桌面照与实时绿框预测、去框化 `4×4` 跨模态注意力热力图、GIoU 重叠几何与 `~7.5 pt` 大字号公式（`154` 条纯矢量路径 + 1 张实景图、`0` 滤镜）。*
 
-![示例 2：医学影像（FLAIR MRI）与临床 ECG 多模态 MoE — 版式 B（左主线 + 右局部校准）](examples/medical_pipeline.png)
-*示例 2 — 版式 B：左整体主线 + 右局部校准（[`examples/build_medical_pipeline.py`](examples/build_medical_pipeline.py)）：高清脑部 FLAIR MRI 切片与金色病灶 ROI 环 + 临床毫米网格 ECG、3D 冻结编码叠片、小狐狸 Top-2 稀疏路由（激活通道 vs 交叉虚线空闲专家）、去框化 `4×4` 跨模态热力图、3 态质量门控与 `16.4 px` 大字号无边框公式条（`186` 条矢量路径 + 1 张 MRI 切片、`0` 滤镜）。*
+![示例 2：多尺度脑部 MRI 分割 U-Net 架构图 — 版式 B（左主线 + 右局部解剖）](examples/medical_pipeline.png)
+*示例 2 — 版式 B：左整体主线 + 右局部解剖（[`examples/build_medical_pipeline.py`](examples/build_medical_pipeline.py)）：经典 MICCAI 多尺度沙漏 U-Net 分割架构，用阶梯高度的 3D 分辨率叠片直观呈现 `H×W -> H/2 -> H/4` 编解码与注意力跳跃连接（`⊕`），输出病灶掩码与轮廓体积，右侧展开空间注意力门控与韦恩图 Dice 损失几何（`108` 条矢量路径 + 1 张 MRI 切片、`0` 滤镜）。*
 
-![示例 3：自主工具调用 LLM Agent — 版式 C（形态优先横向流）](examples/agent_pipeline.png)
-*示例 3 — 版式 C：形态优先横向多阶段流（[`examples/build_agent_pipeline.py`](examples/build_agent_pipeline.py)）：大尺寸 3D AI 研究员机器人主视觉 + `sales.csv` 数据表 + 小狐狸工具路由（深色 Python 终端 / 浏览器沙盒 vs 交叉空闲 SQL DB）+ 去框化步骤信用柱状图、`16.0 px` 大字号公式条与实时 `+24.8% Q4` 增长折线交付物（`141` 条矢量路径 + 1 个机器人视觉锚点、`0` 滤镜）。*
+![示例 3：具身机器人扩散策略（Diffusion Policy）— 版式 C（形态优先横向流）](examples/agent_pipeline.png)
+*示例 3 — 版式 C：形态优先横向多阶段流（[`examples/build_agent_pipeline.py`](examples/build_agent_pipeline.py)）：经典 CoRL / NeurIPS 具身操作扩散策略，结合 3D 机器人主视觉、真实桌面 RGB 观测与 6 自由度关节条、噪声到平滑轨迹的迭代去噪 DiT 链（`T -> 0`）、反向噪声衰减调度与三阶段闭环抓取轨迹控制（`97` 条矢量路径 + 2 张视觉素材、`0` 滤镜）。*
 
 ---
 
@@ -86,12 +86,12 @@ topconf-paper-figure/
 ├── scripts/
 │   └── svg_tool.py                 # 跨平台 CLI 工具：lint / export / render-png / zoom / check-pdf
 └── examples/
-    ├── assets/                     # 高对比无版权领域视觉锚点素材（VQA 实景照、脑部 FLAIR MRI、3D 机器人）
-    ├── build_demo_pipeline.py      # 示例 1（视觉 / VLM）：真实 VQA 场景师生对比蒸馏架构图脚本
+    ├── assets/                     # 高对比无版权领域视觉锚点素材（桌面实景照、脑部 FLAIR MRI、3D 机器人）
+    ├── build_demo_pipeline.py      # 示例 1（版式 A · 视觉/CV）：开放词汇视觉定位架构图脚本
     ├── demo_pipeline.{svg,pdf,png} # 示例 1 可编辑 SVG、无损 PDF 与高清预览
-    ├── build_medical_pipeline.py   # 示例 2（医学 AI）：脑部 FLAIR MRI + 临床 ECG 多模态 MoE 脚本
+    ├── build_medical_pipeline.py   # 示例 2（版式 B · 医学影像）：多尺度脑部 MRI U-Net 分割脚本
     ├── medical_pipeline.{svg,pdf,png}
-    ├── build_agent_pipeline.py     # 示例 3（LLM Agent）：3D 机器人 + 工具沙盒 + 轨迹校验脚本
+    ├── build_agent_pipeline.py     # 示例 3（版式 C · 具身智能/机器人）：具身操作扩散策略脚本
     └── agent_pipeline.{svg,pdf,png}
 ```
 

@@ -12,14 +12,14 @@
 [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-1B6B5F.svg)](SKILL.md)
 [![Pure Vector](https://img.shields.io/badge/Export-100%25%20Vector%20SVG%20%E2%86%92%20PDF-4A3F8C.svg)](scripts/svg_tool.py)
 
-![Showcase 1: Vision-Language Depth Compression — Macro-Micro Morphology-First Layout](examples/demo_pipeline.png)
-*Example 1 — Layout A: Macro Spine + Micro Zoom-In ([`examples/build_demo_pipeline.py`](examples/build_demo_pipeline.py)): Single left-to-right visual spine with 3D stacked depth slabs (`32L -> 8L` + crossed-out `−24L` ghost), direct `⊖` operators replacing middleman summary boxes, unboxed vector geometry, generous `~7.5 pt` printed equations, and real VQA scene photo (`247` pure vector paths + 1 scene photo, `0` raster filters).*
+![Showcase 1: Open-Vocabulary Visual Grounding — Layout A (Top Macro Spine + Bottom Twin Micro Panels)](examples/demo_pipeline.png)
+*Example 1 — Layout A: Top Macro Spine + Bottom Micro Anatomy ([`examples/build_demo_pipeline.py`](examples/build_demo_pipeline.py)): Open-vocabulary scene grounding (`ViT + Text Enc -> Cross-Attn + DETR Decoder -> Bounding Box`), unboxed `4×4` patch-word attention matrix, GIoU box-overlap geometry, and generous `~7.5 pt` printed equations (`154` pure vector paths + 1 real scene photo, `0` raster filters).*
 
-![Showcase 2: Medical Imaging (FLAIR MRI) & Clinical ECG — Layout B (Left Macro + Right Micro)](examples/medical_pipeline.png)
-*Example 2 — Layout B: Left Macro Spine + Right Micro Calibration ([`examples/build_medical_pipeline.py`](examples/build_medical_pipeline.py)): Realistic axial FLAIR Brain MRI with crisp vector lesion ROI ring + clinical millimeter-grid ECG strip, 3D frozen encoder slabs, Fox Top-2 sparse MoE fan-out with crossed-out idle experts, unboxed `4×4` similarity heatmap, symbolic Modality Quality Gate, and large `16.4 px` borderless objective strip (`186` vector paths + 1 MRI slice, `0` filters).*
+![Showcase 2: Multi-Scale Brain MRI Segmentation U-Net — Layout B (Left Macro + Right Micro)](examples/medical_pipeline.png)
+*Example 2 — Layout B: Left Macro Spine + Right Micro Dissection ([`examples/build_medical_pipeline.py`](examples/build_medical_pipeline.py)): Classic MICCAI multi-scale hourglass U-Net with stepped 3D resolution slabs (`H×W -> H/2 -> H/4`), spatial attention skip gates (`⊕`), predicted lesion mask & contour over realistic axial FLAIR MRI, and intuitive overlapping Venn Dice loss geometry (`108` vector paths + 1 MRI slice, `0` filters).*
 
-![Showcase 3: Autonomous Tool-Augmented LLM Agent — Layout C (Horizontal Flow, Morphology-First)](examples/agent_pipeline.png)
-*Example 3 — Layout C: Clean Horizontal Flow ([`examples/build_agent_pipeline.py`](examples/build_agent_pipeline.py)): Hero 3D AI researcher robot centerpiece, concrete `sales.csv` table, adaptive Fox tool router with dark Python terminal / web sandbox and crossed-out idle SQL DB, unboxed step-credit chart & live YoY growth deliverable, and large `16.0 px` borderless `ℒ_agent` objective (`141` vector paths + 1 robot visual anchor, `0` filters).*
+![Showcase 3: Embodied Robot Diffusion Policy — Layout C (Clean Horizontal Flow, Morphology-First)](examples/agent_pipeline.png)
+*Example 3 — Layout C: Clean Horizontal Flow ([`examples/build_agent_pipeline.py`](examples/build_agent_pipeline.py)): Vision-Language-Action robot diffusion policy with hero 3D robot conditioner, real RGB camera view + 6-DoF joint bars, noisy-to-smooth iterative denoising DiT (`T -> 0`), reverse noise schedule, and 3-phase closed-loop trajectory control (`97` vector paths + 2 assets, `0` filters).*
 
 ---
 
@@ -80,12 +80,12 @@ topconf-paper-figure/
 ├── scripts/
 │   └── svg_tool.py                 # CLI: lint, export (auto-fallback), render-png, zoom, check-pdf
 └── examples/
-    ├── assets/                     # High-contrast royalty-free domain visual anchors (VQA photo, FLAIR MRI, 3D robot)
-    ├── build_demo_pipeline.py      # Example 1 (Vision/VLM): Real VQA scene Teacher–Student Distillation
+    ├── assets/                     # High-contrast royalty-free domain visual anchors (tabletop photo, FLAIR MRI, 3D robot)
+    ├── build_demo_pipeline.py      # Example 1 (Layout A · Vision/CV): Open-Vocabulary Visual Grounding
     ├── demo_pipeline.{svg,pdf,png} # Editable SVG, lossless vector PDF & high-DPI preview
-    ├── build_medical_pipeline.py   # Example 2 (Medical AI): Brain FLAIR MRI + Clinical ECG Multimodal MoE
+    ├── build_medical_pipeline.py   # Example 2 (Layout B · Medical AI): Multi-Scale Brain MRI U-Net Segmentation
     ├── medical_pipeline.{svg,pdf,png}
-    ├── build_agent_pipeline.py     # Example 3 (LLM Agent): Hero Robot + Tool Sandbox + Verifier
+    ├── build_agent_pipeline.py     # Example 3 (Layout C · Robotics/VLA): Embodied Robot Diffusion Policy
     └── agent_pipeline.{svg,pdf,png}
 ```
 
