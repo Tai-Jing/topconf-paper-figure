@@ -22,7 +22,10 @@
 *示例 3 — 版式 C：形态优先横向多阶段流（[`examples/build_agent_pipeline.py`](examples/build_agent_pipeline.py)）：经典 CoRL / NeurIPS 具身 3D 扩散策略，融合 3D 机器人 VLA 条件器（`2D+3D Fusion`、`Horizon Window`、`FiLM Proj φ`）、多视角 RGB + 3D 点云 + 6 自由度关节条输入、`N×Diffusion DiT` 迭代 DDIM 去噪（`T -> 0`）、无分类器引导（CFG）向量偏转图与噪声衰减调度，以及 6-DoF 末端轨迹与夹爪开合时序闭环控制（`132` 条矢量路径 + 2 张视觉素材、`0` 滤镜）。*
 
 ![v2.0 科学对象纯矢量原语库与柔和学术容器（风格 2）总览](examples/primitives_gallery.png)
-*v2.0 内置纯矢量科学原语总览（[`references/svg_primitives.py`](references/svg_primitives.py) · [`examples/build_primitives_gallery.py`](examples/build_primitives_gallery.py)）：3D 特征/量化魔方/线框张量块、带内嵌 `❄️`/`🔥` 角标的梯形编解码器、LoRA 双梯形沙漏、高斯先验与纯矢量能量等高线下坡轨迹、内嵌 2D 矩阵热力图（全矩阵/Cholesky 下三角/对角/块对角）的视觉化公式、连续滑块门控、特殊 Token 高亮条、粗细两级箭头与风格 2 柔和标题栏容器（`344` 条纯矢量路径、`0` 位图、`0` 滤镜）。*
+*内置纯矢量科学原语总览 · 图表 1（[`references/svg_primitives.py`](references/svg_primitives.py) · [`examples/build_primitives_gallery.py`](examples/build_primitives_gallery.py)）：3D 特征/量化魔方/线框张量块、带内嵌 `❄️`/`🔥` 角标的梯形编解码器、LoRA 双梯形沙漏、高斯先验与纯矢量能量等高线下坡轨迹、内嵌 2D 矩阵热力图（全矩阵/Cholesky 下三角/对角/块对角）的视觉化公式、连续滑块门控、特殊 Token 高亮条、粗细两级箭头与风格 2 柔和标题栏容器（`344` 条纯矢量路径、`0` 位图、`0` 滤镜）。*
+
+![v3.0 全方向 LLM 纯矢量原语图鉴（覆盖 8 大主流 LLM 研究方向）](examples/llm_primitives_catalog.png)
+*v3.0 全方向 LLM 纯矢量原语图鉴 · 图表 2（[`examples/build_llm_primitives_catalog.py`](examples/build_llm_primitives_catalog.py)）：取材自 NeurIPS / ICML / ICLR / ACL 真实中稿主图，新增 20 个 LLM 专属纯矢量原语——因果/Attention Sink/Flash 分块注意力掩码、RoPE/MrRoPE 频谱条、Mamba/SSD 分块下三角矩阵、Top-k MoE + 共享专家 + 内嵌 Softmax 路由器、StreamingLLM 与 PagedAttention KV-Cache 内存布局、投机解码并行验证条、2:4 半结构化稀疏网格、SRAM ↔ HBM 内存墙、GRPO 组采样优势、MCTS/ToT 推理搜索树、DPO 偏好分叉、双分布融合曲线、文档堆 → 向量库 → GraphRAG 知识图谱、Agent 工具调用胶囊与 ReAct 循环环、多模态交错 Token 丝带及内嵌诊断小曲线（`450` 条纯矢量路径、`0` 位图、`0` 滤镜）。*
 
 ---
 
@@ -37,7 +40,7 @@
 **`topconf-paper-figure`** 将真实顶会 Oral / Best Paper 的人工矢量图（Illustrator / TikZ 审美）沉淀为可执行、可复用的 Agent Skill：
 
 - **6 大顶会经典版式矩阵（A–F 速查选型）**：按论文方法拓扑自动选用 **A（上主线 + 下双局部解剖）**、**B（左主线 + 右局部放大）**、**C（紧凑横向流）**、**D（上总览/推理 + 下两阶段训练）**、**E（上主干 + 下单模块/特征演化放大带）** 或 **F（多列纵向泳道）**，兼顾“0.5 秒直觉印象”与“顶会级学术纵深”。
-- **科学对象原语库 + 视觉化公式**：直接用纯矢量绘制科学对象本身——3D 网格张量块（普通/量化彩色魔方/时空线框）、收窄/展开梯形编解码器（内嵌 `❄️`/`🔥` 角标）、LoRA 沙漏、2D 矩阵热力图（全矩阵/Cholesky 下三角/对角/块对角）、高斯分布曲线、能量等高线轨迹、连续滑块门控与特殊 Token 高亮条；支持将迷你矩阵热力图直接嵌入加减等式形成**视觉化公式**，果断删除冗余弱字并放大核心公式（`15–17 px ≈ 7 pt` 印刷）。
+- **46 个全方向 LLM / 科学纯矢量原语库 + 视觉化公式**：全面覆盖 **8 大主流 LLM 顶会研究方向**——核心注意力/RoPE/FlashAttention、稀疏 MoE 与 Mamba/SSM、KV-Cache（StreamingLLM/PagedAttention）与 SRAM/HBM 内存墙、投机解码与 2:4 稀疏/量化、RLHF/DPO/GRPO 与 MCTS/ToT 推理树、RAG/向量库/GraphRAG、ReAct/工具调用 Agent、以及多模态交错 Token 丝带与诊断曲线；外加 3D 魔方张量、内嵌 `❄️`/`🔥` 角标梯形编解码器、LoRA 沙漏及**内嵌迷你矩阵热力图的视觉化公式**。
 - **顶会图库风格匹配仿照**：工作流内置从 [topconf-paper-figure-gallery.cn](https://topconf-paper-figure-gallery.cn/) 检索并挑选 **1–2 张与当前论文方法拓扑最匹配的真实顶会主图**，提炼并仿照其分区框架、线条层次与模块语言，绝不套用千篇一律的 AI 模板。
 - **双风格学术审美（彻底去 AI 味）**：同时支持 **风格 1（极简锐利技术风，`rx <= 3`，ICML / NeurIPS 偏爱）** 与 **风格 2（柔和学术容器风，外框 `rx = 8–10` + 浅色平铺标题条 + 粗灰宏观阶段过渡箭头，CVPR / AAAI / MICCAI / IJCV 常见）**；两种风格均严格禁止 `<filter>` 阴影滤镜、霓虹渐变与空洞文字卡片。
 - **语义配色严格统一（同物同色、异物异色）**：低饱和柔和学术色板，每种颜色严格绑定唯一语义——冻结底座（天蓝）、可训练模块（淡粉）、反事实/对比信号（暖橙虚线）、并列 Loss 目标（淡紫）、离线合并部署模型（青绿），底部配水平居中的单行色卡图例。
@@ -96,8 +99,10 @@ topconf-paper-figure/
     ├── medical_pipeline.{svg,pdf,png}
     ├── build_agent_pipeline.py     # 示例 3（版式 C · 具身智能/机器人）：FiLM-CFG 3D 扩散策略脚本
     ├── agent_pipeline.{svg,pdf,png}
-    ├── build_primitives_gallery.py # v2.0 纯矢量科学原语与风格 2 容器总览脚本
-    └── primitives_gallery.{svg,pdf,png}
+    ├── build_primitives_gallery.py     # 纯矢量科学原语与风格 2 容器总览脚本（图表 1）
+    ├── primitives_gallery.{svg,pdf,png}
+    ├── build_llm_primitives_catalog.py # v3.0 全方向 LLM 纯矢量原语图鉴脚本（图表 2 · 覆盖 8 大方向）
+    └── llm_primitives_catalog.{svg,pdf,png}
 ```
 
 ---

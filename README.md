@@ -22,7 +22,10 @@
 *Example 3 — Layout C: Clean Horizontal Flow ([`examples/build_agent_pipeline.py`](examples/build_agent_pipeline.py)): Embodied 3D visuomotor diffusion policy with hero 3D robot VLA conditioner (`2D+3D Fusion`, `Horizon Window`, `FiLM Proj φ`), multi-view RGB + 3D point-cloud + 6-DoF joint inputs, `N×Diffusion DiT` iterative DDIM denoising (`T -> 0`), classifier-free guidance (`CFG`) vector steering + noise decay schedule, and 6-DoF end-effector trajectory + gripper aperture closed-loop control (`132` vector paths + 2 assets, `0` filters).*
 
 ![v2.0 Pure-Vector Scientific Primitives & Style 2 Containers](examples/primitives_gallery.png)
-*Built-in v2.0 Pure-Vector Scientific Primitives ([`references/svg_primitives.py`](references/svg_primitives.py) · [`examples/build_primitives_gallery.py`](examples/build_primitives_gallery.py)): 3D feature/quantized/wireframe voxel cubes, trapezoid Encoders/Decoders with embedded corner `❄️`/`🔥` badges, LoRA hourglass bowties, Gaussian priors & downhill energy landscapes, inline Visual Equations with 2D matrix heatmaps (`full`, `lower_tri`, `diag`, `block_diag`), continuous slider gates, special-token strips, two-tier macro/micro arrows, and Style 2 soft academic banner containers (`344` pure vector paths, `0` bitmaps, `0` filters).*
+*Built-in Pure-Vector Scientific Primitives — Sheet 1 ([`references/svg_primitives.py`](references/svg_primitives.py) · [`examples/build_primitives_gallery.py`](examples/build_primitives_gallery.py)): 3D feature/quantized/wireframe voxel cubes, trapezoid Encoders/Decoders with embedded corner `❄️`/`🔥` badges, LoRA hourglass bowties, Gaussian priors & downhill energy landscapes, inline Visual Equations with 2D matrix heatmaps (`full`, `lower_tri`, `diag`, `block_diag`), continuous slider gates, special-token strips, two-tier macro/micro arrows, and Style 2 soft academic banner containers (`344` pure vector paths, `0` bitmaps, `0` filters).*
+
+![v3.0 Full-Spectrum LLM Pure-Vector Primitives Catalog](examples/llm_primitives_catalog.png)
+*Built-in v3.0 Full-Spectrum LLM Pure-Vector Primitives — Sheet 2 ([`examples/build_llm_primitives_catalog.py`](examples/build_llm_primitives_catalog.py)): 20 LLM-specific pure-vector primitives grounded in accepted NeurIPS / ICML / ICLR / ACL figures — Causal / Sink+Window / Flash-Tiled attention masks, RoPE/MrRoPE spectrum, Mamba/SSD chunked matrices, Top-k MoE + Shared Expert + inline softmax router, StreamingLLM & PagedAttention KV-cache grids, Speculative Decoding verification strips, 2:4 pruning grids, SRAM ↔ HBM memory walls, GRPO group rollouts, MCTS/ToT search trees, DPO preference forks, Dual-PDF fusion, Chunks → Vector DB → GraphRAG KGs, Agent tool pills + ReAct cyclic loops, interleaved multimodal token ribbons, and embedded diagnostic mini-plots (`450` pure vector paths, `0` bitmaps, `0` filters).*
 
 ---
 
@@ -33,7 +36,7 @@ Most AI-generated architecture diagrams immediately scream **"AI-made SaaS dashb
 **`topconf-paper-figure`** turns authentic human-drafted Oral / Best-Paper vector conventions into an executable Agent Skill:
 
 - **6-Pattern Top-Conference Layout Matrix (Layouts A–F)**：Never forces every paper into one rigid box grid — selects across **A (Top Macro Spine + Bottom Twin Micro)**, **B (Left Macro + Right Micro Zoom-In)**, **C (Compact Horizontal Flow)**, **D (Top Overview/Inference + Bottom 2-Stage Training)**, **E (Top Full-Width Spine + Bottom Module/Evolution Strip)**, and **F (Vertical Multi-Column Swimlanes)** using a built-in Paper-Type Quick-Select Table.
-- **Scientific Object Primitives & Inline Visual Equations（科学原语库 + 视觉化公式）**：Draws recognizable scientific objects directly (`voxel_cube_3d` feature/quantized/wireframe cubes, `trapezoid_module` Enc/Dec with embedded corner `❄️`/`🔥` badges, `lora_bowtie` hourglass, `matrix_heatmap` full/Cholesky/diag/block-diag grids, `gaussian_bell_curve`, `energy_landscape` downhill trajectories, `slider_gate`, `token_strip`, `cycle_slab`), embeds mini heatmaps directly inline inside equations, deletes low-value edge micro-notes, and keeps core equations large (`15–17 px`, `~7 pt` printed).
+- **46 Pure-Vector Scientific & Full-Spectrum LLM Primitives + Inline Visual Equations（46 个全方向 LLM/科学纯矢量原语 + 视觉化公式）**：Grounded in real accepted NeurIPS / ICML / ICLR / ACL diagrams across **all 8 LLM directions** — Attention/RoPE/FlashAttention, Sparse MoE & Mamba/SSM, KV-Cache (`StreamingLLM`/`PagedAttention`) & SRAM/HBM walls, Speculative Decoding & 2:4 Sparsity/Quantization, RLHF/DPO/GRPO & MCTS/ToT search trees, RAG/Vector DB/GraphRAG, ReAct/Tool-Use Agents, and Interleaved Multimodal Ribbons + Diagnostic Mini-Plots — plus 3D cubes, trapezoid Enc/Dec with embedded corner `❄️`/`🔥` badges, LoRA bowties, and inline matrix-heatmap visual equations.
 - **Gallery-Matched Style Emulation（从顶会图库精准匹配仿照风格）**：Actively browses [topconf-paper-figure-gallery.cn](https://topconf-paper-figure-gallery.cn/) at design time to select 1–2 published CVPR / ICML / NeurIPS diagrams whose structural topology best matches your paper's method, then emulates their visual grammar without copying unrelated content.
 - **Dual Authentic Academic Styles — Zero AI Look（双风格去 AI 味）**：Supports both **Style 1 (Crisp Technical, `rx <= 3`, ICML/NeurIPS favorite)** and **Style 2 (Soft Academic Container, `rx = 8–10` outer `stage_banner_box` + flat pastel header bands + thick neutral `block_arrow` macro connectors, CVPR/AAAI/MICCAI/IJCV favorite)**, while strictly forbidding `<filter>` drop shadows, neon gradients, and empty SaaS text cards.
 - **Strict Semantic Color Unification（同物同色、异物异色）**：Every muted pastel maps 1-to-1 to a single semantic role (Frozen Backbone = Sky Blue, Trainable Adapter = Soft Rose, Counterfactual Contrast = Warm Amber, Sibling Loss Blocks = Soft Lavender, Merged Deployed Model = Soft Teal), backed by a centered single-row legend.
@@ -90,8 +93,10 @@ topconf-paper-figure/
     ├── medical_pipeline.{svg,pdf,png}
     ├── build_agent_pipeline.py     # Example 3 (Layout C · Robotics/VLA): FiLM-CFG 3D Diffusion Policy
     ├── agent_pipeline.{svg,pdf,png}
-    ├── build_primitives_gallery.py # v2.0 Pure-Vector Scientific Primitives & Style 2 Showcase
-    └── primitives_gallery.{svg,pdf,png}
+    ├── build_primitives_gallery.py     # Pure-Vector Scientific Primitives Showcase (Sheet 1)
+    ├── primitives_gallery.{svg,pdf,png}
+    ├── build_llm_primitives_catalog.py # v3.0 Full-Spectrum LLM Primitives Catalog (Sheet 2 · All 8 LLM Subfields)
+    └── llm_primitives_catalog.{svg,pdf,png}
 ```
 
 ---

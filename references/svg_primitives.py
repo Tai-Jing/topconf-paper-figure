@@ -960,3 +960,844 @@ def stage_banner_box(
         f'<text x="{x+w/2:.1f}" y="{y+header_h*0.70:.1f}" text-anchor="middle" font-family="Times New Roman, serif" '
         f'font-size="14.2" font-weight="700" fill="{tc}">{title}</text>'
     )
+
+
+# ---------------------------------------------------------------------------
+# v3.0 Comprehensive LLM Research Primitives (Covering All 8 Mainstream LLM Subfields)
+# Grounded in real NeurIPS / ICML / ICLR / ACL accepted papers & topconf-paper-figure-gallery.cn
+# ---------------------------------------------------------------------------
+
+
+def causal_attention_mask(
+    x: float,
+    y: float,
+    size: float = 52.0,
+    n: int = 6,
+    mode: str = "causal",
+    label: str = "",
+) -> str:
+    """Draw a pure-vector LLM attention mask matrix.
+
+    Modes:
+      - "causal": lower-triangular autoregressive attention heatmap
+      - "sink_window": StreamingLLM attention sink (first column) + local sliding window
+      - "tiled": FlashAttention block-tiled causal mask with dashed SRAM tile boundaries
+    """
+    p = PALETTE
+    cw = size / n
+    parts = ['<g class="causal-attn-mask">']
+    for r in range(n):
+        for c in range(n):
+            if c > r:
+                col = "#F8FAFC"
+            elif mode == "sink_window":
+                if c == 0:
+                    col = p["amber_mid"]  # attention sink column
+                elif r - c <= 2:
+                    col = p["blue_deep"] if r == c else p["blue_mid"]
+                else:
+                    col = "#F1F5F9"  # evicted middle
+            else:
+                dist = r - c
+                if dist == 0:
+                    col = p["blue_deep"]
+                elif dist == 1:
+                    col = "#5B8FD9"
+                elif dist <= 3:
+                    col = p["blue_mid"]
+                else:
+                    col = p["blue_f"]
+            parts.append(
+                f'<rect x="{x+c*cw:.2f}" y="{y+r*cw:.2f}" width="{cw:.2f}" height="{cw:.2f}" '
+                f'fill="{col}" stroke="#FFFFFF" stroke-width="0.45"/>'
+            )
+    if mode == "tiled":
+        tile = max(2, n // 2)
+        for k in range(tile, n, tile):
+            pos = k * cw
+            parts.append(f'<line x1="{x+pos:.1f}" y1="{y:.1f}" x2="{x+pos:.1f}" y2="{y+size:.1f}" stroke="{p["rose_deep"]}" stroke-width="1.0" stroke-dasharray="2.5,1.8"/>')
+            parts.append(f'<line x1="{x:.1f}" y1="{y+pos:.1f}" x2="{x+size:.1f}" y2="{y+pos:.1f}" stroke="{p["rose_deep"]}" stroke-width="1.0" stroke-dasharray="2.5,1.8"/>')
+    parts.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{size:.1f}" height="{size:.1f}" fill="none" stroke="{p["ink"]}" stroke-width="0.95"/>')
+    if label:
+        parts.append(
+            f'<text x="{x+size/2:.1f}" y="{y+size+13.5:.1f}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" '
+            f'font-size="10.4" font-weight="700" fill="{p["ink"]}">{label}</text>'
+        )
+    parts.append("</g>")
+    return "\n    ".join(parts)
+
+
+def rope_freq_spectrum(
+    x: float,
+    y: float,
+    w: float = 88.0,
+    h: float = 44.0,
+    n_bars: int = 10,
+    label: str = "RoPE Freq.",
+) -> str:
+    """Draw a multi-band Rotary Positional Embedding (RoPE / MrRoPE) frequency spectrum bar chart."""
+    p = PALETTE
+    ink = p["ink"]
+    base_y = y + h
+    gap = 2.0
+    bw = (w - gap * (n_bars - 1)) / n_bars
+    parts = [f'<line x1="{x-2:.1f}" y1="{base_y:.1f}" x2="{x+w+2:.1f}" y2="{base_y:.1f}" stroke="{ink}" stroke-width="0.95"/>']
+    for i in range(n_bars):
+        t = i / max(1, n_bars - 1)
+        bh = h * (0.18 + 0.78 * ((1.0 - t) ** 1.35))
+        if t < 0.33:
+            col = p["blue_deep"]
+        elif t < 0.66:
+            col = p["teal_mid"]
+        else:
+            col = p["amber_mid"]
+        bx = x + i * (bw + gap)
+        parts.append(
+            f'<rect x="{bx:.1f}" y="{base_y-bh:.1f}" width="{bw:.1f}" height="{bh:.1f}" rx="1.0" '
+            f'fill="{col}" stroke="{ink}" stroke-width="0.55"/>'
+        )
+    # Tiny rotary phase arc cue in upper right
+    rcx, rcy = x + w - 12.0, y + 12.0
+    parts.append(f'<circle cx="{rcx:.1f}" cy="{rcy:.1f}" r="8.0" fill="#FFFFFF" stroke="{p["blue_deep"]}" stroke-width="0.85"/>')
+    parts.append(f'<path d="M {rcx:.1f},{rcy:.1f} L {rcx+6.0:.1f},{rcy-3.5:.1f}" stroke="{p["rose_deep"]}" stroke-width="1.2" stroke-linecap="round"/>')
+    parts.append(f'<path d="M {rcx+4.2:.1f},{rcy-4.6:.1f} A 6,6 0 0,1 {rcx+6.2:.1f},{rcy+1.8:.1f}" fill="none" stroke="{p["blue_deep"]}" stroke-width="0.9"/>')
+    if label:
+        parts.append(
+            f'<text x="{x+w/2:.1f}" y="{base_y+13.5:.1f}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" '
+            f'font-size="10.4" font-weight="700" fill="{ink}">{label}</text>'
+        )
+    return "\n    ".join(parts)
+
+
+def moe_router_bank(
+    x: float,
+    y: float,
+    w: float = 186.0,
+    h: float = 92.0,
+    n_experts: int = 4,
+    active_idx: tuple[int, ...] = (1, 3),
+    shared: bool = True,
+    label: str = "Top-2 MoE",
+) -> str:
+    """Draw a Mixture-of-Experts layer: Router + inline softmax histogram + active/inactive experts + optional shared expert."""
+    p = PALETTE
+    ink = p["ink"]
+    parts = ['<g class="moe-router-bank">']
+    # Left Router capsule + inline softmax bars
+    rx, ry, rw, rh = x, y + h / 2 - 22.0, 50.0, 44.0
+    parts.append(f'<rect x="{rx:.1f}" y="{ry:.1f}" width="{rw:.1f}" height="{rh:.1f}" rx="3.0" fill="{p["amber_f"]}" stroke="{p["amber_deep"]}" stroke-width="0.95"/>')
+    parts.append(f'<text x="{rx+rw/2:.1f}" y="{ry+13.5:.1f}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="9.8" font-weight="700" fill="{p["amber_deep"]}">Router</text>')
+    # Inline softmax histogram inside router
+    hist_base = ry + rh - 6.0
+    parts.append(f'<line x1="{rx+6:.1f}" y1="{hist_base:.1f}" x2="{rx+rw-6:.1f}" y2="{hist_base:.1f}" stroke="{ink}" stroke-width="0.7"/>')
+    bw = (rw - 16.0) / n_experts
+    for i in range(n_experts):
+        act = i in active_idx
+        bh = 17.0 if act else 5.5
+        col = p["rose_deep"] if act else "#CBD5E1"
+        bx = rx + 8.0 + i * bw
+        parts.append(f'<rect x="{bx:.1f}" y="{hist_base-bh:.1f}" width="{bw-2.0:.1f}" height="{bh:.1f}" fill="{col}" stroke="{ink}" stroke-width="0.45"/>')
+
+    # Middle Expert Bank (optional top Shared Expert + n_experts routed experts)
+    total_rows = n_experts + (1 if shared else 0)
+    ex, ew = x + 76.0, 68.0
+    eh = min(15.5, (h - (total_rows - 1) * 4.0) / total_rows)
+    step_y = (h - eh) / max(1, total_rows - 1)
+    sum_cx, sum_cy = x + w - 12.0, y + h / 2.0
+
+    row_i = 0
+    if shared:
+        ey = y + row_i * step_y
+        parts.append(f'<rect x="{ex:.1f}" y="{ey:.1f}" width="{ew:.1f}" height="{eh:.1f}" rx="2.0" fill="{p["teal_f"]}" stroke="{p["teal_deep"]}" stroke-width="0.95"/>')
+        parts.append(f'<text x="{ex+ew/2:.1f}" y="{ey+eh*0.72:.1f}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="9.4" font-weight="700" fill="{p["teal_deep"]}">Shared E₀</text>')
+        parts.append(f'<path d="M {rx+rw:.1f},{ry+8:.1f} L {ex-2:.1f},{ey+eh/2:.1f}" fill="none" stroke="{p["teal_deep"]}" stroke-width="0.95" marker-end="url(#arr-sm)"/>')
+        parts.append(f'<path d="M {ex+ew:.1f},{ey+eh/2:.1f} L {sum_cx-10:.1f},{sum_cy-4:.1f}" fill="none" stroke="{p["teal_deep"]}" stroke-width="0.95"/>')
+        row_i += 1
+
+    for i in range(n_experts):
+        ey = y + row_i * step_y
+        act = i in active_idx
+        fl = p["rose_f"] if act else "#F8FAFC"
+        st = p["rose_deep"] if act else p["gray_line"]
+        da = "" if act else ' stroke-dasharray="2.8,1.8"'
+        tc = p["rose_deep"] if act else "#94A3B8"
+        parts.append(f'<rect x="{ex:.1f}" y="{ey:.1f}" width="{ew:.1f}" height="{eh:.1f}" rx="2.0" fill="{fl}" stroke="{st}" stroke-width="{1.0 if act else 0.75}"{da}/>')
+        parts.append(f'<text x="{ex+ew/2:.1f}" y="{ey+eh*0.72:.1f}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="9.4" font-weight="700" fill="{tc}">FFN E{i+1}</text>')
+        if act:
+            parts.append(f'<path d="M {rx+rw:.1f},{ry+rh/2:.1f} L {ex-2:.1f},{ey+eh/2:.1f}" fill="none" stroke="{ink}" stroke-width="1.05" marker-end="url(#arr-sm)"/>')
+            parts.append(f'<path d="M {ex+ew:.1f},{ey+eh/2:.1f} L {sum_cx-10:.1f},{sum_cy:.1f}" fill="none" stroke="{p["rose_deep"]}" stroke-width="1.05"/>')
+        row_i += 1
+
+    parts.append(op_circle(sum_cx, sum_cy, "⊕", r=9.0, fill="#FFFFFF"))
+    if label:
+        parts.append(
+            f'<text x="{x+w/2:.1f}" y="{y+h+14.0:.1f}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" '
+            f'font-size="10.4" font-weight="700" fill="{ink}">{label}</text>'
+        )
+    parts.append("</g>")
+    return "\n    ".join(parts)
+
+
+def ssm_chunk_matrix(
+    x: float,
+    y: float,
+    size: float = 58.0,
+    n: int = 6,
+    label: str = "SSM / SSD",
+) -> str:
+    """Draw a structured State-Space Model (Mamba-2/3 SSD) chunked lower-triangular recurrence matrix."""
+    p = PALETTE
+    cw = size / n
+    parts = ['<g class="ssm-chunk-matrix">']
+    for r in range(n):
+        for c in range(n):
+            if c > r:
+                col = "#FFFFFF"
+            else:
+                decay = (r - c) / max(1, n - 1)
+                col = p["blue_deep"] if decay < 0.15 else (p["blue_mid"] if decay < 0.55 else p["blue_f"])
+            parts.append(
+                f'<rect x="{x+c*cw:.2f}" y="{y+r*cw:.2f}" width="{cw:.2f}" height="{cw:.2f}" '
+                f'fill="{col}" stroke="#E2E8F0" stroke-width="0.35"/>'
+            )
+    # Dashed diagonal chunk boxes (2x2 or 3x3) highlighting intra-chunk attention vs inter-chunk recurrence
+    chunk = max(2, n // 2)
+    for k in range(0, n, chunk):
+        parts.append(
+            f'<rect x="{x+k*cw+0.6:.1f}" y="{y+k*cw+0.6:.1f}" width="{chunk*cw-1.2:.1f}" height="{chunk*cw-1.2:.1f}" '
+            f'fill="none" stroke="{p["amber_deep"]}" stroke-width="1.2" stroke-dasharray="3,1.8"/>'
+        )
+    # Clean '0' in upper triangle
+    parts.append(
+        f'<text x="{x+size*0.72:.1f}" y="{y+size*0.33:.1f}" text-anchor="middle" font-family="Times New Roman, serif" '
+        f'font-size="14.0" font-weight="700" fill="#94A3B8">0</text>'
+    )
+    parts.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{size:.1f}" height="{size:.1f}" fill="none" stroke="{p["ink"]}" stroke-width="0.95"/>')
+    if label:
+        parts.append(
+            f'<text x="{x+size/2:.1f}" y="{y+size+13.5:.1f}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" '
+            f'font-size="10.4" font-weight="700" fill="{p["ink"]}">{label}</text>'
+        )
+    parts.append("</g>")
+    return "\n    ".join(parts)
+
+
+def kv_cache_grid(
+    x: float,
+    y: float,
+    w: float = 132.0,
+    h: float = 36.0,
+    n_slots: int = 8,
+    sink: int = 2,
+    window: int = 3,
+    mode: str = "streaming",
+    label: str = "",
+) -> str:
+    """Draw an LLM KV-Cache memory layout block strip.
+
+    Modes:
+      - "streaming": Attention Sink (amber) + Evicted dashed slots + Rolling Window (blue)
+      - "paged": PagedAttention non-contiguous physical KV blocks (color-coded pages + free slot)
+      - "quantized": Mixed-precision KV cache tiers (FP16 navy / INT4 sky / INT2 amber)
+    """
+    p = PALETTE
+    ink = p["ink"]
+    gap = 2.4
+    cw = (w - gap * (n_slots - 1)) / n_slots
+    row_h = (h - 3.0) / 2.0
+    parts = ['<g class="kv-cache-grid">']
+    for row_idx, r_lbl in enumerate(("K", "V")):
+        ry = y + row_idx * (row_h + 3.0)
+        parts.append(
+            f'<text x="{x-5.5:.1f}" y="{ry+row_h*0.74:.1f}" text-anchor="end" font-family="Times New Roman, serif" '
+            f'font-size="10.6" font-style="italic" font-weight="700" fill="{ink}">{r_lbl}</text>'
+        )
+        for i in range(n_slots):
+            bx = x + i * (cw + gap)
+            da = ""
+            if mode == "streaming":
+                if i < sink:
+                    fl, st = p["amber_mid"], p["amber_deep"]
+                elif i >= n_slots - window:
+                    fl, st = (p["blue_mid"] if row_idx == 0 else p["teal_mid"]), ink
+                else:
+                    fl, st, da = "#F8FAFC", "#CBD5E1", ' stroke-dasharray="2.2,1.6"'
+            elif mode == "paged":
+                page_cols = [p["blue_f"], p["teal_f"], p["rose_f"], p["amber_f"], p["blue_mid"], p["loss_f"], p["teal_mid"], "#FFFFFF"]
+                fl = page_cols[i % len(page_cols)]
+                st = "#CBD5E1" if i == n_slots - 1 else ink
+                da = ' stroke-dasharray="2.2,1.6"' if i == n_slots - 1 else ""
+            else:  # quantized mixed precision
+                if i < 2:
+                    fl, st = p["blue_deep"], ink
+                elif i < 5:
+                    fl, st = p["blue_mid"], p["blue_deep"]
+                else:
+                    fl, st = p["amber_f"], p["amber_deep"]
+            parts.append(
+                f'<rect x="{bx:.1f}" y="{ry:.1f}" width="{cw:.1f}" height="{row_h:.1f}" rx="1.4" '
+                f'fill="{fl}" stroke="{st}" stroke-width="0.8"{da}/>'
+            )
+    if label:
+        parts.append(
+            f'<text x="{x+w/2:.1f}" y="{y+h+13.5:.1f}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" '
+            f'font-size="10.4" font-weight="700" fill="{ink}">{label}</text>'
+        )
+    parts.append("</g>")
+    return "\n    ".join(parts)
+
+
+def speculative_verify_strip(
+    x: float,
+    y: float,
+    tokens: tuple[str, ...] = ("y₁", "y₂", "y₃", "y₄"),
+    accepted: int = 3,
+    bonus: bool = True,
+    cell_w: float = 26.0,
+    cell_h: float = 22.0,
+) -> str:
+    """Draw a Speculative Decoding parallel target-verification strip (draft tokens + ✓/✗ + bonus token)."""
+    p = PALETTE
+    ink = p["ink"]
+    gap = 5.0
+    parts = ['<g class="spec-verify-strip">']
+    for i, tok in enumerate(tokens):
+        bx = x + i * (cell_w + gap)
+        ok = i < accepted
+        fl = p["teal_f"] if ok else p["rose_f"]
+        st = p["teal_deep"] if ok else p["rose_deep"]
+        da = "" if ok else ' stroke-dasharray="2.6,1.6"'
+        parts.append(f'<rect x="{bx:.1f}" y="{y:.1f}" width="{cell_w:.1f}" height="{cell_h:.1f}" rx="2.0" fill="{fl}" stroke="{st}" stroke-width="0.95"{da}/>')
+        parts.append(
+            f'<text x="{bx+cell_w/2:.1f}" y="{y+cell_h*0.68:.1f}" text-anchor="middle" font-family="Times New Roman, serif" '
+            f'font-size="12.2" font-style="italic" font-weight="700" fill="{ink}">{tok}</text>'
+        )
+        badge_y = y + cell_h + 10.5
+        parts.append(icon_check(bx + cell_w / 2, badge_y, r=4.8) if ok else icon_cross(bx + cell_w / 2, badge_y, r=4.8))
+    if bonus:
+        bx = x + len(tokens) * (cell_w + gap) + 4.0
+        parts.append(f'<rect x="{bx:.1f}" y="{y:.1f}" width="{cell_w+4:.1f}" height="{cell_h:.1f}" rx="2.0" fill="{p["blue_f"]}" stroke="{p["blue_deep"]}" stroke-width="1.05"/>')
+        parts.append(
+            f'<text x="{bx+(cell_w+4)/2:.1f}" y="{y+cell_h*0.68:.1f}" text-anchor="middle" font-family="Times New Roman, serif" '
+            f'font-size="12.0" font-style="italic" font-weight="700" fill="{p["blue_deep"]}">y*</text>'
+        )
+        parts.append(
+            f'<text x="{bx+(cell_w+4)/2:.1f}" y="{y+cell_h+13.5:.1f}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" '
+            f'font-size="9.2" font-weight="700" fill="{p["blue_deep"]}">Bonus</text>'
+        )
+    parts.append("</g>")
+    return "\n    ".join(parts)
+
+
+def sparsity_24_grid(
+    x: float,
+    y: float,
+    w: float = 112.0,
+    h: float = 42.0,
+    rows: int = 3,
+    label: str = "2:4 Structured Sparsity",
+) -> str:
+    """Draw a hardware-friendly 2:4 semi-structured pruning weight matrix (2 active + 2 pruned per 4 weights + 2-bit index)."""
+    p = PALETTE
+    ink = p["ink"]
+    # Left 4-col weight group + right 2-col packed active weights
+    gw = w * 0.56
+    cw = gw / 4.0
+    rh = h / rows
+    patterns = [(1, 0, 1, 0), (0, 1, 0, 1), (1, 1, 0, 0)]
+    parts = ['<g class="sparsity-24">']
+    for r in range(rows):
+        pat = patterns[r % len(patterns)]
+        for c, act in enumerate(pat):
+            bx, by = x + c * cw, y + r * rh
+            fl = p["blue_mid"] if act else "#F8FAFC"
+            parts.append(f'<rect x="{bx:.1f}" y="{by:.1f}" width="{cw:.1f}" height="{rh:.1f}" fill="{fl}" stroke="{ink}" stroke-width="0.65"/>')
+            if not act:
+                parts.append(
+                    f'<text x="{bx+cw/2:.1f}" y="{by+rh*0.74:.1f}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" '
+                    f'font-size="9.2" font-weight="600" fill="#94A3B8">0</text>'
+                )
+    # Arrow -> Packed 2-col compressed + 2-bit idx strip
+    ax1, ax2 = x + gw + 3.0, x + gw + 17.0
+    parts.append(f'<path d="M {ax1:.1f},{y+h/2:.1f} L {ax2:.1f},{y+h/2:.1f}" fill="none" stroke="{ink}" stroke-width="1.15" marker-end="url(#arr-sm)"/>')
+    px0 = ax2 + 4.0
+    pcw = (w - (px0 - x) - 10.0) / 2.0
+    for r in range(rows):
+        for c in range(2):
+            parts.append(f'<rect x="{px0+c*pcw:.1f}" y="{y+r*rh:.1f}" width="{pcw:.1f}" height="{rh:.1f}" fill="{p["teal_mid"]}" stroke="{ink}" stroke-width="0.65"/>')
+    # Tiny amber 2-bit metadata column
+    mx = px0 + 2 * pcw + 3.0
+    parts.append(f'<rect x="{mx:.1f}" y="{y:.1f}" width="7.0" height="{h:.1f}" rx="1.0" fill="{p["amber_f"]}" stroke="{p["amber_deep"]}" stroke-width="0.7"/>')
+    if label:
+        parts.append(
+            f'<text x="{x+w/2:.1f}" y="{y+h+13.5:.1f}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" '
+            f'font-size="10.2" font-weight="700" fill="{ink}">{label}</text>'
+        )
+    parts.append("</g>")
+    return "\n    ".join(parts)
+
+
+def memory_hierarchy_bar(
+    x: float,
+    y: float,
+    w: float = 122.0,
+    h: float = 64.0,
+    top_label: str = "On-Chip SRAM",
+    bot_label: str = "GPU HBM",
+) -> str:
+    """Draw a FlashAttention / LLM-Systems SRAM-vs-HBM memory hierarchy wall with tiled I/O arrows."""
+    p = PALETTE
+    ink = p["ink"]
+    top_h = 22.0
+    bot_h = 24.0
+    bot_y = y + h - bot_h
+    mid_y = y + top_h + (bot_y - (y + top_h)) / 2.0
+    parts = [
+        f'<rect x="{x+14:.1f}" y="{y:.1f}" width="{w-28:.1f}" height="{top_h:.1f}" rx="2.5" fill="{p["teal_f"]}" stroke="{p["teal_deep"]}" stroke-width="1.0"/>',
+        f'<text x="{x+w/2:.1f}" y="{y+14.5:.1f}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10.0" font-weight="700" fill="{p["teal_deep"]}">{top_label}</text>',
+        f'<line x1="{x:.1f}" y1="{mid_y:.1f}" x2="{x+w:.1f}" y2="{mid_y:.1f}" stroke="{p["gray_line"]}" stroke-width="0.95" stroke-dasharray="3.5,2"/>',
+        f'<rect x="{x:.1f}" y="{bot_y:.1f}" width="{w:.1f}" height="{bot_h:.1f}" rx="2.5" fill="{p["blue_f"]}" stroke="{p["blue_deep"]}" stroke-width="1.0"/>',
+        f'<text x="{x+w/2:.1f}" y="{bot_y+15.5:.1f}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10.2" font-weight="700" fill="{p["blue_deep"]}">{bot_label}</text>',
+        f'<path d="M {x+w*0.36:.1f},{bot_y:.1f} L {x+w*0.36:.1f},{y+top_h+2:.1f}" fill="none" stroke="{p["blue_deep"]}" stroke-width="1.15" marker-end="url(#arr-sm)"/>',
+        f'<path d="M {x+w*0.64:.1f},{y+top_h:.1f} L {x+w*0.64:.1f},{bot_y-2:.1f}" fill="none" stroke="{p["rose_deep"]}" stroke-width="1.15" marker-end="url(#arr-sm)"/>',
+    ]
+    return "\n    ".join(parts)
+
+
+def grpo_group_rollout(
+    x: float,
+    y: float,
+    w: float = 166.0,
+    h: float = 84.0,
+    rewards: tuple[float, ...] = (0.92, 0.18, 0.85, 0.25),
+    label: str = "GRPO Group Advantage",
+) -> str:
+    """Draw a GRPO / RLVR group-sampling rollout fan-out with per-rollout rewards and group-relative normalization."""
+    p = PALETTE
+    ink = p["ink"]
+    n = len(rewards)
+    parts = ['<g class="grpo-group">']
+    # Left prompt/policy dot
+    px, py = x + 16.0, y + h / 2.0
+    parts.append(f'<rect x="{x:.1f}" y="{py-14:.1f}" width="32.0" height="28.0" rx="2.5" fill="{p["blue_f"]}" stroke="{p["blue_deep"]}" stroke-width="0.95"/>')
+    parts.append(f'<text x="{x+16:.1f}" y="{py+4.2:.1f}" text-anchor="middle" font-family="Times New Roman, serif" font-size="13.2" font-style="italic" font-weight="700" fill="{p["blue_deep"]}">π<tspan dy="2" font-size="9.0">θ</tspan></text>')
+
+    # Middle parallel rollouts o_1..o_G + reward pill
+    ox, ow = x + 52.0, 44.0
+    rh = min(14.5, (h - (n - 1) * 4.5) / n)
+    step = (h - rh) / max(1, n - 1)
+    gx, gw = x + w - 54.0, 54.0
+    parts.append(f'<rect x="{gx:.1f}" y="{py-22:.1f}" width="{gw:.1f}" height="44.0" rx="3.0" fill="{p["loss_f"]}" stroke="{p["loss_deep"]}" stroke-width="0.95"/>')
+    parts.append(f'<text x="{gx+gw/2:.1f}" y="{py-3.5:.1f}" text-anchor="middle" font-family="Times New Roman, serif" font-size="12.2" font-style="italic" font-weight="700" fill="{p["loss_deep"]}">A<tspan dy="1.8" font-size="8.6">i</tspan></text>')
+    parts.append(f'<text x="{gx+gw/2:.1f}" y="{py+13.5:.1f}" text-anchor="middle" font-family="Times New Roman, serif" font-size="9.8" fill="{ink}">(rᵢ−μ)/σ</text>')
+
+    for i, rval in enumerate(rewards):
+        ry = y + i * step
+        good = rval >= 0.5
+        fl = p["teal_f"] if good else p["rose_f"]
+        st = p["teal_deep"] if good else p["rose_deep"]
+        parts.append(f'<path d="M {x+32:.1f},{py:.1f} L {ox-2:.1f},{ry+rh/2:.1f}" fill="none" stroke="{ink}" stroke-width="0.9" marker-end="url(#arr-sm)"/>')
+        parts.append(f'<rect x="{ox:.1f}" y="{ry:.1f}" width="{ow:.1f}" height="{rh:.1f}" rx="2.0" fill="{fl}" stroke="{st}" stroke-width="0.85"/>')
+        parts.append(
+            f'<text x="{ox+ow/2:.1f}" y="{ry+rh*0.74:.1f}" text-anchor="middle" font-family="Times New Roman, serif" '
+            f'font-size="10.0" font-weight="700" fill="{st}">o{i+1}: {rval:.1f}</text>'
+        )
+        parts.append(f'<path d="M {ox+ow:.1f},{ry+rh/2:.1f} L {gx-2:.1f},{py:.1f}" fill="none" stroke="{st}" stroke-width="0.9"/>')
+
+    if label:
+        parts.append(
+            f'<text x="{x+w/2:.1f}" y="{y+h+14.0:.1f}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" '
+            f'font-size="10.4" font-weight="700" fill="{ink}">{label}</text>'
+        )
+    parts.append("</g>")
+    return "\n    ".join(parts)
+
+
+def mcts_search_tree(
+    x: float,
+    y: float,
+    w: float = 114.0,
+    h: float = 70.0,
+    highlight_path: bool = True,
+    label: str = "MCTS / ToT Search",
+) -> str:
+    """Draw a reasoning search tree (MCTS / Tree-of-Thoughts / PRM) with feasible, selected, and pruned nodes."""
+    p = PALETTE
+    ink = p["ink"]
+    # 3-level tree coordinates
+    n0 = (x + w * 0.50, y + 8.0)
+    n1 = (x + w * 0.24, y + h * 0.46)
+    n2 = (x + w * 0.74, y + h * 0.46)
+    n3 = (x + w * 0.12, y + h - 8.0)
+    n4 = (x + w * 0.36, y + h - 8.0)
+    n5 = (x + w * 0.62, y + h - 8.0)
+    n6 = (x + w * 0.88, y + h - 8.0)
+    edges = [(n0, n1, True), (n0, n2, False), (n1, n3, False), (n1, n4, True), (n2, n5, False), (n2, n6, False)]
+    parts = ['<g class="mcts-tree">']
+    for (x1, y1), (x2, y2), best in edges:
+        st = p["blue_deep"] if (highlight_path and best) else "#94A3B8"
+        sw = 2.0 if (highlight_path and best) else 1.0
+        parts.append(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{st}" stroke-width="{sw}"/>')
+    # Backprop dashed upward arc along best path
+    if highlight_path:
+        parts.append(
+            f'<path d="M {n4[0]+9:.1f},{n4[1]-4:.1f} Q {n1[0]+22:.1f},{n1[1]+2:.1f} {n0[0]+9:.1f},{n0[1]+4:.1f}" '
+            f'fill="none" stroke="{p["rose_deep"]}" stroke-width="1.15" stroke-dasharray="3,1.8" marker-end="url(#arr-rose)"/>'
+        )
+    # Nodes: (coord, fill, stroke, stroke_w)
+    nodes = [
+        (n0, p["slate_f"], ink, 1.1),
+        (n1, p["amber_mid"], ink, 1.7),  # selected / expanded
+        (n2, p["rose_f"], p["rose_deep"], 0.9),  # pruned
+        (n3, p["rose_f"], p["rose_deep"], 0.9),
+        (n4, p["teal_mid"], p["teal_deep"], 1.5),  # high-reward leaf
+        (n5, "#F1F5F9", "#94A3B8", 0.8),
+        (n6, p["rose_f"], p["rose_deep"], 0.9),
+    ]
+    for (nx, ny), fl, st, sw in nodes:
+        parts.append(f'<circle cx="{nx:.1f}" cy="{ny:.1f}" r="6.2" fill="{fl}" stroke="{st}" stroke-width="{sw}"/>')
+    if label:
+        parts.append(
+            f'<text x="{x+w/2:.1f}" y="{y+h+14.0:.1f}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" '
+            f'font-size="10.4" font-weight="700" fill="{ink}">{label}</text>'
+        )
+    parts.append("</g>")
+    return "\n    ".join(parts)
+
+
+def dual_pdf_fusion(
+    x: float,
+    y: float,
+    w: float = 112.0,
+    h: float = 48.0,
+    label: str = "Distribution Fusion",
+) -> str:
+    """Draw two overlapping probability density curves (e.g., RAG vs. LLM logits or Benign vs. Shifted Gaussian)."""
+    p = PALETTE
+    ink = p["ink"]
+    base_y = y + h
+    pts1, pts2 = [], []
+    steps = 30
+    for i in range(steps + 1):
+        t = i / steps
+        px = x + t * w
+        v1 = math.exp(-0.5 * ((t - 0.36) / 0.16) ** 2)
+        v2 = math.exp(-0.5 * ((t - 0.64) / 0.17) ** 2)
+        pts1.append((px, base_y - h * 0.84 * v1))
+        pts2.append((px, base_y - h * 0.78 * v2))
+    d1 = " ".join(f"{'M' if i == 0 else 'L'} {px:.1f},{py:.1f}" for i, (px, py) in enumerate(pts1))
+    d2 = " ".join(f"{'M' if i == 0 else 'L'} {px:.1f},{py:.1f}" for i, (px, py) in enumerate(pts2))
+    a1 = f"{d1} L {x+w:.1f},{base_y:.1f} L {x:.1f},{base_y:.1f} Z"
+    a2 = f"{d2} L {x+w:.1f},{base_y:.1f} L {x:.1f},{base_y:.1f} Z"
+    cid = f"clip-pdf-{int(x)}-{int(y)}"
+    parts = [
+        f'<defs><clipPath id="{cid}"><path d="{a1}"/></clipPath></defs>',
+        f'<path d="{a1}" fill="{p["blue_f"]}" fill-opacity="0.72"/>',
+        f'<path d="{a2}" fill="{p["amber_f"]}" fill-opacity="0.72"/>',
+        f'<path d="{a2}" fill="url(#hatch-teal)" clip-path="url(#{cid})" fill-opacity="0.85"/>',
+        f'<path d="{d1}" fill="none" stroke="{p["blue_deep"]}" stroke-width="1.35"/>',
+        f'<path d="{d2}" fill="none" stroke="{p["amber_deep"]}" stroke-width="1.35" stroke-dasharray="3.2,1.8"/>',
+        f'<line x1="{x-2:.1f}" y1="{base_y:.1f}" x2="{x+w+2:.1f}" y2="{base_y:.1f}" stroke="{ink}" stroke-width="0.95"/>',
+    ]
+    if label:
+        parts.append(
+            f'<text x="{x+w/2:.1f}" y="{base_y+13.5:.1f}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" '
+            f'font-size="10.4" font-weight="700" fill="{ink}">{label}</text>'
+        )
+    return "\n    ".join(parts)
+
+
+def preference_pair_fork(
+    x: float,
+    y: float,
+    w: float = 136.0,
+    h: float = 56.0,
+    win_label: str = 'y<tspan dy="1.8" font-size="7.8">w</tspan><tspan dy="-1.8"> (Chosen)</tspan>',
+    lose_label: str = 'y<tspan dy="1.8" font-size="7.8">l</tspan><tspan dy="-1.8"> (Rejected)</tspan>',
+) -> str:
+    """Draw a DPO / RLHF symmetric preference-pair fork (prompt -> winning ✓ vs. losing ✗ response)."""
+    p = PALETTE
+    ink = p["ink"]
+    mid_y = y + h / 2.0
+    bx, bw, bh = x + 34.0, w - 34.0, 22.0
+    parts = [
+        f'<circle cx="{x+8:.1f}" cy="{mid_y:.1f}" r="8.0" fill="{p["slate_f"]}" stroke="{ink}" stroke-width="0.95"/>',
+        f'<text x="{x+8:.1f}" y="{mid_y+3.8:.1f}" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.8" font-style="italic" font-weight="700" fill="{ink}">x</text>',
+        f'<path d="M {x+16:.1f},{mid_y:.1f} L {x+24:.1f},{mid_y:.1f} L {x+24:.1f},{y+bh/2:.1f} L {bx-2:.1f},{y+bh/2:.1f}" fill="none" stroke="{p["teal_deep"]}" stroke-width="1.15" marker-end="url(#arr-sm)"/>',
+        f'<path d="M {x+24:.1f},{mid_y:.1f} L {x+24:.1f},{y+h-bh/2:.1f} L {bx-2:.1f},{y+h-bh/2:.1f}" fill="none" stroke="{p["rose_deep"]}" stroke-width="1.15" marker-end="url(#arr-sm)"/>',
+        f'<rect x="{bx:.1f}" y="{y:.1f}" width="{bw:.1f}" height="{bh:.1f}" rx="2.5" fill="{p["teal_f"]}" stroke="{p["teal_deep"]}" stroke-width="0.95"/>',
+        icon_check(bx + 11.0, y + bh / 2.0, r=5.2),
+        f'<text x="{bx+22:.1f}" y="{y+bh*0.68:.1f}" font-family="Helvetica, Arial, sans-serif" font-size="10.2" font-weight="700" fill="{p["teal_deep"]}">{win_label}</text>',
+        f'<rect x="{bx:.1f}" y="{y+h-bh:.1f}" width="{bw:.1f}" height="{bh:.1f}" rx="2.5" fill="{p["rose_f"]}" stroke="{p["rose_deep"]}" stroke-width="0.95"/>',
+        icon_cross(bx + 11.0, y + h - bh / 2.0, r=5.2),
+        f'<text x="{bx+22:.1f}" y="{y+h-bh*0.32:.1f}" font-family="Helvetica, Arial, sans-serif" font-size="10.2" font-weight="700" fill="{p["rose_deep"]}">{lose_label}</text>',
+    ]
+    return "\n    ".join(parts)
+
+
+def vector_db_cylinder(
+    x: float,
+    y: float,
+    w: float = 48.0,
+    h: float = 54.0,
+    fill: str | None = None,
+    stroke: str | None = None,
+    label: str = "Vector DB",
+) -> str:
+    """Draw a pure-vector 3D database / vector-index cylinder for RAG & Memory architectures."""
+    p = PALETTE
+    fl = fill or p["blue_f"]
+    st = stroke or p["blue_deep"]
+    rx, ry = w / 2.0, min(8.0, h * 0.16)
+    cx = x + rx
+    top_cy = y + ry
+    bot_cy = y + h - ry
+    parts = [
+        f'<path d="M {x:.1f},{top_cy:.1f} L {x:.1f},{bot_cy:.1f} A {rx:.1f},{ry:.1f} 0 0,0 {x+w:.1f},{bot_cy:.1f} L {x+w:.1f},{top_cy:.1f} Z" fill="{fl}" stroke="{st}" stroke-width="1.05"/>',
+        f'<ellipse cx="{cx:.1f}" cy="{top_cy:.1f}" rx="{rx:.1f}" ry="{ry:.1f}" fill="#EDF4FC" stroke="{st}" stroke-width="1.05"/>',
+        f'<path d="M {x:.1f},{top_cy+(bot_cy-top_cy)*0.38:.1f} A {rx:.1f},{ry:.1f} 0 0,0 {x+w:.1f},{top_cy+(bot_cy-top_cy)*0.38:.1f}" fill="none" stroke="{st}" stroke-width="0.75" stroke-opacity="0.55"/>',
+        f'<path d="M {x:.1f},{top_cy+(bot_cy-top_cy)*0.70:.1f} A {rx:.1f},{ry:.1f} 0 0,0 {x+w:.1f},{top_cy+(bot_cy-top_cy)*0.70:.1f}" fill="none" stroke="{st}" stroke-width="0.75" stroke-opacity="0.55"/>',
+    ]
+    if label:
+        parts.append(
+            f'<text x="{cx:.1f}" y="{y+h+14.0:.1f}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" '
+            f'font-size="10.4" font-weight="700" fill="{p["ink"]}">{label}</text>'
+        )
+    return "\n    ".join(parts)
+
+
+def doc_stack_icon(
+    x: float,
+    y: float,
+    w: float = 34.0,
+    h: float = 40.0,
+    n: int = 3,
+    fill: str = "#FFFFFF",
+    stroke: str | None = None,
+    label: str = "Chunks",
+) -> str:
+    """Draw a stacked set of retrieved document pages with crisp text lines (for RAG / Corpus)."""
+    p = PALETTE
+    st = stroke or p["ink"]
+    parts = []
+    for k in range(n - 1, -1, -1):
+        ox, oy = k * 4.0, -k * 3.2
+        parts.append(f'<rect x="{x+ox:.1f}" y="{y+oy:.1f}" width="{w:.1f}" height="{h:.1f}" rx="1.8" fill="{fill}" stroke="{st}" stroke-width="0.9"/>')
+    # Clean text lines on top sheet
+    for i, frac in enumerate((0.26, 0.44, 0.62, 0.78)):
+        lw = w - (12.0 if i < 3 else 18.0)
+        parts.append(f'<line x1="{x+6:.1f}" y1="{y+h*frac:.1f}" x2="{x+6+lw:.1f}" y2="{y+h*frac:.1f}" stroke="#64748B" stroke-width="1.2" stroke-linecap="round"/>')
+    if label:
+        parts.append(
+            f'<text x="{x+w/2+3:.1f}" y="{y+h+14.0:.1f}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" '
+            f'font-size="10.4" font-weight="700" fill="{p["ink"]}">{label}</text>'
+        )
+    return "\n    ".join(parts)
+
+
+def knowledge_graph_mini(
+    x: float,
+    y: float,
+    w: float = 98.0,
+    h: float = 58.0,
+    label: str = "KG Subgraph",
+) -> str:
+    """Draw a clean multi-hop entity-relation Knowledge Graph / GraphRAG community subgraph."""
+    p = PALETTE
+    ink = p["ink"]
+    pts = [
+        (x + w * 0.18, y + h * 0.30, p["blue_mid"], p["blue_deep"]),
+        (x + w * 0.52, y + h * 0.18, p["amber_mid"], p["amber_deep"]),
+        (x + w * 0.84, y + h * 0.34, p["teal_mid"], p["teal_deep"]),
+        (x + w * 0.28, y + h * 0.78, p["rose_mid"], p["rose_deep"]),
+        (x + w * 0.68, y + h * 0.76, p["loss_f"], p["loss_deep"]),
+    ]
+    edges = [(0, 1, True), (1, 2, True), (0, 3, False), (1, 4, False), (3, 4, False), (4, 2, True)]
+    parts = ['<g class="kg-mini">']
+    for a, b, hi in edges:
+        x1, y1 = pts[a][0], pts[a][1]
+        x2, y2 = pts[b][0], pts[b][1]
+        parts.append(
+            f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" '
+            f'stroke="{p["blue_deep"] if hi else "#94A3B8"}" stroke-width="{1.5 if hi else 0.95}"/>'
+        )
+    for nx, ny, fl, st in pts:
+        parts.append(f'<circle cx="{nx:.1f}" cy="{ny:.1f}" r="6.8" fill="{fl}" stroke="{st}" stroke-width="1.05"/>')
+    if label:
+        parts.append(
+            f'<text x="{x+w/2:.1f}" y="{y+h+14.0:.1f}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" '
+            f'font-size="10.4" font-weight="700" fill="{ink}">{label}</text>'
+        )
+    parts.append("</g>")
+    return "\n    ".join(parts)
+
+
+def tool_pill(
+    x: float,
+    y: float,
+    w: float = 92.0,
+    h: float = 24.0,
+    kind: str = "search",
+    label: str = "Search",
+    status: str | None = None,
+) -> str:
+    """Draw a pure-vector LLM Agent tool-call pill with mini tool icon and optional ✓/✗ execution status."""
+    p = PALETTE
+    ink = p["ink"]
+    cy = y + h / 2.0
+    ix = x + 13.0
+    fl = p["teal_f"] if status == "ok" else (p["rose_f"] if status == "fail" else p["slate_f"])
+    st = p["teal_deep"] if status == "ok" else (p["rose_deep"] if status == "fail" else p["blue_deep"])
+    parts = [f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="4.0" fill="{fl}" stroke="{st}" stroke-width="0.95"/>']
+    if kind == "code":
+        parts.append(
+            f'<text x="{ix:.1f}" y="{cy+3.4:.1f}" text-anchor="middle" font-family="Courier New, monospace" '
+            f'font-size="9.2" font-weight="700" fill="{st}">&lt;/&gt;</text>'
+        )
+    elif kind == "db":
+        parts.append(f'<ellipse cx="{ix:.1f}" cy="{cy-3.5:.1f}" rx="4.5" ry="2.0" fill="#FFFFFF" stroke="{st}" stroke-width="0.9"/>')
+        parts.append(f'<path d="M {ix-4.5:.1f},{cy-3.5:.1f} L {ix-4.5:.1f},{cy+3.5:.1f} A 4.5,2.0 0 0,0 {ix+4.5:.1f},{cy+3.5:.1f} L {ix+4.5:.1f},{cy-3.5:.1f}" fill="none" stroke="{st}" stroke-width="0.9"/>')
+    else:  # search magnifying glass
+        parts.append(f'<circle cx="{ix-1.2:.1f}" cy="{cy-1.2:.1f}" r="4.0" fill="#FFFFFF" stroke="{st}" stroke-width="1.1"/>')
+        parts.append(f'<line x1="{ix+1.8:.1f}" y1="{cy+1.8:.1f}" x2="{ix+5.0:.1f}" y2="{cy+5.0:.1f}" stroke="{st}" stroke-width="1.35" stroke-linecap="round"/>')
+    parts.append(
+        f'<text x="{x+26:.1f}" y="{cy+3.8:.1f}" font-family="Helvetica, Arial, sans-serif" '
+        f'font-size="10.5" font-weight="700" fill="{ink}">{label}</text>'
+    )
+    if status == "ok":
+        parts.append(icon_check(x + w - 11.0, cy, r=5.0))
+    elif status == "fail":
+        parts.append(icon_cross(x + w - 11.0, cy, r=5.0))
+    return "\n    ".join(parts)
+
+
+def react_cycle_ring(
+    cx: float,
+    cy: float,
+    r: float = 34.0,
+    labels: tuple[str, str, str, str] = ("Think", "Act", "Obs.", "Plan"),
+) -> str:
+    """Draw a 4-node cyclic ReAct / Agent decision loop with curved directional arrows around a center agent badge."""
+    p = PALETTE
+    ink = p["ink"]
+    fills = [p["blue_f"], p["amber_f"], p["teal_f"], p["rose_f"]]
+    strokes = [p["blue_deep"], p["amber_deep"], p["teal_deep"], p["rose_deep"]]
+    coords = [(cx, cy - r), (cx + r + 14.0, cy), (cx, cy + r), (cx - r - 14.0, cy)]
+    parts = ['<g class="react-ring">']
+    # 4 smooth clockwise curved Bezier arcs connecting Think -> Act -> Obs. -> Plan
+    rx_o, ry_o = r + 14.0, r
+    arcs = [
+        (cx + 24, cy - ry_o, cx + rx_o - 2, cy - ry_o, cx + rx_o, cy - 12),
+        (cx + rx_o, cy + 12, cx + rx_o - 2, cy + ry_o, cx + 24, cy + ry_o),
+        (cx - 24, cy + ry_o, cx - rx_o + 2, cy + ry_o, cx - rx_o, cy + 12),
+        (cx - rx_o, cy - 12, cx - rx_o + 2, cy - ry_o, cx - 24, cy - ry_o),
+    ]
+    for x1, y1, qx, qy, x2, y2 in arcs:
+        parts.append(f'<path d="M {x1:.1f},{y1:.1f} Q {qx:.1f},{qy:.1f} {x2:.1f},{y2:.1f}" fill="none" stroke="{ink}" stroke-width="1.25" marker-end="url(#arr-sm)"/>')
+    for (nx, ny), lbl, fl, st in zip(coords, labels, fills, strokes):
+        parts.append(f'<rect x="{nx-22:.1f}" y="{ny-10:.1f}" width="44.0" height="20.0" rx="3.0" fill="{fl}" stroke="{st}" stroke-width="0.95"/>')
+        parts.append(
+            f'<text x="{nx:.1f}" y="{ny+3.8:.1f}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" '
+            f'font-size="10.2" font-weight="700" fill="{st}">{lbl}</text>'
+        )
+    parts.append(icon_robot(cx, cy + 1.5, scale=1.15))
+    parts.append("</g>")
+    return "\n    ".join(parts)
+
+
+def step_badge(cx: float, cy: float, num: int | str, r: float = 8.5, fill: str | None = None) -> str:
+    """Draw a high-contrast circular numbered step badge (1, 2, 3...) to anchor reading order in cyclic loops."""
+    fl = fill or PALETTE["blue_deep"]
+    return (
+        f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.1f}" fill="{fl}"/>'
+        f'<text x="{cx:.1f}" y="{cy+3.6:.1f}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" '
+        f'font-size="10.2" font-weight="700" fill="#FFFFFF">{num}</text>'
+    )
+
+
+def interleaved_modal_ribbon(
+    x: float,
+    y: float,
+    items: tuple[str, ...] = ("text", "text", "vis_cont", "vis_quant", "noise", "latent", "audio"),
+    cell: float = 14.0,
+    gap: float = 3.5,
+) -> str:
+    """Draw an interleaved multimodal token ribbon encoding modality & state via fill, border, and hatch.
+
+    Supported item types: "text", "vis_cont", "vis_quant", "noise", "latent", "audio".
+    """
+    p = PALETTE
+    ink = p["ink"]
+    styles = {
+        "text": (p["blue_mid"], p["blue_deep"], ""),
+        "vis_cont": (p["rose_mid"], p["rose_deep"], ""),
+        "vis_quant": (p["rose_f"], p["rose_deep"], ' stroke-dasharray="2.4,1.5"'),
+        "noise": ("url(#hatch-slate)", ink, ""),
+        "latent": (p["teal_mid"], p["teal_deep"], ""),
+        "audio": (p["amber_mid"], p["amber_deep"], ""),
+    }
+    parts = ['<g class="modal-ribbon">']
+    for i, item in enumerate(items):
+        fl, st, da = styles.get(item, (p["slate_f"], ink, ""))
+        bx = x + i * (cell + gap)
+        parts.append(
+            f'<rect x="{bx:.1f}" y="{y:.1f}" width="{cell:.1f}" height="{cell:.1f}" rx="2.0" '
+            f'fill="{fl}" stroke="{st}" stroke-width="0.95"{da}/>'
+        )
+    parts.append("</g>")
+    return "\n    ".join(parts)
+
+
+def diagnostic_sparkline(
+    x: float,
+    y: float,
+    w: float = 96.0,
+    h: float = 46.0,
+    mode: str = "eigenspectrum",
+    label: str = "",
+) -> str:
+    """Draw an embedded pure-vector scientific diagnostic mini-plot.
+
+    Modes:
+      - "eigenspectrum": steep Spike (red) vs. Bulk (blue) log-decay spectrum curve
+      - "inflection": RLHF reward overoptimization curve with red inflection callout dot
+      - "sparkline": per-head attention activation waveform
+    """
+    p = PALETTE
+    ink = p["ink"]
+    base_y = y + h
+    parts = [
+        f'<line x1="{x:.1f}" y1="{y:.1f}" x2="{x:.1f}" y2="{base_y:.1f}" stroke="{ink}" stroke-width="0.9"/>',
+        f'<line x1="{x:.1f}" y1="{base_y:.1f}" x2="{x+w:.1f}" y2="{base_y:.1f}" stroke="{ink}" stroke-width="0.9"/>',
+    ]
+    if mode == "eigenspectrum":
+        # Shaded spike zone vs bulk zone
+        split_x = x + w * 0.24
+        parts.append(f'<rect x="{x+0.8:.1f}" y="{y+2:.1f}" width="{split_x-x-0.8:.1f}" height="{h-2.8:.1f}" fill="{p["rose_f"]}" fill-opacity="0.45"/>')
+        parts.append(f'<rect x="{split_x:.1f}" y="{y+2:.1f}" width="{x+w-split_x:.1f}" height="{h-2.8:.1f}" fill="{p["blue_f"]}" fill-opacity="0.45"/>')
+        spike_pts = [(x + w * 0.04, y + 4), (x + w * 0.10, y + 14), (x + w * 0.17, y + 23), (split_x, y + 28)]
+        bulk_pts = [(split_x, y + 28), (x + w * 0.45, y + 33), (x + w * 0.72, y + 37), (x + w * 0.96, y + 40)]
+        d_s = " ".join(f"{'M' if i == 0 else 'L'} {px:.1f},{py:.1f}" for i, (px, py) in enumerate(spike_pts))
+        d_b = " ".join(f"{'M' if i == 0 else 'L'} {px:.1f},{py:.1f}" for i, (px, py) in enumerate(bulk_pts))
+        parts.append(f'<path d="{d_s}" fill="none" stroke="{p["rose_deep"]}" stroke-width="1.8" stroke-linecap="round"/>')
+        parts.append(f'<path d="{d_b}" fill="none" stroke="{p["blue_deep"]}" stroke-width="1.8" stroke-linecap="round"/>')
+        for px, py in spike_pts[:3]:
+            parts.append(f'<circle cx="{px:.1f}" cy="{py:.1f}" r="1.8" fill="{p["rose_deep"]}"/>')
+    elif mode == "inflection":
+        pts = [(x + 4, base_y - 6), (x + w * 0.28, base_y - 24), (x + w * 0.52, base_y - 35), (x + w * 0.74, base_y - 28), (x + w - 4, base_y - 12)]
+        d = f"M {pts[0][0]:.1f},{pts[0][1]:.1f} Q {pts[1][0]:.1f},{pts[1][1]-8:.1f} {pts[2][0]:.1f},{pts[2][1]:.1f} T {pts[4][0]:.1f},{pts[4][1]:.1f}"
+        parts.append(f'<path d="{d}" fill="none" stroke="{p["blue_deep"]}" stroke-width="1.7"/>')
+        ix, iy = pts[2]
+        parts.append(f'<line x1="{ix:.1f}" y1="{iy:.1f}" x2="{ix:.1f}" y2="{base_y:.1f}" stroke="{p["rose_deep"]}" stroke-width="1.0" stroke-dasharray="2.5,1.8"/>')
+        parts.append(f'<circle cx="{ix:.1f}" cy="{iy:.1f}" r="3.2" fill="{p["rose_deep"]}" stroke="#FFFFFF" stroke-width="0.9"/>')
+    else:  # sparkline
+        ys = [0.22, 0.78, 0.35, 0.88, 0.42, 0.30, 0.72, 0.25, 0.60]
+        pts = [(x + 4 + i * (w - 8) / (len(ys) - 1), base_y - v * (h - 6)) for i, v in enumerate(ys)]
+        d = " ".join(f"{'M' if i == 0 else 'L'} {px:.1f},{py:.1f}" for i, (px, py) in enumerate(pts))
+        parts.append(f'<path d="{d}" fill="none" stroke="{p["teal_deep"]}" stroke-width="1.5" stroke-linejoin="round"/>')
+    if label:
+        parts.append(
+            f'<text x="{x+w/2:.1f}" y="{base_y+13.5:.1f}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" '
+            f'font-size="10.2" font-weight="700" fill="{ink}">{label}</text>'
+        )
+    return "\n    ".join(parts)

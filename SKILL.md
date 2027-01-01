@@ -10,7 +10,7 @@ description: >-
   semantic color consistency, print-scale typography, and PDF page budgets.
 metadata:
   author: Tai-Jing
-  version: "2.0.0"
+  version: "3.0.0"
 ---
 
 # Top-Conference Paper Architecture Figure (`topconf-paper-figure`)
@@ -54,18 +54,31 @@ diagrams from `https://topconf-paper-figure-gallery.cn/`:
 - [Style & Anti-AI Grammar Guide](references/style_guide.md) — full rules for
   anti-AI layout, strict semantic color mapping, formula distillation, print
   sizing, and the pixel-QA checklist. Read before designing a new diagram.
-- [Reusable SVG Vector Primitives](references/svg_primitives.py) — pure-vector
-  Python helpers for **scientific visual objects** (`voxel_cube_3d` feature /
-  quantized Rubik / wireframe tensor cubes, `trapezoid_module` shrinking
-  Encoder / expanding Decoder with embedded corner `🔥`/`❄️` badges,
-  `lora_bowtie` low-rank hourglass, `matrix_heatmap` full / lower-triangular /
-  diagonal / block-diagonal grids, `gaussian_bell_curve`, `energy_landscape`
-  contour + downhill trajectory, `slider_gate`, `token_strip`, `block_arrow`,
-  `stage_banner_box`, `corner_badge`), plus 3D stacked slices (`cycle_slab`,
-  `tensor_slices`), diagonal-hatched `<pattern>` tokens, operator circles
-  (`+`, `−`, `⊗`, `⊕`), and academic mascots/icons (`owl`, `cat`, `fox`,
-  `robot`, `teacher`, `student`, `doctor`, `❄`, `🔥`, `🛡`, `✓/✗`, `⚡`,
-  MRI/ECG).
+- [Reusable SVG Vector Primitives](references/svg_primitives.py) — **46 pure-vector
+  Python helpers** covering every mainstream LLM & multimodal research subfield:
+  - *Core LLM & Architectures:* `causal_attention_mask` (`causal` / `sink_window`
+    / `tiled` FlashAttention), `rope_freq_spectrum`, `moe_router_bank` (Router +
+    inline softmax histogram + active/inactive + shared experts),
+    `ssm_chunk_matrix` (Mamba/SSD), `trapezoid_module` (Encoder/Decoder + corner
+    `❄️`/`🔥` badges), `lora_bowtie`, `cycle_slab`.
+  - *Inference Efficiency & Compression:* `kv_cache_grid` (`streaming` / `paged`
+    / `quantized`), `speculative_verify_strip` (draft tokens + `✓`/`✗` + bonus),
+    `sparsity_24_grid` (2:4 pruning + 2-bit index), `memory_hierarchy_bar`
+    (SRAM ↔ HBM wall), `voxel_cube_3d` (`feature` / `quantized` / `wireframe`).
+  - *Post-Training, Alignment & RL Reasoning:* `grpo_group_rollout` (group
+    rollouts + rewards + advantage), `mcts_search_tree` (MCTS/ToT/PRM),
+    `preference_pair_fork` (DPO `y_w`/`y_l`), `dual_pdf_fusion`,
+    `gaussian_bell_curve`, `energy_landscape`, `slider_gate`.
+  - *RAG, Memory & Agents:* `vector_db_cylinder`, `doc_stack_icon`,
+    `knowledge_graph_mini` (GraphRAG), `tool_pill` (`search`/`code`/`db` +
+    `✓`/`✗`), `react_cycle_ring` (Think–Act–Obs–Plan), `step_badge`.
+  - *Multimodal, Scientific & Layout Chrome:* `interleaved_modal_ribbon`,
+    `matrix_heatmap` (`full` / `lower_tri` / `diag` / `block_diag`),
+    `diagnostic_sparkline` (`eigenspectrum` / `inflection` / `sparkline`),
+    `token_strip`, `block_arrow`, `stage_banner_box`, `corner_badge`,
+    `tensor_slices`, `op_circle`, plus academic mascots/icons (`owl`, `cat`,
+    `fox`, `robot`, `teacher`, `student`, `doctor`, `❄`, `🔥`, `🛡`, `✓/✗`,
+    `⚡`, MRI/ECG).
 - [SVG Export & QA CLI](scripts/svg_tool.py) — multi-command helper (`lint`,
   `export`, `render-png`, `zoom`, `check-pdf`) with automatic cross-platform
   export fallback (`Chrome/Chromium -> Inkscape -> rsvg-convert -> CairoSVG`).

@@ -61,6 +61,23 @@ and **visualized equations** directly inside the flow:
 | **Multi-Frame / Multi-View Input** | One lone thumbnail | 2–3 slightly offset stacked video frames (`F frames`) or `RGB + Depth + Mask` triplets |
 | **Low-Value Edge Micro-Notes** | `"Zoom-In:"`, `"direct exit"`, pale gray prose | **Delete any text adding no information beyond shapes/symbols**; keep all retained ink dark (`#1A1A1A` / `#2C3540`) |
 
+### LLM-Wide Domain Primitive Map (All 8 Mainstream LLM Subfields)
+
+Grounded in real accepted **NeurIPS / ICML / ICLR / ACL** diagrams from
+`topconf-paper-figure-gallery.cn` and frontier LLM papers, use these exact
+pure-vector helpers from `references/svg_primitives.py` instead of generic boxes:
+
+| LLM Research Direction | Recurring Visual Elements in Accepted Papers | Ready-to-Use Helpers (`svg_primitives.py`) |
+|---|---|---|
+| **1. Core Attention & Position** | Lower-triangular causal mask, Attention Sink + sliding window, FlashAttention SRAM tiles, RoPE multi-band frequency bars | `causal_attention_mask(mode="causal" \| "sink_window" \| "tiled")`, `rope_freq_spectrum(...)` |
+| **2. Sparse MoE & SSM / Mamba** | Router + inline softmax bars, solid active vs. dashed inactive experts, always-on Shared Expert, chunked SSD lower-triangular recurrence | `moe_router_bank(shared=True/False)`, `ssm_chunk_matrix(...)` |
+| **3. KV-Cache & Systems Memory** | StreamingLLM sink/evicted/window slots, PagedAttention non-contiguous physical pages, mixed-precision KV tiers, SRAM ↔ HBM wall | `kv_cache_grid(mode="streaming" \| "paged" \| "quantized")`, `memory_hierarchy_bar(...)` |
+| **4. Speculative, Pruning & Quant** | Parallel target verification ticks (`✓ ✓ ✓ ✗` + bonus token), 2:4 pruning + 2-bit index, full-precision vs. quantized Rubik 3D cubes | `speculative_verify_strip(...)`, `sparsity_24_grid(...)`, `voxel_cube_3d(mode="quantized")` |
+| **5. RLHF, DPO & GRPO / RLVR** | GRPO group rollouts + reward scores + `(r_i − μ)/σ` advantage, DPO `y_w ✓` / `y_l ✗` preference fork, RL inflection mini-plot | `grpo_group_rollout(...)`, `preference_pair_fork(...)`, `diagnostic_sparkline(mode="inflection")` |
+| **6. Test-Time Search & Reasoning** | MCTS / ToT / PRM colored search tree (feasible, bold-ring selected, pruned, dashed backprop), numbered step badges (`1..N`) | `mcts_search_tree(...)`, `step_badge(...)` |
+| **7. RAG, Knowledge Graphs & Memory** | Stacked retrieved chunks, 3D Vector DB cylinder, GraphRAG multi-hop subgraph, overlapping RAG vs. LLM token distribution fusion | `doc_stack_icon(...)`, `vector_db_cylinder(...)`, `knowledge_graph_mini(...)`, `dual_pdf_fusion(...)` |
+| **8. Agents, Tool-Use & Multimodal** | Tool-call pills (`Search`, `</>` Python, `SQL DB`) with `✓`/`✗`, cyclic `Think–Act–Obs–Plan` ring, interleaved modal token ribbons | `tool_pill(...)`, `react_cycle_ring(...)`, `interleaved_modal_ribbon(...)`, `diagnostic_sparkline(...)` |
+
 ### Visual Impact & Domain-Authentic Visual Anchors
 
 A great conference figure arrests the reviewer's eye within 0.5 seconds on a
