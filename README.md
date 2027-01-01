@@ -21,8 +21,9 @@
 
 Most AI-generated architecture diagrams immediately scream **"AI-made SaaS dashboard"**: oversized rounded bento cards, drop shadows that rasterize into blurry tiles in PDF, rainbow arrows, overloaded hyperparameter soup inside boxes, and tiny `3 pt` text once LaTeX scales the figure to `\textwidth`.
 
-**`topconf-paper-figure`** distills authentic human-drafted Oral / Best-Paper vector conventions (inspired by curated examples at [topconf-paper-figure-gallery.cn](https://topconf-paper-figure-gallery.cn/)) into an executable Agent Skill:
+**`topconf-paper-figure`** turns authentic human-drafted Oral / Best-Paper vector conventions into an executable Agent Skill:
 
+- **Gallery-Matched Style Emulation（从顶会图库精准匹配仿照风格）**：Actively browses [topconf-paper-figure-gallery.cn](https://topconf-paper-figure-gallery.cn/) at design time to select 1–2 published CVPR / ICML / NeurIPS diagrams whose structural topology best matches your paper's method, then emulates their visual grammar (framing, stroke hierarchy, pastel balance, block idioms) without copying unrelated content.
 - **Zero AI / Dashboard Look（彻底去 AI 味）**：Pure white canvas, crisp `#1A1A1A` technical linework, sharp or micro-chamfered corners (`rx <= 3`), strictly 90° orthogonal routing, and zero `<filter>` drop shadows.
 - **Strict Semantic Color Unification（同物同色、异物异色）**：Every muted pastel maps 1-to-1 to a single semantic role (Frozen Backbone = Sky Blue, Trainable Adapter = Soft Rose, Counterfactual Contrast = Warm Amber, Sibling Loss Blocks = Soft Lavender, Merged Deployed Model = Soft Teal), backed by a centered single-row legend.
 - **0.5-Second Conceptual Clarity（以美观和一秒看懂为先）**：Distills dense paper equations into clean conceptual terms that map 1-to-1 to incoming arrows, uses intuitive `✓/✗` traffic-light gates and pure-vector academic micro-icons (`❄` frozen, `🔥` trainable, `🛡` verify, `⚡` speedup, minimalist teacher/student heads), and bans orphan punctuation or mystery labels.
