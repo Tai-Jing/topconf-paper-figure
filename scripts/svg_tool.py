@@ -11,7 +11,8 @@
 Subcommands:
   lint       Check an SVG for rasterized <filter> tags, oversized rx corners, and print scale.
   export     Export an SVG to 100% lossless vector PDF (Chrome/Chromium -> Inkscape -> rsvg-convert -> CairoSVG).
-  render-png Render a PDF page to a high-DPI PNG for visual inspection.
+  render-png Render a PDF page to a high-DPI PNG for visual inspection (with optional whitespace-density report).
+  density    Measure PNG bounding-box fill ratio, ink coverage, and empty-tile voids to enforce compact layouts.
   zoom       Crop a normalized sub-region (x0,y0,x1,y1 in [0,1]) of a PNG for dense-junction QA.
   check-pdf  Render a compiled LaTeX paper page and report total page count + page boundary text.
 """
@@ -255,6 +256,88 @@ def cmd_render_png(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_density(args: argparse.Namespace) -> int:
+    """Measure rendered PNG spatial fill density and detect excessive whitespace voids."""
+    try:
+        from PIL import Image  # type: ignore
+    except ImportError:
+        print("ERROR: Pillow is required for density check (`uv run` or `pip install pillow`).", file=sys.stderr)
+        return 1
+
+    in_png = Path(args.input).resolve()
+    im = Image.open(in_png).convert("RGB")
+    w, h = im.size
+    # Downsample to ~270px wide for fast, deterministic tile analysis
+    scale = min(1.0, 270.0 / max(1, w))
+    sw, sh = max(1, int(w * scale)), max(1, int(h * scale))
+    small = im.resize((sw, sh))
+    px = small.load()
+
+    min_x, min_y, max_x, max_y = sw, sh, 0, 0
+    nonwhite = 0
+    total = sw * sh
+    for yy in range(sh):
+        for xx in range(sw):
+            r, g, b = px[xx, yy]
+            if r < 248 or g < 248 or b < 248:
+                nonwhite += 1
+                if xx < min_x:
+                    min_x = xx
+                if xx > max_x:
+                    max_x = xx
+                if yy < min_y:
+                    min_y = yy
+                if yy > max_y:
+                    max_y = yy
+
+    bbox_area = max(0, (max_x - min_x + 1) * (max_y - min_y + 1)) if nonwhite else 0
+    bbox_fill = bbox_area / total if total else 0.0
+    ink_cov = nonwhite / total if total else 0.0
+
+    # Check 4x3 grid tiles for large completely-empty dead zones (< 2% non-white pixels)
+    gx, gy = 4, 3
+    empty_tiles = []
+    for ty in range(gy):
+        for tx in range(gx):
+            x0, x1 = int(tx * sw / gx), int((tx + 1) * sw / gx)
+            y0, y1 = int(ty * sh / gy), int((ty + 1) * sh / gy)
+            cnt = 0
+            area = max(1, (x1 - x0) * (y1 - y0))
+            for yy in range(y0, y1):
+                for xx in range(x0, x1):
+                    r, g, b = px[xx, yy]
+                    if r < 248 or g < 248 or b < 248:
+                        cnt += 1
+            if cnt / area < 0.03:
+                empty_tiles.append(f"r{ty+1}c{tx+1}")
+
+    warnings = []
+    if bbox_fill < 0.84:
+        warnings.append(f"Content bounding box covers only {bbox_fill*100:.1f}% of canvas; trim outer margins or compress height.")
+    if ink_cov < 0.22:
+        warnings.append(f"Non-white visual coverage is low ({ink_cov*100:.1f}%); enlarge core modules/charts or tighten whitespace.")
+    if empty_tiles:
+        warnings.append(f"Detected nearly empty void tiles: {', '.join(empty_tiles)}; rebalance module sizes.")
+
+    report = {
+        "input": str(in_png),
+        "size_px": [w, h],
+        "bbox_fill_pct": round(bbox_fill * 100.0, 1),
+        "nonwhite_coverage_pct": round(ink_cov * 100.0, 1),
+        "empty_void_tiles": empty_tiles,
+        "warnings": warnings,
+        "compact_ok": len(warnings) == 0,
+    }
+    if args.output:
+        out_path = Path(args.output)
+        out_path.parent.mkdir(parents=True, exist_ok=True)
+        out_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
+        print(f"Density report written to: {out_path} (bbox={report['bbox_fill_pct']}%, nonwhite={report['nonwhite_coverage_pct']}%, warnings={len(warnings)})")
+    else:
+        print(json.dumps(report, indent=2))
+    return 0
+
+
 def cmd_zoom(args: argparse.Namespace) -> int:
     try:
         from PIL import Image  # type: ignore
@@ -338,6 +421,11 @@ def main() -> int:
     p_png.add_argument("--page", type=int, default=1, help="1-indexed page number (default: 1).")
     p_png.add_argument("--dpi", type=int, default=260, help="Render DPI (default: 260).")
     p_png.set_defaults(func=cmd_render_png)
+
+    p_den = sub.add_parser("density", help="Measure PNG spatial fill density and detect excessive whitespace voids.")
+    p_den.add_argument("--input", required=True, help="Input rendered PNG path.")
+    p_den.add_argument("--output", help="Optional JSON report path.")
+    p_den.set_defaults(func=cmd_density)
 
     p_zoom = sub.add_parser("zoom", help="Crop a dense sub-region of a PNG for pixel-level QA.")
     p_zoom.add_argument("--input", required=True, help="Input PNG path.")

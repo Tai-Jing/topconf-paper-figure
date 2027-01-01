@@ -13,19 +13,19 @@
 [![Pure Vector](https://img.shields.io/badge/Export-100%25%20%E7%BA%AF%E7%9F%A2%E9%87%8F%20SVG%20%E2%86%92%20PDF-4A3F8C.svg)](scripts/svg_tool.py)
 
 ![示例 1：多尺度开放词汇视觉定位与掩码分割 — 版式 A（上主线 + 下双局部解剖）](examples/demo_pipeline.png)
-*示例 1 — 版式 A：顶部主线 + 底部双局部解剖（[`examples/build_demo_pipeline.py`](examples/build_demo_pipeline.py)）：经典 CVPR 多尺度开放词汇定位与指代掩码分割（`Swin/ViT + FPN P3–P5 -> N×Bi-Fusion -> Top-K 查询筛选 -> Decoder -> 动态掩码 Z_obj ⊗ P3 与检测框双头`），融合实景桌面照与半透明掩码/绿框预测、`4×4` 图文注意力矩阵 + 残差跨注意力模块、匈牙利二分图匹配与多任务 GIoU/Mask 损失（`183` 条纯矢量路径 + 1 张实景图、`0` 滤镜）。*
+*示例 1 — 版式 A：顶部主线 + 底部双局部解剖（[`examples/build_demo_pipeline.py`](examples/build_demo_pipeline.py)）：经典 CVPR 多尺度开放词汇定位与指代掩码分割（`Swin/ViT + FPN P3–P5 -> N×Bi-Fusion -> Top-K 查询筛选 -> Decoder -> 动态掩码 Z_obj ⊗ P3 与检测框双头`），融合实景桌面照与半透明掩码/绿框预测、`4×4` 图文注意力矩阵 + 残差跨注意力模块、匈牙利二分图匹配与多任务 GIoU/Mask 损失（`188` 条纯矢量路径 + 1 张实景图、`0` 滤镜）。*
 
 ![示例 2：4 尺度混合 CNN–ViT 脑部 MRI 分割 U-Net — 版式 B（左主线 + 右局部解剖）](examples/medical_pipeline.png)
-*示例 2 — 版式 B：左整体主线 + 右局部解剖（[`examples/build_medical_pipeline.py`](examples/build_medical_pipeline.py)）：经典 MICCAI 4 尺度混合 CNN–Transformer U-Net（`Enc 1–3 -> 3D Swin-ViT 瓶颈 -> Dec 3–1`），含 3 级空间注意力跳跃门控（`⊕`）、多尺度深度监督抽头（`ŷ₁, ŷ₂, ŷ₃`）、真实轴位 FLAIR MRI 病灶掩码 + 边缘不确定性光环（`Û`），右侧展开残差门控模块与韦恩图 Dice + Hausdorff 边界距离（`d_H`）几何（`138` 条矢量路径 + 1 张 MRI 切片、`0` 滤镜）。*
+*示例 2 — 版式 B：左整体主线 + 右局部解剖（[`examples/build_medical_pipeline.py`](examples/build_medical_pipeline.py)）：经典 MICCAI 4 尺度混合 CNN–Transformer U-Net（`Enc 1–3 -> 3D Swin-ViT 瓶颈 -> Dec 3–1`），含 3 级空间注意力跳跃门控（`⊕`）、多尺度深度监督抽头（`ŷ₁, ŷ₂, ŷ₃`）、真实轴位 FLAIR MRI 病灶掩码 + 边缘不确定性光环（`Û`），右侧展开残差门控模块与韦恩图 Dice + Hausdorff 边界距离（`d_H`）几何（`142` 条矢量路径 + 1 张 MRI 切片、`0` 滤镜）。*
 
 ![示例 3：FiLM-CFG 3D 视动扩散策略（Diffusion Policy）— 版式 C（形态优先横向流）](examples/agent_pipeline.png)
-*示例 3 — 版式 C：形态优先横向多阶段流（[`examples/build_agent_pipeline.py`](examples/build_agent_pipeline.py)）：经典 CoRL / NeurIPS 具身 3D 扩散策略，融合 3D 机器人 VLA 条件器（`2D+3D Fusion`、`Horizon Window`、`FiLM Proj φ`）、多视角 RGB + 3D 点云 + 6 自由度关节条输入、`N×Diffusion DiT` 迭代 DDIM 去噪（`T -> 0`）、无分类器引导（CFG）向量偏转图与噪声衰减调度，以及 6-DoF 末端轨迹与夹爪开合时序闭环控制（`132` 条矢量路径 + 2 张视觉素材、`0` 滤镜）。*
+*示例 3 — 版式 C：形态优先横向多阶段流（[`examples/build_agent_pipeline.py`](examples/build_agent_pipeline.py)）：经典 CoRL / NeurIPS 具身 3D 扩散策略，融合 3D 机器人 VLA 条件器（`2D+3D Fusion`、`Horizon Window`、`FiLM Proj φ`）、多视角 RGB + 3D 点云 + 6 自由度关节条输入、`N×Diffusion DiT` 迭代 DDIM 去噪（`T -> 0`）、无分类器引导（CFG）向量偏转图与噪声衰减调度，以及 6-DoF 末端轨迹与夹爪开合时序闭环控制（`136` 条矢量路径 + 2 张视觉素材、`0` 滤镜）。*
 
 ![v2.0 科学对象纯矢量原语库与柔和学术容器（风格 2）总览](examples/primitives_gallery.png)
 *内置纯矢量科学原语总览 · 图表 1（[`references/svg_primitives.py`](references/svg_primitives.py) · [`examples/build_primitives_gallery.py`](examples/build_primitives_gallery.py)）：3D 特征/量化魔方/线框张量块、带内嵌 `❄️`/`🔥` 角标的梯形编解码器、LoRA 双梯形沙漏、高斯先验与纯矢量能量等高线下坡轨迹、内嵌 2D 矩阵热力图（全矩阵/Cholesky 下三角/对角/块对角）的视觉化公式、连续滑块门控、特殊 Token 高亮条、粗细两级箭头与风格 2 柔和标题栏容器（`346` 条纯矢量路径、`0` 位图、`0` 滤镜）。*
 
 ![v3.0 全方向 LLM 纯矢量原语图鉴（覆盖 8 大主流 LLM 研究方向）](examples/llm_primitives_catalog.png)
-*v3.0 全方向 LLM 纯矢量原语图鉴 · 图表 2（[`examples/build_llm_primitives_catalog.py`](examples/build_llm_primitives_catalog.py)）：取材自 NeurIPS / ICML / ICLR / ACL 真实中稿主图，新增 20 个 LLM 专属纯矢量原语——因果/Attention Sink/Flash 分块注意力掩码、RoPE/MrRoPE 频谱条、Mamba/SSD 分块下三角矩阵、Top-k MoE + 共享专家 + 内嵌 Softmax 路由器、StreamingLLM 与 PagedAttention KV-Cache 内存布局、投机解码并行验证条、2:4 半结构化稀疏网格、SRAM ↔ HBM 内存墙、GRPO 组采样优势、MCTS/ToT 推理搜索树、DPO 偏好分叉、双分布融合曲线、文档堆 → 向量库 → GraphRAG 知识图谱、Agent 工具调用胶囊与 ReAct 循环环、多模态交错 Token 丝带及内嵌诊断小曲线（`502` 条纯矢量路径、`0` 位图、`0` 滤镜）。*
+*v3.0 全方向 LLM 纯矢量原语图鉴 · 图表 2（[`examples/build_llm_primitives_catalog.py`](examples/build_llm_primitives_catalog.py)）：取材自 NeurIPS / ICML / ICLR / ACL 真实中稿主图，新增 20 个 LLM 专属纯矢量原语——因果/Attention Sink/Flash 分块注意力掩码、RoPE/MrRoPE 频谱条、Mamba/SSD 分块下三角矩阵、Top-k MoE + 共享专家 + 内嵌 Softmax 路由器、StreamingLLM 与 PagedAttention KV-Cache 内存布局、投机解码并行验证条、2:4 半结构化稀疏网格、SRAM ↔ HBM 内存墙、GRPO 组采样优势、MCTS/ToT 推理搜索树、DPO 偏好分叉、双分布融合曲线、文档堆 → 向量库 → GraphRAG 知识图谱、Agent 工具调用胶囊与 ReAct 循环环、多模态交错 Token 丝带及内嵌诊断小曲线（`503` 条纯矢量路径、`0` 位图、`0` 滤镜）。*
 
 ---
 
@@ -45,7 +45,7 @@
 - **双风格学术审美（彻底去 AI 味）**：同时支持 **风格 1（极简锐利技术风，`rx <= 3`，ICML / NeurIPS 偏爱）** 与 **风格 2（柔和学术容器风，外框 `rx = 8–10` + 浅色平铺标题条 + 粗灰宏观阶段过渡箭头，CVPR / AAAI / MICCAI / IJCV 常见）**；两种风格均严格禁止 `<filter>` 阴影滤镜、霓虹渐变与空洞文字卡片。
 - **语义配色严格统一（同物同色、异物异色）**：低饱和柔和学术色板，每种颜色严格绑定唯一语义——冻结底座（天蓝）、可训练模块（淡粉）、反事实/对比信号（暖橙虚线）、并列 Loss 目标（淡紫）、离线合并部署模型（青绿），底部配水平居中的单行色卡图例。
 - **真实场景具象化 + 内置纯矢量小人/小动物图标库**：拒绝空洞的 `"Input x"` 占位框，按论文领域自动融入真实具象案例——视觉/多模态顶会直接嵌入真实 VQA 实景图与问答对、医学影像直接嵌入真实脱敏 MRI/CT 切片与 ECG 波形、Agent 工作用大尺寸精致机器人/小狐狸代表智能体与路由器；配套醒目尺寸（`1.2–1.5×`）纯矢量图标库（**猫头鹰、小猫、小狐狸、机器人、教授/学生/医生头像、❄、🔥、🛡、✓/✗、⚡**）。
-- **精准双栏印刷定标（字号不偏小 + 拒绝大片空白、空间分布合理）**：按会议实际版心宽度（双栏 `\textwidth = 6.75 in = 486 pt` 对应约 `1080 × 480–520 px`）直接定标画布，保证主文字印刷字号在 `5.5–7.5 pt`、细标注不低于 `4.6–5.2 pt`；同时合理分配各阶段与模块面积比例，避免出现大片无效留白或局部拥挤，PDF 100% 视图饱满清晰且不超页。
+- **紧凑少留白 + 创新点 3 级视觉高亮（Tier 1 / 2 / 3）**：双栏主图默认压缩至 **`1080 × 445–475 px`**、容器内边距 `10–12 px`、模块间隙 `8–14 px`，配套 `svg_tool.py density` 自动检测空间填充率与空洞；核心创新模块（Tier 1）强制放大 `1.35×–1.6×` 并用**纯矢量双层柔光外环 + `1.8–2.2 px` 加粗主色框（`highlight_frame` / `highlight=True`）+ 加粗主干箭头**突出视觉 C 位，常规底座细线退后，0.5 秒一眼锁定核心贡献。
 - **无损矢量导出 + 强制逐像素 QA 闭环**：内置跨平台工具脚本 [`scripts/svg_tool.py`](scripts/svg_tool.py)，自动按 **`Chrome / Chromium → Inkscape → rsvg-convert → CairoSVG`** 降级导出纯矢量 PDF，自动扫描光栅化滤镜，并强制渲染高清整图、密集连线区**局部放大图**及论文整页 PDF 做肉眼验收。
 
 ---
@@ -118,8 +118,9 @@ python3 scripts/svg_tool.py lint --input examples/demo_pipeline.svg --textwidth-
 # 2. 导出 100% 无损纯矢量 PDF（自动降级：Chrome -> Inkscape -> rsvg-convert -> CairoSVG）
 python3 scripts/svg_tool.py export --input examples/demo_pipeline.svg --output examples/demo_pipeline.pdf
 
-# 3. 渲染高清 PNG 供视觉验收
+# 3. 渲染高清 PNG 并自动检测空间填充率（防止大片无效留白）
 python3 scripts/svg_tool.py render-png --input examples/demo_pipeline.pdf --output examples/demo_pipeline.png --dpi 260
+python3 scripts/svg_tool.py density --input examples/demo_pipeline.png
 
 # 4. 局部放大密集连线走廊（归一化坐标 x0,y0,x1,y1），排查并线与对齐瑕疵
 python3 scripts/svg_tool.py zoom --input examples/demo_pipeline.png --box 0.34,0.0,0.62,1.0 --output /tmp/zoom_qa.png

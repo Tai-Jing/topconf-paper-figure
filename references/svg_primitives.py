@@ -125,12 +125,14 @@ def cycle_slab(
     with_lora: bool = False,
     ghost: bool = False,
     extra: bool = False,
+    highlight: bool = False,
 ) -> str:
     """Draw a tangible 3D-layered neural slab (ideal for depth/recurrent compression).
 
-    Supports four visual morphologies out of the box:
+    Supports five visual morphologies out of the box:
       - Standard frozen slab (sky blue 3D stack)
       - Highlighted extra-depth slab (`extra=True`)
+      - Tier-1 Core Innovation highlight (`highlight=True`: outer soft halo + bold 1.9px accent stroke)
       - Trainable adapter slab with rose `+ θ` cap physically attached on top (`with_lora=True`)
       - Crossed-out dashed ghost slab depicting skipped/omitted layers or cycles (`ghost=True`)
     """
@@ -139,21 +141,28 @@ def cycle_slab(
     st = stroke or (p["gray_line"] if ghost else (p["blue_deep"] if extra else ink))
     da = ' stroke-dasharray="3.5,2.2"' if ghost else ""
     parts = []
+    if highlight and not ghost:
+        # Pure-vector soft outer halo (zero <filter>) signaling Tier-1 Core Innovation
+        parts.append(
+            f'<rect x="{x-3.5:.1f}" y="{y-8.0:.1f}" width="{w+13.0:.1f}" height="{h+11.5:.1f}" rx="4.5" '
+            f'fill="{st}" fill-opacity="0.11" stroke="{st}" stroke-width="0.6" stroke-opacity="0.28"/>'
+        )
     if not ghost:
         for k in (2, 1):
             ox, oy = k * 3.0, -k * 2.4
             bf = (
                 "#EDF4FC"
                 if (fill == p["blue_f"] or fill == p["blue_mid"])
-                else ("#E4F5EF" if fill == p["teal_f"] else "#F8FAFC")
+                else ("#E4F5EF" if fill == p["teal_f"] else ("#FDF1F4" if fill == p["rose_f"] else "#F8FAFC"))
             )
             parts.append(
-                f'<rect x="{x+ox:.1f}" y="{y+oy:.1f}" width="{w:.1f}" height="{h:.1f}" rx="2.0" '
-                f'fill="{bf}" stroke="{st}" stroke-width="0.75"/>'
+                f'<rect x="{x+ox:.1f}" y="{y+oy:.1f}" width="{w:.1f}" height="{h:.1f}" rx="2.2" '
+                f'fill="{bf}" stroke="{st}" stroke-width="{0.95 if highlight else 0.72:.2f}"/>'
             )
+    main_sw = 1.95 if highlight else (1.15 if extra else 0.90)
     parts.append(
-        f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="2.0" '
-        f'fill="{fill}" stroke="{st}" stroke-width="{1.15 if extra else 1.0:.2f}"{da}/>'
+        f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="2.2" '
+        f'fill="{fill}" stroke="{st}" stroke-width="{main_sw:.2f}"{da}/>'
     )
     if with_lora:
         parts.append(
@@ -436,6 +445,43 @@ def icon_mri_slice(x: float, y: float, size: float = 48.0) -> str:
 # ---------------------------------------------------------------------------
 
 
+def highlight_frame(
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    accent: str | None = None,
+    fill: str | None = None,
+    rx: float = 5.0,
+    tag: str = "",
+) -> str:
+    """Draw a Tier-1 Core Innovation double-layer pure-vector highlight frame (soft outer halo + bold 1.9px border, zero <filter>).
+
+    Optional restrained `tag` (e.g., "Core" or "Proposed") renders as a compact crisp pill on the top-right corner.
+    """
+    p = PALETTE
+    ac = accent or p["rose_deep"]
+    bg = fill or "#FFFFFF"
+    parts = [
+        f'<g class="tier1-highlight">',
+        f'<rect x="{x-3.5:.1f}" y="{y-3.5:.1f}" width="{w+7.0:.1f}" height="{h+7.0:.1f}" rx="{rx+2.0:.1f}" '
+        f'fill="{ac}" fill-opacity="0.10" stroke="{ac}" stroke-width="0.55" stroke-opacity="0.30"/>',
+        f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx:.1f}" '
+        f'fill="{bg}" stroke="{ac}" stroke-width="1.90"/>',
+    ]
+    if tag:
+        tw = max(36.0, len(tag) * 6.4 + 12.0)
+        tx = x + w - tw - 6.0
+        ty = y - 8.5
+        parts.append(f'<rect x="{tx:.1f}" y="{ty:.1f}" width="{tw:.1f}" height="15.5" rx="3.0" fill="{ac}"/>')
+        parts.append(
+            f'<text x="{tx+tw/2:.1f}" y="{ty+11.0:.1f}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" '
+            f'font-size="9.0" font-weight="700" fill="#FFFFFF">{tag}</text>'
+        )
+    parts.append("</g>")
+    return "\n    ".join(parts)
+
+
 def corner_badge(x: float, y: float, w: float, kind: str = "frozen", inset_x: float = 10.0, inset_y: float = 10.5) -> str:
     """Pin a compact frozen (snowflake) or trainable (flame) badge inside the upper-right corner of a module."""
     bx = x + w - inset_x
@@ -562,6 +608,7 @@ def trapezoid_module(
     sub_label: str = "",
     badge: str | None = None,
     vertical: bool = False,
+    highlight: bool = False,
 ) -> str:
     """Draw a refined satin-shaded trapezoid Encoder (shrinking) or Decoder (expanding) with embedded corner badge."""
     p = PALETTE
@@ -592,9 +639,13 @@ def trapezoid_module(
         f'<stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.45"/>'
         f'<stop offset="100%" stop-color="{base_fl}" stop-opacity="0.0"/>'
         f'</linearGradient></defs>',
-        f'<polygon points="{pts}" fill="{base_fl}" stroke="none"/>',
-        f'<polygon points="{pts}" fill="url(#{gid})" stroke="{st}" stroke-width="0.95" stroke-linejoin="round"/>',
     ]
+    if highlight:
+        parts.append(f'<polygon points="{pts}" fill="none" stroke="{st}" stroke-width="5.5" stroke-opacity="0.16" stroke-linejoin="round"/>')
+    parts.extend([
+        f'<polygon points="{pts}" fill="{base_fl}" stroke="none"/>',
+        f'<polygon points="{pts}" fill="url(#{gid})" stroke="{st}" stroke-width="{1.9 if highlight else 0.92:.2f}" stroke-linejoin="round"/>',
+    ])
     cx, cy = x + w / 2.0, y + h / 2.0
     if label and sub_label:
         parts.append(
@@ -975,14 +1026,23 @@ def stage_banner_box(
     body_fill: str = "#FFFFFF",
     rx: float = 8.0,
     header_h: float = 24.0,
+    highlight: bool = False,
 ) -> str:
-    """Draw a refined Style-2 Soft Academic Container: subtle satin pastel header band + hairline rounded frame."""
+    """Draw a refined Style-2 Soft Academic Container; set `highlight=True` for Tier-1 bold halo emphasis."""
     p = PALETTE
     hf = header_fill or p["blue_f"]
     tc = title_color or p["blue_deep"]
     bd = border or p["blue_deep"]
     cid = f"clip-banner-{int(x)}-{int(y)}-{int(w)}"
     gid = f"grad-banner-{int(x)}-{int(y)}-{int(w)}"
+    halo = (
+        f'<rect x="{x-3.2:.1f}" y="{y-3.2:.1f}" width="{w+6.4:.1f}" height="{h+6.4:.1f}" rx="{rx+2.0:.1f}" '
+        f'fill="{bd}" fill-opacity="0.09" stroke="{bd}" stroke-width="0.55" stroke-opacity="0.28"/>\n    '
+        if highlight
+        else ""
+    )
+    sw = "1.85" if highlight else "0.92"
+    so = "1.0" if highlight else "0.82"
     return (
         f'<defs>'
         f'<clipPath id="{cid}"><rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx:.1f}"/></clipPath>'
@@ -991,15 +1051,16 @@ def stage_banner_box(
         f'<stop offset="100%" stop-color="{hf}" stop-opacity="0.0"/>'
         f'</linearGradient>'
         f'</defs>\n    '
+        f'{halo}'
         f'<g clip-path="url(#{cid})">\n    '
         f'  <rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" fill="{body_fill}"/>\n    '
         f'  <rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{header_h:.1f}" fill="{hf}"/>\n    '
         f'  <rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{header_h:.1f}" fill="url(#{gid})"/>\n    '
         f'  <line x1="{x:.1f}" y1="{y+header_h:.1f}" x2="{x+w:.1f}" y2="{y+header_h:.1f}" stroke="{bd}" stroke-width="0.65" stroke-opacity="0.35"/>\n    '
         f'</g>\n    '
-        f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx:.1f}" fill="none" stroke="{bd}" stroke-width="0.92" stroke-opacity="0.82"/>\n    '
+        f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx:.1f}" fill="none" stroke="{bd}" stroke-width="{sw}" stroke-opacity="{so}"/>\n    '
         f'<text x="{x+w/2:.1f}" y="{y+header_h*0.70:.1f}" text-anchor="middle" font-family="Times New Roman, serif" '
-        f'font-size="14.2" font-weight="700" fill="{tc}">{title}</text>'
+        f'font-size="{14.8 if highlight else 14.2:.1f}" font-weight="700" fill="{tc}">{title}</text>'
     )
 
 
@@ -1122,6 +1183,7 @@ def moe_router_bank(
     active_idx: tuple[int, ...] = (1, 3),
     shared: bool = True,
     label: str = "Top-2 MoE",
+    highlight: bool = False,
 ) -> str:
     """Draw a refined MoE layer: translucent expert pool, smooth Bezier routing curves, gating bypass & softmax router."""
     p = PALETTE
@@ -1134,8 +1196,11 @@ def moe_router_bank(
     step_y = (h - eh) / max(1, total_rows - 1)
     sum_cx, sum_cy = x + w - 11.0, y + h / 2.0
 
-    # Soft translucent zone wash behind Expert Bank
-    parts.append(f'<rect x="{ex-5:.1f}" y="{y-4:.1f}" width="{ew+10:.1f}" height="{h+8:.1f}" rx="5.0" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="0.75"/>')
+    # Soft translucent zone wash behind Expert Bank (bold Tier-1 halo when highlight=True)
+    if highlight:
+        parts.append(highlight_frame(ex - 6.0, y - 5.0, ew + 12.0, h + 10.0, accent=p["rose_deep"], fill="#FFF9FA", rx=5.5))
+    else:
+        parts.append(f'<rect x="{ex-5:.1f}" y="{y-4:.1f}" width="{ew+10:.1f}" height="{h+8:.1f}" rx="5.0" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="0.75"/>')
 
     # Left Router capsule + inline softmax bars
     parts.append(f'<rect x="{rx:.1f}" y="{ry:.1f}" width="{rw:.1f}" height="{rh:.1f}" rx="4.0" fill="{p["amber_f"]}" stroke="{p["amber_deep"]}" stroke-width="0.9"/>')
@@ -1150,8 +1215,8 @@ def moe_router_bank(
         bx = rx + 8.0 + i * bw
         parts.append(f'<rect x="{bx:.1f}" y="{hist_base-bh:.1f}" width="{bw-2.2:.1f}" height="{bh:.1f}" rx="0.9" fill="{col}" stroke="#334155" stroke-width="0.4"/>')
 
-    # Subtle dashed amber gating bypass rail routed cleanly below FFN pool at y+h+6 (zero box crossing)
-    gy = y + h + 6.5
+    # Subtle dashed amber gating bypass rail routed cleanly below FFN pool (extra clearance when highlight=True)
+    gy = y + h + (10.5 if highlight else 6.5)
     parts.append(
         f'<path d="M {rx+rw/2:.1f},{ry+rh:.1f} L {rx+rw/2:.1f},{gy-5:.1f} Q {rx+rw/2:.1f},{gy:.1f} {rx+rw/2+5:.1f},{gy:.1f} '
         f'L {sum_cx-5:.1f},{gy:.1f} Q {sum_cx:.1f},{gy:.1f} {sum_cx:.1f},{gy-5:.1f} L {sum_cx:.1f},{sum_cy+11:.1f}" '
@@ -1186,7 +1251,7 @@ def moe_router_bank(
     parts.append(op_circle(sum_cx, sum_cy, "⊕", r=8.8, fill="#FFFFFF"))
     if label:
         parts.append(
-            f'<text x="{x+w/2:.1f}" y="{y+h+19.0:.1f}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" '
+            f'<text x="{x+w/2:.1f}" y="{y+h+(22.0 if highlight else 19.0):.1f}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" '
             f'font-size="10.4" font-weight="700" fill="{ink}">{label}</text>'
         )
     parts.append("</g>")

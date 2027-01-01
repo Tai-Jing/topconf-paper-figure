@@ -149,27 +149,35 @@ symbols maintain high contrast in both digital PDFs and grayscale printing:
 
 ---
 
-## 3. Print-Scale Typography & Balanced Spatial Density
+## 3. Compact Spatial Budget, 3-Tier Visual Hierarchy & Print-Scale Typography
 
 Calculate the exact printed scale factor **before** choosing SVG coordinates:
 
 $$\text{scale} = \frac{\text{LaTeX } \backslash\text{textwidth (pt)}}{\text{SVG width (px)} \times 0.75} \quad \text{or directly} \quad \text{pt}_{\text{printed}} \approx \text{px}_{\text{svg}} \times \frac{\backslash\text{textwidth (pt)}}{\text{SVG width (px)}}$$
 
-For **ICML / CVPR / ACL two-column** (`\textwidth = 6.75 in = 486 pt`):
-- **Recommended canvas:** `1080 × 480–512 px` (`scale = 486 / 1080 = 0.45×`).
+### Compact Whitespace Budget (Tight, Full, Zero Dead Voids)
+- **Recommended two-column canvas (ICML / CVPR / ACL, `\textwidth = 6.75 in = 486 pt`):**
+  **`1080 × 445–475 px`** (`scale = 0.45×`) — trim unused vertical padding rather than stretching to `520+ px`.
+- **Tight padding & gaps:** Panel internal padding **`10–12 px`**; inter-module horizontal/vertical gaps **`8–14 px`**. Reinvest saved space by enlarging core innovative blocks, micro-plots, and equations (`+15%–25%`).
+- **Automated density check:** Run `python3 scripts/svg_tool.py density --input diagram.png` to verify bounding-box fill (`>= 84%`), visual ink coverage (`>= 22%`), and zero empty void tiles.
+
+### 3-Tier Visual Weight Hierarchy (Highlight Core Innovation Immediately)
+
+Avoid visual egalitarianism (every box drawn at the same size and stroke width).
+Structure every diagram into **3 deliberate visual tiers**:
+
+| Tier | Target Modules | Size / Area Weight | Border & Wire Weight | Emphasis Craft (`svg_primitives.py`) |
+|---|---|---|---|---|
+| **Tier 1 · Core Innovation (1–2 heroes)** | The paper's actual proposed mechanism(s) | **Enlarged `1.35×–1.6×`** (~45%–55% visual focus) | **Bold accent stroke `1.8–2.2 px`**; primary flow arrows **`1.8–2.0 px`** | Pure-vector double-layer soft halo + bold frame (`highlight_frame(...)` or `highlight=True`), larger bold title, optional restrained `Core` / `Proposed` corner pill |
+| **Tier 2 · Standard Backbones / Aux** | Frozen ViT/LLM, standard Conv/Decoder, regular Loss | **Compact (`30%–40%` smaller)** | Fine stroke **`0.80–0.95 px`**; secondary wires `1.1–1.2 px` | Soft low-saturation fill or clean white so it recedes behind Tier 1 |
+| **Tier 3 · Inputs / Auxiliary Chrome** | Preprocessing tags, axes, legend | Minimal footprint | **`0.65–0.80 px`** hairlines or unboxed | Neutral slate/dark ink |
+
+### Print-Scale Font Targets (`scale = 0.45×` at `1080 px` width)
 - **Panel / stage headers (`(a)–(c)` or `(I)–(IV)`):** **`15.5–16.5 px`** → **`7.0–7.4 pt`** printed.
 - **Core equations & primary vector/math symbols:** **`15.0–17.0 px`** → **`6.8–7.6 pt`** printed (effortlessly legible at 100% zoom without zooming in!).
 - **Module titles, gate rows, bottom legend:** **`13.0–14.5 px`** → **`5.8–6.5 pt`** printed.
 - **Smallest body labels (`Cycle 1`, `Blank`, bar ticks, tags):** **`>= 11.5–12.5 px`** → **`>= 5.2–5.6 pt`** printed (**avoid sub-`11 px` body text**; only math subscripts/superscripts sit at `8.5–10.5 px`).
 - **Academic mascots & vector icons (`owl`, `cat`, `fox`, `robot`, `doctor`, `❄`, `🛡`, `⚡`):** Size visibly at **`scale = 1.20–1.50`** (`~18–26 px` on a `1080 px` canvas) so character expressions and icons stay crisp and recognizable at print scale rather than turning into tiny specks.
-- **Balanced spatial density (no excessive empty whitespace):**
-  - Allocate column widths and vertical heights proportionally to each stage's
-    content so every zone feels cohesive and visually balanced — **avoid large
-    empty dead zones** inside stages or between rows.
-  - When a stage looks sparse, tighten canvas height/column width or enlarge
-    typography and visual micro-diagrams rather than leaving empty voids.
-  - Keep consistent inter-block breathing gaps (`10–16 px`) so the figure is
-    neither cramped nor hollow.
 - **Font pairing:** `Times New Roman, serif` (with italic math variables) for
   titles, equations, and legend; `Helvetica, Arial, sans-serif` (weight 600–700)
   for compact block tags (`Attention`, `FFN`, `skip`, `Blank`).

@@ -10,7 +10,7 @@ description: >-
   semantic color consistency, print-scale typography, and PDF page budgets.
 metadata:
   author: Tai-Jing
-  version: "3.0.0"
+  version: "3.2.0"
 ---
 
 # Top-Conference Paper Architecture Figure (`topconf-paper-figure`)
@@ -75,13 +75,15 @@ diagrams from `https://topconf-paper-figure-gallery.cn/`:
   - *Multimodal, Scientific & Layout Chrome:* `interleaved_modal_ribbon`,
     `matrix_heatmap` (`full` / `lower_tri` / `diag` / `block_diag`),
     `diagnostic_sparkline` (`eigenspectrum` / `inflection` / `sparkline`),
-    `token_strip`, `block_arrow`, `stage_banner_box`, `corner_badge`,
-    `tensor_slices`, `op_circle`, plus academic mascots/icons (`owl`, `cat`,
-    `fox`, `robot`, `teacher`, `student`, `doctor`, `❄`, `🔥`, `🛡`, `✓/✗`,
-    `⚡`, MRI/ECG).
+    `token_strip`, `block_arrow`, `stage_banner_box(highlight=...)`,
+    `highlight_frame` (Tier-1 Core Innovation double-layer halo + bold stroke),
+    `corner_badge`, `tensor_slices`, `op_circle`, plus academic mascots/icons
+    (`owl`, `cat`, `fox`, `robot`, `teacher`, `student`, `doctor`, `❄`, `🔥`,
+    `🛡`, `✓/✗`, `⚡`, MRI/ECG).
 - [SVG Export & QA CLI](scripts/svg_tool.py) — multi-command helper (`lint`,
-  `export`, `render-png`, `zoom`, `check-pdf`) with automatic cross-platform
-  export fallback (`Chrome/Chromium -> Inkscape -> rsvg-convert -> CairoSVG`).
+  `export`, `render-png`, `density`, `zoom`, `check-pdf`) with automatic
+  cross-platform export fallback (`Chrome/Chromium -> Inkscape -> rsvg-convert -> CairoSVG`)
+  and automatic whitespace-density checking.
 
 ## Workflow
 
@@ -166,19 +168,22 @@ delivering publication-grade technical depth:
      coarse stage-to-stage transitions (especially in Layouts D/E/F) and thin
      crisp `1.0–1.3 px` orthogonal wires (`→`) for fine tensor data flow.
 
-4. **Exact print-scale canvas & generous formula/text sizing:**
-   - Two-column full-width figure (ICML / CVPR / ACL, `\textwidth = 6.75–7.0 in`):
-     use **`1080 × 480–512 px`** (`~0.45×` print scale).
-   - Single-column width (NeurIPS / ICLR, `\textwidth = 5.5 in`):
-     use **`920 × 420–460 px`** (`~0.43×` print scale).
+4. **Compact Print-Scale Canvas & 3-Tier Visual Weight Hierarchy (Less Whitespace, Bold Innovation C-Spot):**
+   - **Compact canvas budget (trim wasted height):**
+     - Two-column full-width figure (ICML / CVPR / ACL, `\textwidth = 6.75–7.0 in`):
+       target **`1080 × 445–475 px`** (`~0.45×` print scale) instead of overly tall `520+ px` canvases.
+     - Single-column width (NeurIPS / ICLR, `\textwidth = 5.5 in`):
+       use **`920 × 400–440 px`** (`~0.43×` print scale).
+     - Keep container padding tight (**`10–12 px`**) and inter-module gaps compact (**`8–14 px`**); reinvest every saved pixel into **enlarging core innovative modules, micro-plots, and equations (+15%–25%)**.
+   - **3-Tier Visual Weight Hierarchy (never give every box equal weight):**
+     - **Tier 1 · Core Innovation (1–2 hero modules):** Enlarge **1.35×–1.6×** so they anchor **45%–55%** of visual focus; emphasize with **bold accent border (`1.8–2.2 px`) + pure-vector soft outer halo (`highlight_frame` or `highlight=True`) + bold `1.8–2.0 px` main-spine arrows** (optional restrained `Core` / `Proposed` pill tag on 1–2 focal modules).
+     - **Tier 2 · Standard Backbones / Aux Modules:** Keep compact (`30%–40%` smaller), lighter borders (**`0.8–0.95 px`**), muted tint/white fill so they stay subordinate.
+     - **Tier 3 · Inputs / Auxiliary Chrome:** Minimal `0.65–0.8 px` hairlines or unboxed ink.
    - **Make equations and text generously large (effortlessly readable at 100% PDF zoom):**
      - Panel / stage headers: **`15.5–16.5 px`** (`7.0–7.4 pt` printed)
      - Core equations & main symbols ($\mathcal{L}$, $\Delta$, $h$): **`15.0–17.0 px`** (`6.8–7.6 pt` printed)
      - Module labels, gate rows, bottom legend: **`13.0–14.5 px`** (`5.8–6.5 pt` printed)
      - Smallest body labels: **`>= 11.5–12.0 px`** (`>= 5.2 pt` printed; only subscripts/superscripts at `8.5–10.5 px`).
-   - **Balanced spatial distribution (no excessive empty voids):** Distribute
-     panel areas proportionally so there are **no large awkward blank gaps**;
-     enlarge fonts, plots, or visual slabs rather than leaving dead space.
 4. **Strict 1-to-1 semantic color table:** Assign each muted pastel fill to
    **one and only one** entity class (e.g., Frozen weights = sky blue,
    Trainable adapter = soft rose, Contrastive/auxiliary signal = warm amber,
@@ -264,8 +269,9 @@ python3 scripts/svg_tool.py lint --input diagram.svg --output /tmp/lint.json
 # 2. Export 100% lossless pure-vector PDF (auto-fallback across Chrome/Inkscape/rsvg/CairoSVG)
 python3 scripts/svg_tool.py export --input diagram.svg --output diagram.pdf --report /tmp/export.json
 
-# 3. Render high-DPI PNG + zoomed crops of dense wire junctions for visual inspection
+# 3. Render high-DPI PNG + check spatial fill density + zoomed crops of dense wire junctions
 python3 scripts/svg_tool.py render-png --input diagram.pdf --output diagram.png --dpi 260
+python3 scripts/svg_tool.py density --input diagram.png --output /tmp/density.json
 python3 scripts/svg_tool.py zoom --input diagram.png --box 0.32,0.0,0.58,1.0 --output /tmp/zoom_junction.png
 
 # 4. (If integrated into a LaTeX paper) Render the compiled PDF page & check total page count
