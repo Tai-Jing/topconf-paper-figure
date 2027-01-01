@@ -12,11 +12,14 @@
 [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-1B6B5F.svg)](SKILL.md)
 [![Pure Vector](https://img.shields.io/badge/Export-100%25%20%E7%BA%AF%E7%9F%A2%E9%87%8F%20SVG%20%E2%86%92%20PDF-4A3F8C.svg)](scripts/svg_tool.py)
 
-![示例 1：多模态对比蒸馏纯矢量架构图](examples/demo_pipeline.png)
-*示例 1（[`examples/build_demo_pipeline.py`](examples/build_demo_pipeline.py)）：师生对比蒸馏架构图（`227` 条纯矢量路径、`0` 张位图、`0` 处光栅化滤镜，按 ICML/CVPR 双栏 `\textwidth = 6.75 in` 精准定标）。*
+![示例 1：视觉语言多模态蒸馏架构图（真实 VQA 实景照）](examples/demo_pipeline.png)
+*示例 1 — 视觉 / VLM（[`examples/build_demo_pipeline.py`](examples/build_demo_pipeline.py)）：嵌入高对比真实 VQA 桌面实景照 + 等尺寸 Masked 反事实输入、放大版猫头鹰/小猫矢量吉祥物与右侧部署缩略图呼应（`242` 条纯矢量路径 + 1 张实景图、`0` 处光栅化滤镜，按 ICML/CVPR `\textwidth = 6.75 in` 定标）。*
 
-![示例 2：医学影像与生理信号多模态 MoE 纯矢量架构图](examples/medical_pipeline.png)
-*示例 2（[`examples/build_medical_pipeline.py`](examples/build_medical_pipeline.py)）：医学影像（MRI）+ 生理信号（ECG）多模态 MoE 与临床决策架构图（`216` 条纯矢量路径、`0` 张位图，内置猫头鹰/小猫/小狐狸/机器人/医生等纯矢量学术图标）。*
+![示例 2：医学影像（FLAIR MRI）与临床 ECG 多模态 MoE 架构图](examples/medical_pipeline.png)
+*示例 2 — 医学 AI（[`examples/build_medical_pipeline.py`](examples/build_medical_pipeline.py)）：嵌入高对比真实感脑部 FLAIR MRI 切片与精准矢量病灶 ROI 虚线环 + 临床毫米网格 ECG 心电波形、小狐狸稀疏路由与临床分诊依据（`227` 条纯矢量路径 + 1 张 MRI 切片、`0` 处滤镜）。*
+
+![示例 3：自主工具调用 LLM Agent 架构图（3D 机器人主视觉 + 代码沙盒）](examples/agent_pipeline.png)
+*示例 3 — LLM Agent / 工具调用（[`examples/build_agent_pipeline.py`](examples/build_agent_pipeline.py)）：大尺寸 3D AI 研究员机器人主视觉锚点 + 真实 `sales.csv` 数据表 + 小狐狸工具路由 + Python 终端/浏览器沙盒 + 步骤级信用校验 + 最终可视化增长折线交付物（`153` 条纯矢量路径 + 1 个机器人视觉锚点、`0` 处滤镜）。*
 
 ---
 
@@ -81,10 +84,13 @@ topconf-paper-figure/
 ├── scripts/
 │   └── svg_tool.py                 # 跨平台 CLI 工具：lint / export / render-png / zoom / check-pdf
 └── examples/
-    ├── build_demo_pipeline.py      # 示例 1：多模态师生对比蒸馏架构图脚本
+    ├── assets/                     # 高对比无版权领域视觉锚点素材（VQA 实景照、脑部 FLAIR MRI、3D 机器人）
+    ├── build_demo_pipeline.py      # 示例 1（视觉 / VLM）：真实 VQA 场景师生对比蒸馏架构图脚本
     ├── demo_pipeline.{svg,pdf,png} # 示例 1 可编辑 SVG、无损 PDF 与高清预览
-    ├── build_medical_pipeline.py   # 示例 2：医学影像 + 生理信号多模态 MoE 脚本
-    └── medical_pipeline.{svg,pdf,png} # 示例 2 可编辑 SVG、无损 PDF 与高清预览
+    ├── build_medical_pipeline.py   # 示例 2（医学 AI）：脑部 FLAIR MRI + 临床 ECG 多模态 MoE 脚本
+    ├── medical_pipeline.{svg,pdf,png}
+    ├── build_agent_pipeline.py     # 示例 3（LLM Agent）：3D 机器人 + 工具沙盒 + 轨迹校验脚本
+    └── agent_pipeline.{svg,pdf,png}
 ```
 
 ---

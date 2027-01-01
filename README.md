@@ -12,11 +12,14 @@
 [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-1B6B5F.svg)](SKILL.md)
 [![Pure Vector](https://img.shields.io/badge/Export-100%25%20Vector%20SVG%20%E2%86%92%20PDF-4A3F8C.svg)](scripts/svg_tool.py)
 
-![Showcase 1: Multimodal Distillation Architecture](examples/demo_pipeline.png)
-*Example 1 (`examples/build_demo_pipeline.py`): Teacher–Student Contrastive Distillation (`227` pure vector paths, `0` embedded bitmaps, `0` SVG raster filters, calibrated to ICML/CVPR `\textwidth = 6.75 in`).*
+![Showcase 1: Vision-Language Distillation with Real VQA Scene](examples/demo_pipeline.png)
+*Example 1 — Vision / VLM ([`examples/build_demo_pipeline.py`](examples/build_demo_pipeline.py)): Real high-contrast VQA scene photo + identical-size masked counterfactual, enlarged owl/cat vector mascots, geometric alignment manifold, and live Stage-IV visual echo (`242` pure vector paths + 1 cropped scene asset, `0` SVG raster filters, calibrated to ICML/CVPR `\textwidth = 6.75 in`).*
 
-![Showcase 2: Medical Imaging & Physiological Signal Multimodal Architecture](examples/medical_pipeline.png)
-*Example 2 (`examples/build_medical_pipeline.py`): Medical Imaging + ECG Multimodal MoE & Clinical Calibration (`216` pure vector paths, `0` bitmaps, featuring built-in pure-vector owl/cat/fox/robot/doctor mascots & MRI/ECG icons).*
+![Showcase 2: Medical Imaging (FLAIR MRI) & Clinical ECG Multimodal MoE](examples/medical_pipeline.png)
+*Example 2 — Medical AI ([`examples/build_medical_pipeline.py`](examples/build_medical_pipeline.py)): Realistic high-contrast axial Brain FLAIR MRI with crisp vector lesion ROI ring + millimeter-grid ECG strip, sparse Top-2 MoE routing, and clinical rationale triage (`227` pure vector paths + 1 MRI slice asset, `0` filters).*
+
+![Showcase 3: Autonomous Tool-Augmented LLM Agent with Hero Robot & Sandbox](examples/agent_pipeline.png)
+*Example 3 — LLM Agent & Tool-Use ([`examples/build_agent_pipeline.py`](examples/build_agent_pipeline.py)): Hero 3D AI researcher robot centerpiece, concrete `sales.csv` table, adaptive Fox tool router, executable Python terminal / web sandbox, step-level credit verifier, and live YoY growth plot deliverable (`153` pure vector paths + 1 robot visual anchor, `0` filters).*
 
 ---
 
@@ -75,10 +78,13 @@ topconf-paper-figure/
 ├── scripts/
 │   └── svg_tool.py                 # CLI: lint, export (auto-fallback), render-png, zoom, check-pdf
 └── examples/
-    ├── build_demo_pipeline.py      # Example 1: Multimodal Teacher–Student Distillation generator
+    ├── assets/                     # High-contrast royalty-free domain visual anchors (VQA photo, FLAIR MRI, 3D robot)
+    ├── build_demo_pipeline.py      # Example 1 (Vision/VLM): Real VQA scene Teacher–Student Distillation
     ├── demo_pipeline.{svg,pdf,png} # Editable SVG, lossless vector PDF & high-DPI preview
-    ├── build_medical_pipeline.py   # Example 2: Medical Imaging + ECG Multimodal MoE generator
-    └── medical_pipeline.{svg,pdf,png} # Editable SVG, lossless vector PDF & high-DPI preview
+    ├── build_medical_pipeline.py   # Example 2 (Medical AI): Brain FLAIR MRI + Clinical ECG Multimodal MoE
+    ├── medical_pipeline.{svg,pdf,png}
+    ├── build_agent_pipeline.py     # Example 3 (LLM Agent): Hero Robot + Tool Sandbox + Verifier
+    └── agent_pipeline.{svg,pdf,png}
 ```
 
 ---
