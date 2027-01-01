@@ -1,5 +1,9 @@
 # topconf-paper-figure
 
+<p align="center">
+  <b>English</b> | <a href="README_CN.md">简体中文</a>
+</p>
+
 > **Zero-AI-Look, Print-Scale-Exact, Pure-Vector Architecture & Pipeline Diagrams for Top ML/CV/NLP Conferences (ICML · NeurIPS · ICLR · CVPR · ACL)**
 >
 > **专为顶会论文打造的「零 AI 味」纯矢量主架构图 / 流程图 Agent Skill（可编辑 `.svg` → 100% 无损矢量 `.pdf` + 强制像素级自查闭环）**
