@@ -1,0 +1,125 @@
+# topconf-paper-figure
+
+<p align="center">
+  <a href="README.md">English</a> | <b>简体中文</b>
+</p>
+
+> **专为顶会论文（ICML · NeurIPS · ICLR · CVPR · ACL）打造的「零 AI 味」纯矢量主架构图 / 流程图 Agent Skill**
+>
+> 从论文方法源码（`.tex`）或草稿描述出发，直接生成**可编辑纯矢量 `.svg`** 与 **100% 无损矢量 `.pdf`**，内置双栏印刷尺寸定标与强制逐像素视觉验收闭环。
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-1B6B5F.svg)](SKILL.md)
+[![Pure Vector](https://img.shields.io/badge/Export-100%25%20%E7%BA%AF%E7%9F%A2%E9%87%8F%20SVG%20%E2%86%92%20PDF-4A3F8C.svg)](scripts/svg_tool.py)
+
+![纯矢量顶会架构图示例](examples/demo_pipeline.png)
+*上图由本仓库 [`examples/build_demo_pipeline.py`](examples/build_demo_pipeline.py) 与 [`scripts/svg_tool.py`](scripts/svg_tool.py) 100% 程序化生成（共 `227` 条纯矢量路径、`0` 张位图、`0` 处 SVG 光栅化滤镜，严格按 ICML/CVPR 双栏 `\textwidth = 6.75 in` 印刷尺寸定标）。*
+
+---
+
+## 为什么做这个 Skill？
+
+大多数直接用 AI 生成的论文架构图，审稿人一眼就能看出浓浓的 **“AI / SaaS 仪表盘味”**：
+- 2×3 大圆角便当盒（Bento）卡片、彩色标题栏、滥用渐变与阴影滤镜（不仅显廉价，还会导致导出 PDF 时被光栅化为模糊位图块）；
+- 彩虹配色与乱飞的箭头、同一颜色混用于完全不同语义的模块；
+- 把正文里所有超参（$\lambda_1, \lambda_2, \mu, \beta$）硬塞进小方框，读者看 10 秒都抓不住重点；
+- 画布宽度随手拉到 `1600+ px`，插进 LaTeX 双栏后字号缩成 `3 pt` 根本看不清，还经常出现隐蔽的并线短接、白底截断虚线或孤立标点。
+
+**`topconf-paper-figure`** 对标 [topconf-paper-figure-gallery.cn](https://topconf-paper-figure-gallery.cn/) 中的真实顶会 Oral / Best Paper 人工矢量图（Illustrator / TikZ 审美），把整套经验沉淀为可执行、可复用的 Agent Skill：
+
+- **彻底去 AI 味**：纯白底色、纯黑锐利技术线条（`#1A1A1A`, `0.95–1.15 pt`）、直角或极小技术倒角（`rx <= 3`）、严格 90° 正交折线箭头，**严禁 `<filter>` 阴影滤镜**。
+- **语义配色严格统一（同物同色、异物异色）**：低饱和柔和学术色板，每种颜色严格绑定唯一语义——冻结底座（天蓝）、可训练模块（淡粉）、反事实/对比信号（暖橙虚线）、并列 Loss 目标（淡紫）、离线合并部署模型（青绿），底部配水平居中的单行色卡图例。
+- **以美观与 0.5 秒看懂为先**：架构图不堆砌次要超参，只保留与数据流箭头一一对应的核心概念公式；用直观的 **绿 ✓ / 红 ✗ 三档判定卡片**、简洁几何/柱状微图与手绘纯矢量学术图标（❄ 冻结、🔥 可训练、🛡 校验、⚡ 加速、极简师生小头像）取代晦涩公式，严禁框外悬空孤立逗号或未定义符号。
+- **精准双栏印刷定标**：按会议实际版心宽度（双栏 `\textwidth = 6.75 in = 486 pt` 对应约 `1080 × 480–520 px`）直接定标画布，保证实际印刷字号在 `5.5–7.5 pt`、PDF 100% 视图清晰可读，同时严控论文总页数不溢出。
+- **无损矢量导出 + 强制逐像素 QA 闭环**：内置跨平台工具脚本 [`scripts/svg_tool.py`](scripts/svg_tool.py)，自动按 **`Chrome / Chromium → Inkscape → rsvg-convert → CairoSVG`** 降级导出纯矢量 PDF，自动扫描光栅化滤镜，并强制渲染高清整图、密集连线区**局部放大图**及论文整页 PDF 做肉眼验收。
+
+---
+
+## 一键安装
+
+兼容 **Antigravity、Claude Code、Codex、Gemini CLI、OpenCode** 及所有支持标准 `SKILL.md` 的 AI 编程助手：
+
+```bash
+# Antigravity（全局安装）
+git clone https://github.com/Tai-Jing/topconf-paper-figure ~/.gemini/config/skills/topconf-paper-figure
+
+# Claude Code（全局安装）
+git clone https://github.com/Tai-Jing/topconf-paper-figure ~/.claude/skills/topconf-paper-figure
+
+# Codex（全局安装）
+git clone https://github.com/Tai-Jing/topconf-paper-figure ~/.agents/skills/topconf-paper-figure
+
+# Gemini CLI（全局安装）
+git clone https://github.com/Tai-Jing/topconf-paper-figure ~/.gemini/skills/topconf-paper-figure
+
+# OpenCode（全局安装）
+git clone https://github.com/Tai-Jing/topconf-paper-figure ~/.config/opencode/skills/topconf-paper-figure
+```
+
+也可以仅安装在当前论文项目目录内（项目级生效）：
+
+```bash
+git clone https://github.com/Tai-Jing/topconf-paper-figure .agents/skills/topconf-paper-figure
+```
+
+---
+
+## 仓库目录结构
+
+```text
+topconf-paper-figure/
+├── SKILL.md                        # 核心 Agent Skill 工作流、硬性规范与 QA 协议
+├── README.md                       # 英文文档
+├── README_CN.md                    # 简体中文文档（本文件）
+├── references/
+│   ├── style_guide.md              # 反 AI 味设计规范、一色一义色板、印刷字号公式与 QA 检查表
+│   └── svg_primitives.py           # 可复用纯矢量 SVG 组件库（3D 张量切片、斜线纹理、正交箭头、学术微图标）
+├── scripts/
+│   └── svg_tool.py                 # 跨平台 CLI 工具：lint / export / render-png / zoom / check-pdf
+└── examples/
+    ├── build_demo_pipeline.py      # 可直接运行的脱敏示范图生成脚本
+    ├── demo_pipeline.svg           # 100% 可编辑纯矢量源文件（支持 Figma / Illustrator / Inkscape）
+    ├── demo_pipeline.pdf           # 100% 无损纯矢量 PDF（227 条路径、0 张位图）
+    └── demo_pipeline.png           # 高清渲染预览图
+```
+
+---
+
+## 工具脚本用法（`scripts/svg_tool.py`）
+
+支持 `uv run`（内置 PEP 723 依赖声明）或任意 Python 3.10+ 环境（`lint` 与 `export` 仅需标准库；`render-png` / `zoom` / `check-pdf` 需 `pymupdf` 与 `pillow`）：
+
+```bash
+# 1. 静态检查 SVG：检测 <filter> 光栅化、大圆角及双栏印刷字号
+python3 scripts/svg_tool.py lint --input examples/demo_pipeline.svg --textwidth-pt 486
+
+# 2. 导出 100% 无损纯矢量 PDF（自动降级：Chrome -> Inkscape -> rsvg-convert -> CairoSVG）
+python3 scripts/svg_tool.py export --input examples/demo_pipeline.svg --output examples/demo_pipeline.pdf
+
+# 3. 渲染高清 PNG 供视觉验收
+python3 scripts/svg_tool.py render-png --input examples/demo_pipeline.pdf --output examples/demo_pipeline.png --dpi 260
+
+# 4. 局部放大密集连线走廊（归一化坐标 x0,y0,x1,y1），排查并线与对齐瑕疵
+python3 scripts/svg_tool.py zoom --input examples/demo_pipeline.png --box 0.34,0.0,0.62,1.0 --output /tmp/zoom_qa.png
+
+# 5. 检查编译后的论文 PDF 对应页面，并核查正文页数边界（如 ICML 8 页上限）
+python3 scripts/svg_tool.py check-pdf --input main.pdf --page 5 --boundary-page 8 --output /tmp/page5.png
+```
+
+---
+
+## 对话调用示例
+
+安装完成后，在论文项目中直接这样向 Agent 提问即可触发：
+
+> 请使用 `topconf-paper-figure` 技能，先阅读我的 `chapters/methodology.tex` 核对真实架构名称（例如 Attention 还是 SSM）、模块名与符号流向，帮我重新设计并绘制论文主架构图（Figure 2）。要求导出可编辑 `figures/pipeline.svg` 和无损矢量 `figures/pipeline.pdf`，编译进 `main.pdf`，并对整图、密集连线局部放大图以及论文对应页做逐像素验收。
+
+如果在还没有 `.tex` 的构思阶段，也可以直接把方法步骤发给 Agent：
+
+> 请使用 `topconf-paper-figure` 技能，根据我下面这 4 个阶段的方法描述画一张 ICML 风格无 AI 味纯矢量主架构图（`.svg` + 无损 `.pdf`），确保同物同色、零遮挡并做好局部放大自查：……
+
+---
+
+## 开源协议
+
+MIT © [Tai-Jing](https://github.com/Tai-Jing)
