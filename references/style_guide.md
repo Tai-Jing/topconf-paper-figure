@@ -1,8 +1,28 @@
 # Top-Conference Figure Style & Anti-AI Grammar Guide
 
-This guide codifies the visual, typographic, and geometric rules behind
-human-drafted CVPR / ICML / NeurIPS / ICLR Oral architecture figures (modeled
-after curated examples at `https://topconf-paper-figure-gallery.cn/`).
+This guide codifies the reference-matching, visual, typographic, and geometric
+rules behind human-drafted CVPR / ICML / NeurIPS / ICLR Oral architecture
+figures curated at **`https://topconf-paper-figure-gallery.cn/`**.
+
+---
+
+## 0. Reference-Driven Style Matching (`topconf-paper-figure-gallery.cn`)
+
+Always start by browsing **`https://topconf-paper-figure-gallery.cn/`** and
+selecting **1–2 real top-conference figures** whose structural topology best
+fits the target paper's method:
+
+| Paper Method Topology | What to Look For in the Gallery | Visual Idioms to Emulate |
+|---|---|---|
+| **Multi-Stage Pipeline (Train + Deploy)** | Left-to-right 3–4 stage dashed macro frames with a shaded right-hand inference column | Dashed vertical stage dividers, bottom stage headers `(I)–(IV)`, clean deployment zone |
+| **Teacher–Student / Distillation** | Stacked parallel backbone rows sharing inputs/weights and feeding joint loss blocks | Equal-width stacked core blocks, vertical `shared W_0` tie, rose backprop rail |
+| **Recurrent / Iterative / Looped Models** | Compact cycle enclosures with explicit loop-back arrows and `× K` / `× k` tags | Dash-dot core box, orthogonal loop arrow, contrasting `+(K−k)` vs. `K−k skip` blocks |
+| **Contrastive / Counterfactual / Multi-View** | Paired real vs. masked/perturbed inputs routing to token-level or distribution plots | Identical-size input squares, compact bar/PMI micro-plots, dashed auxiliary wires |
+| **Gated / Verified / Selective Filtering** | Decision gates or routing switches feeding downstream losses | Shield-badged 3-row `✓`/`✗` traffic-light decision table instead of nested `if` formulas |
+
+**What to emulate:** macro framing, whitespace ratio, line-weight contrast,
+low-saturation pastel balance, tensor/operator conventions, and legend rhythm.
+**What never to copy:** unrelated components, text, datasets, or equations.
 
 ---
 
