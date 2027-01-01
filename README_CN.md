@@ -22,10 +22,10 @@
 *示例 3 — 版式 C：形态优先横向多阶段流（[`examples/build_agent_pipeline.py`](examples/build_agent_pipeline.py)）：经典 CoRL / NeurIPS 具身 3D 扩散策略，融合 3D 机器人 VLA 条件器（`2D+3D Fusion`、`Horizon Window`、`FiLM Proj φ`）、多视角 RGB + 3D 点云 + 6 自由度关节条输入、`N×Diffusion DiT` 迭代 DDIM 去噪（`T -> 0`）、无分类器引导（CFG）向量偏转图与噪声衰减调度，以及 6-DoF 末端轨迹与夹爪开合时序闭环控制（`132` 条矢量路径 + 2 张视觉素材、`0` 滤镜）。*
 
 ![v2.0 科学对象纯矢量原语库与柔和学术容器（风格 2）总览](examples/primitives_gallery.png)
-*内置纯矢量科学原语总览 · 图表 1（[`references/svg_primitives.py`](references/svg_primitives.py) · [`examples/build_primitives_gallery.py`](examples/build_primitives_gallery.py)）：3D 特征/量化魔方/线框张量块、带内嵌 `❄️`/`🔥` 角标的梯形编解码器、LoRA 双梯形沙漏、高斯先验与纯矢量能量等高线下坡轨迹、内嵌 2D 矩阵热力图（全矩阵/Cholesky 下三角/对角/块对角）的视觉化公式、连续滑块门控、特殊 Token 高亮条、粗细两级箭头与风格 2 柔和标题栏容器（`344` 条纯矢量路径、`0` 位图、`0` 滤镜）。*
+*内置纯矢量科学原语总览 · 图表 1（[`references/svg_primitives.py`](references/svg_primitives.py) · [`examples/build_primitives_gallery.py`](examples/build_primitives_gallery.py)）：3D 特征/量化魔方/线框张量块、带内嵌 `❄️`/`🔥` 角标的梯形编解码器、LoRA 双梯形沙漏、高斯先验与纯矢量能量等高线下坡轨迹、内嵌 2D 矩阵热力图（全矩阵/Cholesky 下三角/对角/块对角）的视觉化公式、连续滑块门控、特殊 Token 高亮条、粗细两级箭头与风格 2 柔和标题栏容器（`346` 条纯矢量路径、`0` 位图、`0` 滤镜）。*
 
 ![v3.0 全方向 LLM 纯矢量原语图鉴（覆盖 8 大主流 LLM 研究方向）](examples/llm_primitives_catalog.png)
-*v3.0 全方向 LLM 纯矢量原语图鉴 · 图表 2（[`examples/build_llm_primitives_catalog.py`](examples/build_llm_primitives_catalog.py)）：取材自 NeurIPS / ICML / ICLR / ACL 真实中稿主图，新增 20 个 LLM 专属纯矢量原语——因果/Attention Sink/Flash 分块注意力掩码、RoPE/MrRoPE 频谱条、Mamba/SSD 分块下三角矩阵、Top-k MoE + 共享专家 + 内嵌 Softmax 路由器、StreamingLLM 与 PagedAttention KV-Cache 内存布局、投机解码并行验证条、2:4 半结构化稀疏网格、SRAM ↔ HBM 内存墙、GRPO 组采样优势、MCTS/ToT 推理搜索树、DPO 偏好分叉、双分布融合曲线、文档堆 → 向量库 → GraphRAG 知识图谱、Agent 工具调用胶囊与 ReAct 循环环、多模态交错 Token 丝带及内嵌诊断小曲线（`450` 条纯矢量路径、`0` 位图、`0` 滤镜）。*
+*v3.0 全方向 LLM 纯矢量原语图鉴 · 图表 2（[`examples/build_llm_primitives_catalog.py`](examples/build_llm_primitives_catalog.py)）：取材自 NeurIPS / ICML / ICLR / ACL 真实中稿主图，新增 20 个 LLM 专属纯矢量原语——因果/Attention Sink/Flash 分块注意力掩码、RoPE/MrRoPE 频谱条、Mamba/SSD 分块下三角矩阵、Top-k MoE + 共享专家 + 内嵌 Softmax 路由器、StreamingLLM 与 PagedAttention KV-Cache 内存布局、投机解码并行验证条、2:4 半结构化稀疏网格、SRAM ↔ HBM 内存墙、GRPO 组采样优势、MCTS/ToT 推理搜索树、DPO 偏好分叉、双分布融合曲线、文档堆 → 向量库 → GraphRAG 知识图谱、Agent 工具调用胶囊与 ReAct 循环环、多模态交错 Token 丝带及内嵌诊断小曲线（`502` 条纯矢量路径、`0` 位图、`0` 滤镜）。*
 
 ---
 
