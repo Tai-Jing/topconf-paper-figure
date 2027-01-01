@@ -75,6 +75,7 @@ For **ICML / CVPR / ACL two-column** (`\textwidth = 6.75 in = 486 pt`):
 - **Stage headers (`(I)–(IV)` & section titles):** `14.5–15.5 px` → `6.5–7.0 pt` printed.
 - **Module titles, math equations, legend:** `12.5–14.5 px` → `5.6–6.5 pt` printed.
 - **Micro-labels (`Attention`, `FFN`, bar ticks, gate tags):** **`>= 10.2–11.5 px`** → **`>= 4.6–5.2 pt`** printed (**never shrink readable text below `4.5 pt` printed**; only math subscripts/superscripts may sit at `8.0–9.0 px`).
+- **Academic mascots & vector icons (`owl`, `cat`, `fox`, `robot`, `doctor`, `❄`, `🛡`, `⚡`):** Size visibly at **`scale = 1.20–1.50`** (`~18–26 px` on a `1080 px` canvas) so character expressions and icons stay crisp and recognizable at print scale rather than turning into tiny specks.
 - **Balanced spatial density (no excessive empty whitespace):**
   - Allocate column widths and vertical heights proportionally to each stage's
     content so every zone feels cohesive and visually balanced — **avoid large

@@ -49,15 +49,15 @@ def backbone_block(
     ]
     tx = x + 8
     if role == "teacher":
-        out.append(icon_owl(x + 16.5, y + 14.5, scale=0.95))
-        tx = x + 28.5
-        out.append(icon_snowflake(x + cw - 55.0, y + 14.5, r=4.8))
+        out.append(icon_owl(x + 19.0, y + 15.0, scale=1.26))
+        tx = x + 34.0
+        out.append(icon_snowflake(x + cw - 55.0, y + 14.5, r=5.6))
     elif role == "student":
-        out.append(icon_cat(x + 16.5, y + 14.5, fill=P["rose_f"], scale=0.95))
-        tx = x + 28.5
+        out.append(icon_cat(x + 19.0, y + 15.0, fill=P["rose_f"], scale=1.26))
+        tx = x + 34.0
     elif role == "merged":
-        out.append(icon_cat(x + 16.5, y + 14.5, fill=P["teal_f"], scale=0.95))
-        tx = x + 28.5
+        out.append(icon_cat(x + 19.0, y + 15.0, fill=P["teal_f"], scale=1.26))
+        tx = x + 34.0
 
     out.append(
         f'<text x="{tx:.1f}" y="{y+18.5:.1f}" font-family="Helvetica, Arial, sans-serif" '
@@ -326,8 +326,8 @@ def build_demo_svg() -> str:
 
     <!-- Right: 3-Case Verify Gate (x=772..874, y=244..394) -->
     <rect x="772" y="244" width="102" height="150" rx="2.5" fill="{P['slate_f']}" stroke="{ink}" stroke-width="1.0"/>
-    {icon_shield_check(786, 260)}
-    <text x="829" y="264.5" text-anchor="middle" font-family="Times New Roman, serif" font-size="13.6" font-weight="700" fill="{ink}">Verify Gate</text>
+    <g transform="translate(787,259.5) scale(1.20) translate(-787,-259.5)">{icon_shield_check(787, 259.5)}</g>
+    <text x="831" y="264.5" text-anchor="middle" font-family="Times New Roman, serif" font-size="13.6" font-weight="700" fill="{ink}">Verify Gate</text>
     <line x1="778" y1="272" x2="868" y2="272" stroke="{ink}" stroke-width="0.6" stroke-opacity="0.35"/>
 
     <rect x="777" y="279" width="92" height="27" rx="2" fill="#E6F6EF" stroke="#4CA68A" stroke-width="0.85"/>
@@ -398,8 +398,8 @@ def build_demo_svg() -> str:
     <line x1="898" y1="337" x2="1058" y2="337" stroke="#BFE2D9" stroke-width="0.9" stroke-dasharray="3,2"/>
 
     <rect x="902" y="350" width="152" height="60" rx="2.5" fill="#FFFFFF" stroke="#8CB8AD" stroke-width="0.95"/>
-    {icon_bolt(932, 372)}
-    <text x="988" y="377" text-anchor="middle" font-family="Times New Roman, serif" font-size="15.6" font-weight="700" fill="{P['teal_deep']}">3.4× Faster</text>
+    <g transform="translate(929,372) scale(1.28) translate(-929,-372)">{icon_bolt(929, 372)}</g>
+    <text x="989" y="377" text-anchor="middle" font-family="Times New Roman, serif" font-size="15.6" font-weight="700" fill="{P['teal_deep']}">3.4× Faster</text>
     <text x="978" y="399" text-anchor="middle" font-family="Times New Roman, serif" font-size="13.2" fill="{ink}">Zero-Overhead Serving</text>
   </g>
 

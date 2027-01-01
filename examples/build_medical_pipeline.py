@@ -41,12 +41,12 @@ def encoder_box(x: float, y: float, title: str, subtitle: str, mascot_svg: str) 
         f'<rect x="{x:.1f}" y="{y:.1f}" width="164" height="92" rx="3" '
         f'fill="#FAFBFC" stroke="{ink}" stroke-width="0.95" stroke-dasharray="5,2.5,1.5,2.5"/>'
         f'{mascot_svg}'
-        f'{icon_snowflake(x+149, y+14, r=4.6)}'
-        f'<text x="{x+30:.1f}" y="{y+18.5:.1f}" font-family="Helvetica, Arial, sans-serif" font-size="12.0" font-weight="700" fill="{ink}">{title}</text>'
-        f'<rect x="{x+11:.1f}" y="{y+29:.1f}" width="142" height="50" rx="2.2" fill="{P["blue_f"]}" stroke="{ink}" stroke-width="1.0"/>'
-        f'<rect x="{x+17:.1f}" y="{y+34.5:.1f}" width="130" height="17" rx="1.2" fill="#FFFFFF" stroke="{ink}" stroke-width="0.65"/>'
-        f'<text x="{x+82:.1f}" y="{y+46.8:.1f}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11.0" font-weight="600" fill="{ink}">{subtitle}</text>'
-        f'<text x="{x+82:.1f}" y="{y+70.5:.1f}" text-anchor="middle" font-family="Times New Roman, serif" font-size="13.4" font-weight="700" font-style="italic" fill="{P["blue_deep"]}">Frozen Weights</text>'
+        f'{icon_snowflake(x+149, y+15, r=5.6)}'
+        f'<text x="{x+35:.1f}" y="{y+19.0:.1f}" font-family="Helvetica, Arial, sans-serif" font-size="11.8" font-weight="700" fill="{ink}">{title}</text>'
+        f'<rect x="{x+11:.1f}" y="{y+30:.1f}" width="142" height="49" rx="2.2" fill="{P["blue_f"]}" stroke="{ink}" stroke-width="1.0"/>'
+        f'<rect x="{x+17:.1f}" y="{y+35.5:.1f}" width="130" height="17" rx="1.2" fill="#FFFFFF" stroke="{ink}" stroke-width="0.65"/>'
+        f'<text x="{x+82:.1f}" y="{y+47.8:.1f}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11.0" font-weight="600" fill="{ink}">{subtitle}</text>'
+        f'<text x="{x+82:.1f}" y="{y+71.0:.1f}" text-anchor="middle" font-family="Times New Roman, serif" font-size="13.4" font-weight="700" font-style="italic" fill="{P["blue_deep"]}">Frozen Weights</text>'
     )
 
 
@@ -161,12 +161,12 @@ def build_medical_svg() -> str:
 
   <!-- STAGE II: FROZEN MODALITY ENCODERS (aligned, spacious, big crisp fonts!) -->
   <g id="layer-stage2">
-    {encoder_box(174, 24, "Vision Encoder", "3D / 2D ViT", icon_owl(190, 38, scale=0.90))}
+    {encoder_box(174, 24, "Vision Encoder", "3D / 2D ViT", icon_owl(193, 39, scale=1.22))}
     <path d="M 338,70 L 358,70" fill="none" stroke="{ink}" stroke-width="1.05" marker-end="url(#arr-sm)"/>
     {tensor_slices(362, 55, 58, 30, P["blue_f"],
                    f'<text x="391" y="75" text-anchor="middle" font-family="Times New Roman, serif" font-size="14.5" font-weight="700" font-style="italic" fill="{ink}">f<tspan dy="2" font-size="9.6" font-style="normal">img</tspan></text>')}
 
-    {encoder_box(174, 134, "Signal Encoder", "1D Temporal Conv", icon_cat(190, 148, fill=P["amber_f"], scale=0.90))}
+    {encoder_box(174, 134, "Signal Encoder", "1D Temporal Conv", icon_cat(193, 149, fill=P["amber_f"], scale=1.22))}
     <path d="M 338,180 L 358,180" fill="none" stroke="{ink}" stroke-width="1.05" marker-end="url(#arr-sm)"/>
     {tensor_slices(362, 165, 58, 30, P["amber_f"],
                    f'<text x="391" y="185" text-anchor="middle" font-family="Times New Roman, serif" font-size="14.5" font-weight="700" font-style="italic" fill="{ink}">f<tspan dy="2" font-size="9.6" font-style="normal">sig</tspan></text>')}
@@ -197,12 +197,12 @@ def build_medical_svg() -> str:
 
     <path d="M 426,280 L 452,280 L 452,366 L 476,366" fill="none" stroke="{ink}" stroke-width="1.05" marker-end="url(#arr-sm)"/>
 
-    <!-- Expanded Top-2 Router Box with Fox mascot (x=494..602) -->
-    <rect x="494" y="64" width="108" height="96" rx="3" fill="#FFFDF8" stroke="{ink}" stroke-width="1.0"/>
-    {icon_fox(548, 89, scale=1.22)}
-    <text x="548" y="118" text-anchor="middle" font-family="Times New Roman, serif" font-size="14.2" font-weight="700" fill="{ink}">Top-2 Router</text>
-    <text x="548" y="136" text-anchor="middle" font-family="Times New Roman, serif" font-size="12.4" font-style="italic" fill="{P['amber_deep']}">g(f<tspan dy="1.8" font-size="8.6" font-style="normal">img</tspan><tspan dy="-1.8">, f</tspan><tspan dy="1.8" font-size="8.6" font-style="normal">sig</tspan><tspan dy="-1.8">)</tspan></text>
-    <text x="548" y="153" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10.8" font-weight="600" fill="{muted}">sparse gating</text>
+    <!-- Expanded Top-2 Router Box with prominent Fox mascot (x=494..602) -->
+    <rect x="494" y="60" width="108" height="104" rx="3" fill="#FFFDF8" stroke="{ink}" stroke-width="1.0"/>
+    {icon_fox(548, 86, scale=1.50)}
+    <text x="548" y="120" text-anchor="middle" font-family="Times New Roman, serif" font-size="14.2" font-weight="700" fill="{ink}">Top-2 Router</text>
+    <text x="548" y="138" text-anchor="middle" font-family="Times New Roman, serif" font-size="12.4" font-style="italic" fill="{P['amber_deep']}">g(f<tspan dy="1.8" font-size="8.6" font-style="normal">img</tspan><tspan dy="-1.8">, f</tspan><tspan dy="1.8" font-size="8.6" font-style="normal">sig</tspan><tspan dy="-1.8">)</tspan></text>
+    <text x="548" y="155" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10.8" font-weight="600" fill="{muted}">sparse gating</text>
 
     <!-- 4 Experts (2 active rose, 2 inactive dashed) -->
     {"".join(moe_svg)}
@@ -240,8 +240,8 @@ def build_medical_svg() -> str:
 
     <!-- Right: Clinical Quality Gate (x=752..862, y=240..392, bigger fonts!) -->
     <rect x="752" y="240" width="110" height="152" rx="2.5" fill="{P['slate_f']}" stroke="{ink}" stroke-width="1.0"/>
-    {icon_shield_check(766, 256)}
-    <text x="814" y="261" text-anchor="middle" font-family="Times New Roman, serif" font-size="13.4" font-weight="700" fill="{ink}">Quality Gate</text>
+    <g transform="translate(767,255.5) scale(1.20) translate(-767,-255.5)">{icon_shield_check(767, 255.5)}</g>
+    <text x="816" y="261" text-anchor="middle" font-family="Times New Roman, serif" font-size="13.4" font-weight="700" fill="{ink}">Quality Gate</text>
     <line x1="758" y1="269" x2="856" y2="269" stroke="{ink}" stroke-width="0.6" stroke-opacity="0.35"/>
 
     <rect x="758" y="276" width="98" height="28" rx="2" fill="#E6F6EF" stroke="#4CA68A" stroke-width="0.85"/>
@@ -265,12 +265,12 @@ def build_medical_svg() -> str:
     <text x="723" y="410.5" text-anchor="middle" font-family="Times New Roman, serif" font-size="12.6" font-weight="700" fill="{P['rose_deep']}">∇<tspan dy="2" font-size="8.6" font-style="italic">θ</tspan><tspan dy="-2">ℒ</tspan><tspan dy="2" font-size="8.6">total</tspan><tspan dy="-2"> → MoE θ</tspan></text>
   </g>
 
-  <!-- STAGE IV: CLINICAL DECISION & RATIONALE (balanced, zero bottom void!) -->
+  <!-- STAGE IV: CLINICAL DECISION & RATIONALE (balanced, prominent icons!) -->
   <g id="layer-stage4">
     <rect x="898" y="44" width="148" height="114" rx="3" fill="{P['teal_f']}" stroke="{ink}" stroke-width="1.05"/>
-    {icon_robot(924, 72, fill="#FFFFFF", scale=1.15)}
-    {icon_snowflake(1030, 62, r=4.6)}
-    <text x="982" y="76" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12.6" font-weight="700" fill="{ink}">Clinical LLM</text>
+    {icon_robot(924, 72, fill="#FFFFFF", scale=1.38)}
+    {icon_snowflake(1031, 61, r=5.4)}
+    <text x="984" y="76" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="12.6" font-weight="700" fill="{ink}">Clinical LLM</text>
     <rect x="912" y="92" width="120" height="24" rx="2" fill="#FFFFFF" stroke="{ink}" stroke-width="0.7"/>
     <text x="972" y="108.5" text-anchor="middle" font-family="Times New Roman, serif" font-size="13.0" font-style="italic" fill="{ink}">z<tspan dy="2" font-size="9.0" font-style="normal">fused</tspan><tspan dy="-2"> + Query q</tspan></text>
     <rect x="926" y="124" width="92" height="24" rx="2" fill="{P['rose_f']}" stroke="{P['rose_deep']}" stroke-width="0.85"/>
@@ -279,11 +279,11 @@ def build_medical_svg() -> str:
 
     <path d="M 972,158 L 972,182" fill="none" stroke="{ink}" stroke-width="1.15" marker-end="url(#arr)"/>
 
-    <!-- Clinician-facing Output Card with Doctor mascot -->
+    <!-- Clinician-facing Output Card with prominent Doctor mascot -->
     <rect x="890" y="186" width="164" height="66" rx="2.5" fill="#FFFFFF" stroke="{P['teal_deep']}" stroke-width="1.0"/>
-    {icon_doctor(908, 209, scale=1.08)}
-    {icon_medical_cross(1038, 208, r=5.4)}
-    <text x="974" y="213" text-anchor="middle" font-family="Times New Roman, serif" font-size="13.4" font-weight="700" fill="{P['teal_deep']}">Clinical Rationale</text>
+    {icon_doctor(909, 209, scale=1.32)}
+    {icon_medical_cross(1038, 208, r=6.4)}
+    <text x="974" y="213" text-anchor="middle" font-family="Times New Roman, serif" font-size="13.0" font-weight="700" fill="{P['teal_deep']}">Clinical Rationale</text>
     <text x="972" y="239" text-anchor="middle" font-family="Times New Roman, serif" font-size="12.0" font-style="italic" fill="{ink}">“Focal ROI + ST shift”</text>
 
     <path d="M 972,252 L 972,268" fill="none" stroke="{ink}" stroke-width="1.0" marker-end="url(#arr-sm)"/>
