@@ -108,11 +108,16 @@ Consult [references/style_guide.md](references/style_guide.md) and lock in:
      use **`1080 × 480–520 px`** (`~0.45×` print scale).
    - Single-column width (NeurIPS / ICLR, `\textwidth = 5.5 in`):
      use **`920 × 420–460 px`** (`~0.43×` print scale).
-   - Target printed font sizes (**never too small** — must stay effortlessly
-     legible at 100% zoom on the compiled PDF page): stage headers `6.8–7.5 pt`
-     (`15–16.5 px` at `0.45×`), module labels/equations `5.8–6.8 pt`
-     (`13–15 px`), and micro-labels **`>= 4.8–5.0 pt`** (`>= 10.5–11 px` on a
-     `1080 px` canvas; avoid sub-`10 px` body text).
+   - **Readable font floor (never too small):** Every printed label must stay
+     effortlessly legible at 100% zoom on the compiled PDF page — stage headers
+     `6.8–7.5 pt` (`15–16.5 px` at `0.45×`), module labels/equations
+     `5.8–6.8 pt` (`13–15 px`), and micro-labels **`>= 4.8–5.0 pt`** (`>=
+     10.5–11 px` on a `1080 px` canvas; avoid sub-`10 px` body text).
+   - **Balanced spatial distribution (no excessive empty voids):** Distribute
+     stage widths and module heights proportionally to their content so there
+     are **no large awkward blank gaps**; enlarge fonts, vector plots, or
+     module spacing to fill empty voids evenly while keeping clean breathing
+     margins (`10–16 px`) around boxes and arrows.
 3. **Strict 1-to-1 semantic color table:** Assign each muted pastel fill to
    **one and only one** entity class (e.g., Frozen weights = sky blue,
    Trainable adapter = soft rose, Contrastive/auxiliary signal = warm amber,
@@ -179,7 +184,8 @@ python3 scripts/svg_tool.py check-pdf --input main.pdf --page 5 --output /tmp/pa
 **MANDATORY visual inspection:** Open `diagram.png`, any dense-region zoomed
 crop, and (when applicable) the compiled LaTeX page PNG with your image-reading
 tool and verify every item in the [QA Checklist](references/style_guide.md#pixel-qa-checklist):
-- Zero text overlap, zero clipping, zero box-border crowding
+- Zero text overlap, zero clipping, zero box-border crowding, and **no awkward
+  empty voids** (balanced spatial density across all stages)
 - Zero merged/short-circuited wires and zero broken dashed dividers
 - Exact alignment across rows, columns, and bottom legend
 - Strict 1-to-1 semantic color consistency
@@ -190,10 +196,11 @@ Iterate until zero defects remain.
 
 ## Common Mistakes
 
-1. **Drawing on an oversized canvas (e.g., `1600 × 600 px`):** When LaTeX
-   scales it down to `\textwidth`, `12 px` labels shrink to an unreadable
-   `3.5 pt`. Always design directly around `1080 px` width for two-column
-   venues.
+1. **Drawing on an oversized canvas (e.g., `1600 × 600 px`) or leaving huge
+   empty voids:** Wide canvases shrink `12 px` labels to an unreadable `3.5 pt`
+   at `\textwidth`, while poorly proportioned stages leave wasted dead space.
+   Always design around `1080 px` width for two-column venues, keep readable
+   fonts `>= 10.5–11 px`, and distribute modules evenly across the canvas.
 2. **Using SVG `<filter>` drop shadows:** Makes the figure look AI-generated
    AND forces Chrome/Inkscape to embed rasterized bitmap boxes inside the PDF.
 3. **Overloading one color across different concepts:** E.g., using warm amber

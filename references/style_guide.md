@@ -64,7 +64,7 @@ symbols maintain high contrast in both digital PDFs and grayscale printing:
 
 ---
 
-## 3. Print-Scale Typography Calibration
+## 3. Print-Scale Typography & Balanced Spatial Density
 
 Calculate the exact printed scale factor **before** choosing SVG coordinates:
 
@@ -75,6 +75,14 @@ For **ICML / CVPR / ACL two-column** (`\textwidth = 6.75 in = 486 pt`):
 - **Stage headers (`(I)–(IV)` & section titles):** `14.5–15.5 px` → `6.5–7.0 pt` printed.
 - **Module titles, math equations, legend:** `12.5–14.5 px` → `5.6–6.5 pt` printed.
 - **Micro-labels (`Attention`, `FFN`, bar ticks, gate tags):** **`>= 10.2–11.5 px`** → **`>= 4.6–5.2 pt`** printed (**never shrink readable text below `4.5 pt` printed**; only math subscripts/superscripts may sit at `8.0–9.0 px`).
+- **Balanced spatial density (no excessive empty whitespace):**
+  - Allocate column widths and vertical heights proportionally to each stage's
+    content so every zone feels cohesive and visually balanced — **avoid large
+    empty dead zones** inside stages or between rows.
+  - When a stage looks sparse, tighten canvas height/column width or enlarge
+    typography and visual micro-diagrams rather than leaving empty voids.
+  - Keep consistent inter-block breathing gaps (`10–16 px`) so the figure is
+    neither cramped nor hollow.
 - **Font pairing:** `Times New Roman, serif` (with italic math variables) for
   titles, equations, and legend; `Helvetica, Arial, sans-serif` (weight 600–700)
   for compact block tags (`Attention`, `FFN`, `skip`, `Blank`).
@@ -123,6 +131,7 @@ page PNG against every item below before declaring completion:
 - [ ] **Semantic fidelity:** Architecture labels (`Attention` vs. `SSM`),
       symbols, and input/label routing match the paper text 100%, with zero
       undefined variables.
-- [ ] **Print legibility & page budget:** All text is clearly readable at 100%
-      zoom on the compiled LaTeX page, and total main-text page count stays
-      strictly within the conference limit.
+- [ ] **Print legibility, spatial balance & page budget:** All text is clearly
+      readable at 100% zoom (`>= 4.6 pt` printed, never microscopic), spatial
+      distribution across stages is balanced with zero awkward empty voids, and
+      total main-text page count stays strictly within the conference limit.
