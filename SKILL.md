@@ -129,6 +129,23 @@ Consult [references/style_guide.md](references/style_guide.md) and lock in:
 - **Architecture figure != equation dump:** Show only conceptual equations and
   symbols that map 1-to-1 to incoming/outgoing arrows. Leave scalar
   hyperparameters ($\lambda_1, \lambda_2, \mu, \beta, T$) in the paper text.
+- **Create immediate visual impact with concrete, domain-authentic visual
+  anchors (never flat abstract `"Input x"` boxes):**
+  - Anchor the reader's eye on first glance using high-contrast, recognizable
+    real-world artifacts and visibly sized (`1.2–1.5×`) mascots/icons so the
+    figure stands out immediately on a dense two-column conference page:
+  - **Vision / VLM papers:** Embed a real, vivid cropped VQA photo/scene +
+    concrete question (e.g., *"Where is the mint?"*) and concrete predicted
+    answer, paired with an identical-size blank/masked image when contrasting.
+  - **Medical imaging / clinical AI:** Embed a real high-contrast anonymized
+    medical scan slice (MRI/CT/X-ray/pathology) and/or physiological waveform
+    (ECG/PPG) + concrete clinical query and rationale, paired with prominent
+    clinician/medical icons.
+  - **LLM Agents / Multi-Agent / Tool-Use:** Represent the Agent/Router with a
+    prominent robot (`icon_robot`) or fox (`icon_fox`) mascot, concrete user
+    instruction, and concrete tool/environment feedback steps.
+  - **NLP / Reasoning / Code:** Use a concrete short prompt and actual
+    highlighted words in token-level charts instead of `"tok_1, tok_2"`.
 - **Replace opaque logic with visual micro-diagrams:** Use intuitive 3-row
   check/cross (`✓`/`✗`) decision tables, compact bar charts, or geometric
   vector plots instead of dense conditional formulas.

@@ -24,6 +24,21 @@ fits the target paper's method:
 low-saturation pastel balance, tensor/operator conventions, and legend rhythm.
 **What never to copy:** unrelated components, text, datasets, or equations.
 
+### Visual Impact & Domain-Authentic Visual Anchors
+
+A great conference figure arrests the reviewer's eye within 0.5 seconds on a
+dense printed page. Create **immediate visual impact** by anchoring the pipeline
+with vivid, high-contrast domain imagery, bold semantic focal points (e.g.,
+vector geometry, attention heatmaps, traffic-light gates), and visibly sized
+(`1.2–1.5×`) pure-vector mascots — never dry generic `"Input x"` boxes:
+
+| Research Domain | Concrete Input & Visual Anchor to Embed | Recommended Icons / Mascots |
+|---|---|---|
+| **Vision / Multimodal VLM** | Real cropped VQA photo (`base64` inside `<clipPath>`) + concrete question (*"Where is the mint?"*) & concrete answer (*"C"*) | `icon_owl` (Teacher), `icon_cat` (Student), `❄`, `🔥` |
+| **Medical Imaging & Clinical AI** | Real anonymized MRI/CT/X-ray/pathology slice (or crisp vector `icon_mri_slice`) + ECG/PPG waveform (`icon_ecg_wave`) + concrete clinical rationale | `icon_doctor`, `icon_medical_cross`, `icon_robot` (Clinical LLM), `icon_fox` (MoE Router) |
+| **LLM Agents / Tool-Use / Embodied** | Concrete user task prompt, environment screenshot/state, and concrete tool call + observation trace | `icon_robot` (Agent), `icon_fox` (Planner/Router), `icon_shield_check` (Verifier) |
+| **NLP / Reasoning / Distillation** | Concrete short QA/math prompt + real words on token sensitivity bars (*"The / cube / is / ... / red"*) | `icon_teacher`, `icon_student`, `icon_check` / `icon_cross` |
+
 ---
 
 ## 1. Anti-AI Visual Rules (Hard Constraints)
