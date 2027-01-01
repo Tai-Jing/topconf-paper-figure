@@ -27,18 +27,22 @@ rainbow arrows, overloaded symbol soup, or unreadable microscopic text at
 two-column print scale).
 
 This skill enforces the authentic **Illustrator / TikZ top-conference visual
-grammar** (modeled on real CVPR / ICML / NeurIPS Oral diagrams curated at
-`https://topconf-paper-figure-gallery.cn/`):
+grammar** by actively matching and emulating real CVPR / ICML / NeurIPS Oral
+diagrams from `https://topconf-paper-figure-gallery.cn/`:
 
 1. **Source-grounded accuracy** — verify real architecture names, modules,
    data flows, and label-isolation boundaries before drawing.
-2. **Zero-AI-look technical style** — pure white canvas, crisp black linework,
+2. **Gallery-matched style emulation** — browse
+   `https://topconf-paper-figure-gallery.cn/`, select 1–2 published top-conf
+   diagrams whose topology best fits the current paper's method, and emulate
+   their visual grammar (framing, line weights, pastel harmony, block idioms).
+3. **Zero-AI-look technical style** — pure white canvas, crisp black linework,
    minimal technical corners (`rx <= 3`), zero rasterized drop-shadow filters,
    and strict semantic color unification.
-3. **Print-scale exactness** — size the SVG canvas directly to the venue's
+4. **Print-scale exactness** — size the SVG canvas directly to the venue's
    `\textwidth` so every printed label lands at `5.5–7.5 pt` (legible at 100%
    zoom without overflowing page limits).
-4. **Pure-vector export & mandatory pixel QA** — lint for rasterized filters,
+5. **Pure-vector export & mandatory pixel QA** — lint for rasterized filters,
    export lossless vector PDF, render full + zoomed PNGs, and inspect visually
    before delivery.
 
@@ -70,7 +74,27 @@ grammar** (modeled on real CVPR / ICML / NeurIPS Oral diagrams curated at
   backbone name, data-flow split, or training-vs-inference boundary is
   ambiguous. Never invent undefined variables (e.g., mystery `b_1..b_4` labels).
 
-### Step 2: Plan the Macro Layout & Print-Scale Canvas
+### Step 2: Select & Emulate a Matched Style from `topconf-paper-figure-gallery.cn`
+
+Before sketching any layout, inspect **`https://topconf-paper-figure-gallery.cn/`**
+(via browser/web tools, or ask the user to pick/share a preferred reference
+screenshot if web access is unavailable):
+
+1. **Match by method topology, not just aesthetics:** Filter/browse by venue or
+   diagram type to find **1–2 published top-conference figures** whose logical
+   structure closely matches the current paper's method (e.g., Teacher–Student
+   distillation, recurrent/iterative depth loop, dual-branch contrastive
+   alignment, or offline-training + zero-overhead-deployment split). See the
+   matching guide in [references/style_guide.md](references/style_guide.md).
+2. **Extract the target visual grammar to emulate:** Note the matched
+   reference's macro zone framing (dashed outer containers vs. clean shaded
+   sub-panels), stroke weight hierarchy, muted pastel palette, tensor/block
+   notation (3D slices, hatched tokens, operator circles), arrow routing rhythm,
+   and legend placement.
+3. **Emulate style, never copy content:** Adapt that visual grammar strictly to
+   the current paper's verified modules, symbols, and data flow from Step 1.
+
+### Step 3: Plan the Macro Layout & Print-Scale Canvas
 
 Consult [references/style_guide.md](references/style_guide.md) and lock in:
 
@@ -91,7 +115,7 @@ Consult [references/style_guide.md](references/style_guide.md) and lock in:
    Sibling loss blocks = soft lavender, Merged/deployed model = soft teal).
    Never reuse one fill for two unrelated meanings.
 
-### Step 3: Simplify Formulas & Visuals for 0.5-Second Readability
+### Step 4: Simplify Formulas & Visuals for 0.5-Second Readability
 
 - **Architecture figure != equation dump:** Show only conceptual equations and
   symbols that map 1-to-1 to incoming/outgoing arrows. Leave scalar
@@ -110,7 +134,7 @@ Consult [references/style_guide.md](references/style_guide.md) and lock in:
   (`Merge -> Test Input -> Static Core -> Output -> Speedup callout`), not
   disconnected widgets.
 
-### Step 4: Generate Pure-Vector SVG Using Primitives
+### Step 5: Generate Pure-Vector SVG Using Primitives
 
 Write a deterministic Python generator script that imports helpers from
 [references/svg_primitives.py](references/svg_primitives.py) and writes the
@@ -129,7 +153,7 @@ editable `.svg` file.
   - Reorder sub-modules horizontally when doing so eliminates wrap-around wires
     and wire crossings.
 
-### Step 5: Lint, Export Lossless PDF & Run Mandatory Pixel QA
+### Step 6: Lint, Export Lossless PDF & Run Mandatory Pixel QA
 
 Run [scripts/svg_tool.py](scripts/svg_tool.py) (with `uv run` or `python3`):
 
