@@ -24,6 +24,32 @@ fits the target paper's method:
 low-saturation pastel balance, tensor/operator conventions, and legend rhythm.
 **What never to copy:** unrelated components, text, datasets, or equations.
 
+### Layout Architecture Matrix (Single Spine + Macro–Micro vs. Horizontal)
+
+Never force every paper into the same 4-column box grid. Pick the structural
+pattern that gives a **1-second intuitive impression** while preserving
+high-craft academic depth:
+
+| Layout Pattern | Best Fit | Structure & Visual Rhythm |
+|---|---|---|
+| **A. Top Macro Spine + Bottom Twin Micro Panels** | Distillation, recurrent/looped compression, dual-objective methods | Top `(a)` carries one uninterrupted left-to-right main spine (inputs → physical core transformation → deployment); bottom `(b)` & `(c)` zoom cleanly into geometry, distributions, and gates via orthogonal dashed leaders |
+| **B. Left Macro Overview + Right Micro Zoom-In** | Single-block innovations (novel attention, MoE router, calibration head) | Left ~58% shows the clean end-to-end spine (4–6 visual units); right ~42% expands the proposed mechanism in fine detail |
+| **C. Compact 3–4 Stage Horizontal Flow** | Linear multimodal, medical triage, or multi-tool Agent pipelines | Uniform horizontal stages with concrete visual anchors (real photo / MRI / 3D robot), 1–2 focal micro-plots, and shaded right-hand deployment |
+
+### Visual Morphology Over "Boxes Wrapping Text" (Fewer Boxes, Richer Intuition)
+
+Scattered diagrams almost always suffer from **box-spam** (20+ tiny rectangles
+wrapping text) and **pale edge micro-notes**. Replace redundant boxes with
+expressive visual forms:
+
+| Avoid (Scattered Box-Spam & Weak Micro-Text) | Use Instead (Morphology-First Academic Craft) |
+|---|---|
+| Identical rectangles differing only by `"× K"` vs `"× k"` text | Physical **3D layered slabs (`cycle_slab`)** showing longer/taller compute vs. shorter stack + crossed-out dashed ghost slab for skipped layers/cycles |
+| Middleman summary boxes (`"Loss A"`, `"Loss B"`, `"Grad"`) duplicating sub-panels | Direct 3D tensor stacks flowing into crisp **operator circles (`⊖`, `⊕`)** that route straight to the zoomed-in panels `(b)` / `(c)` |
+| Wide rectangular text boxes for intermediate references or nested speedup cards | Matching 3D tensor slices tapped directly from the backbone; subtle hairlines (`stroke-dasharray="3,2"`) instead of nested boxes-inside-boxes |
+| Inner rectangular borders around vector geometry plots or final loss equations | Let geometric vector manifolds breathe directly on lightly tinted panels; highlight final objectives with **borderless soft-lavender strips** |
+| Low-value edge micro-notes (`"Zoom-In:"`, `"direct exit"`, `"Answer"`, pale gray prose) | **Delete any text that adds no new information** beyond shapes/symbols; render all retained labels in crisp dark ink (`#1A1A1A` / `#2C3540`) |
+
 ### Visual Impact & Domain-Authentic Visual Anchors
 
 A great conference figure arrests the reviewer's eye within 0.5 seconds on a
@@ -86,10 +112,11 @@ Calculate the exact printed scale factor **before** choosing SVG coordinates:
 $$\text{scale} = \frac{\text{LaTeX } \backslash\text{textwidth (pt)}}{\text{SVG width (px)} \times 0.75} \quad \text{or directly} \quad \text{pt}_{\text{printed}} \approx \text{px}_{\text{svg}} \times \frac{\backslash\text{textwidth (pt)}}{\text{SVG width (px)}}$$
 
 For **ICML / CVPR / ACL two-column** (`\textwidth = 6.75 in = 486 pt`):
-- **Recommended canvas:** `1080 × 480–520 px` (`scale = 486 / 1080 = 0.45×`).
-- **Stage headers (`(I)–(IV)` & section titles):** `14.5–15.5 px` → `6.5–7.0 pt` printed.
-- **Module titles, math equations, legend:** `12.5–14.5 px` → `5.6–6.5 pt` printed.
-- **Micro-labels (`Attention`, `FFN`, bar ticks, gate tags):** **`>= 10.2–11.5 px`** → **`>= 4.6–5.2 pt`** printed (**never shrink readable text below `4.5 pt` printed**; only math subscripts/superscripts may sit at `8.0–9.0 px`).
+- **Recommended canvas:** `1080 × 480–512 px` (`scale = 486 / 1080 = 0.45×`).
+- **Panel / stage headers (`(a)–(c)` or `(I)–(IV)`):** **`15.5–16.5 px`** → **`7.0–7.4 pt`** printed.
+- **Core equations & primary vector/math symbols:** **`15.0–17.0 px`** → **`6.8–7.6 pt`** printed (effortlessly legible at 100% zoom without zooming in!).
+- **Module titles, gate rows, bottom legend:** **`13.0–14.5 px`** → **`5.8–6.5 pt`** printed.
+- **Smallest body labels (`Cycle 1`, `Blank`, bar ticks, tags):** **`>= 11.5–12.5 px`** → **`>= 5.2–5.6 pt`** printed (**avoid sub-`11 px` body text**; only math subscripts/superscripts sit at `8.5–10.5 px`).
 - **Academic mascots & vector icons (`owl`, `cat`, `fox`, `robot`, `doctor`, `❄`, `🛡`, `⚡`):** Size visibly at **`scale = 1.20–1.50`** (`~18–26 px` on a `1080 px` canvas) so character expressions and icons stay crisp and recognizable at print scale rather than turning into tiny specks.
 - **Balanced spatial density (no excessive empty whitespace):**
   - Allocate column widths and vertical heights proportionally to each stage's
@@ -126,18 +153,34 @@ For **ICML / CVPR / ACL two-column** (`\textwidth = 6.75 in = 486 pt`):
      `Verify Gate`, directly aligning `Verify Gate` beneath `L_lat`) to achieve
      straight zero-bend arrows instead of wrap-around detours.
 
+4. **Micro-chart alignment & descender/subscript clearance:**
+   - When combining two stacked mini-distributions or micro-charts with a
+     bracket (`]`) and horizontal arrow, set the bracket top/bottom to the
+     exact vertical centers of the two input charts and align the horizontal
+     arrow strictly with the vertical midpoint of the output chart.
+   - Always reserve **`>= 6–8 px` of crisp white margin** below glyph
+     descenders (`p, q, y`) and subscripts (`p̃_T`, `h_0^(k)`) before any
+     shaded objective strip, box edge, or panel border.
+   - Keep equal bottom breathing margins across sibling pillars sitting above
+     a shared bottom formula strip.
+
 ---
 
 ## 5. Pixel QA Checklist
 
-Inspect `diagram.png`, cropped dense-junction zooms, and the compiled LaTeX
-page PNG against every item below before declaring completion:
+Inspect `diagram.png`, cropped zooms of **both** dense wire corridors **and**
+micro-chart/formula-strip boundaries, and the compiled LaTeX page PNG against
+every item below before declaring completion:
 
 - [ ] **Zero `<filter>` rasterization:** `svg_tool.py lint` passes and `export`
       reports crisp vector drawings (`drawings > 50`, `images <=` number of
       intentional embedded photos).
-- [ ] **Zero overlaps or clipping:** No text touches a border, arrow tip, or
-      adjacent label; no subscript/superscript collides across lines.
+- [ ] **Zero overlaps, grazing, or clipping:** No text, descender (`p, y`), or
+      subscript touches or crowds a border, shaded formula strip (`>= 6–8 px`
+      vertical clearance), arrow tip, or adjacent label.
+- [ ] **Micro-chart & bracket midpoint precision:** Every bracket (`]`),
+      operator circle (`⊖`, `⊕`), and connecting arrow is optically and
+      mathematically centered against its flanking histograms/blocks.
 - [ ] **Zero wire bugs:** No two signals merge onto one segment; no dashed
       stage divider is erased by a label halo; all arrowheads point cleanly to
       their exact targets.

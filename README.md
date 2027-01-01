@@ -12,14 +12,14 @@
 [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-1B6B5F.svg)](SKILL.md)
 [![Pure Vector](https://img.shields.io/badge/Export-100%25%20Vector%20SVG%20%E2%86%92%20PDF-4A3F8C.svg)](scripts/svg_tool.py)
 
-![Showcase 1: Vision-Language Distillation with Real VQA Scene](examples/demo_pipeline.png)
-*Example 1 — Vision / VLM ([`examples/build_demo_pipeline.py`](examples/build_demo_pipeline.py)): Real high-contrast VQA scene photo + identical-size masked counterfactual, enlarged owl/cat vector mascots, geometric alignment manifold, and live Stage-IV visual echo (`242` pure vector paths + 1 cropped scene asset, `0` SVG raster filters, calibrated to ICML/CVPR `\textwidth = 6.75 in`).*
+![Showcase 1: Vision-Language Depth Compression — Macro-Micro Morphology-First Layout](examples/demo_pipeline.png)
+*Example 1 — Layout A: Macro Spine + Micro Zoom-In ([`examples/build_demo_pipeline.py`](examples/build_demo_pipeline.py)): Single left-to-right visual spine with 3D stacked depth slabs (`32L -> 8L` + crossed-out `−24L` ghost), direct `⊖` operators replacing middleman summary boxes, unboxed vector geometry, generous `~7.5 pt` printed equations, and real VQA scene photo (`247` pure vector paths + 1 scene photo, `0` raster filters).*
 
-![Showcase 2: Medical Imaging (FLAIR MRI) & Clinical ECG Multimodal MoE](examples/medical_pipeline.png)
-*Example 2 — Medical AI ([`examples/build_medical_pipeline.py`](examples/build_medical_pipeline.py)): Realistic high-contrast axial Brain FLAIR MRI with crisp vector lesion ROI ring + millimeter-grid ECG strip, sparse Top-2 MoE routing, and clinical rationale triage (`227` pure vector paths + 1 MRI slice asset, `0` filters).*
+![Showcase 2: Medical Imaging (FLAIR MRI) & Clinical ECG — Layout B (Left Macro + Right Micro)](examples/medical_pipeline.png)
+*Example 2 — Layout B: Left Macro Spine + Right Micro Calibration ([`examples/build_medical_pipeline.py`](examples/build_medical_pipeline.py)): Realistic axial FLAIR Brain MRI with crisp vector lesion ROI ring + clinical millimeter-grid ECG strip, 3D frozen encoder slabs, Fox Top-2 sparse MoE fan-out with crossed-out idle experts, unboxed `4×4` similarity heatmap, symbolic Modality Quality Gate, and large `16.4 px` borderless objective strip (`186` vector paths + 1 MRI slice, `0` filters).*
 
-![Showcase 3: Autonomous Tool-Augmented LLM Agent with Hero Robot & Sandbox](examples/agent_pipeline.png)
-*Example 3 — LLM Agent & Tool-Use ([`examples/build_agent_pipeline.py`](examples/build_agent_pipeline.py)): Hero 3D AI researcher robot centerpiece, concrete `sales.csv` table, adaptive Fox tool router, executable Python terminal / web sandbox, step-level credit verifier, and live YoY growth plot deliverable (`153` pure vector paths + 1 robot visual anchor, `0` filters).*
+![Showcase 3: Autonomous Tool-Augmented LLM Agent — Layout C (Horizontal Flow, Morphology-First)](examples/agent_pipeline.png)
+*Example 3 — Layout C: Clean Horizontal Flow ([`examples/build_agent_pipeline.py`](examples/build_agent_pipeline.py)): Hero 3D AI researcher robot centerpiece, concrete `sales.csv` table, adaptive Fox tool router with dark Python terminal / web sandbox and crossed-out idle SQL DB, unboxed step-credit chart & live YoY growth deliverable, and large `16.0 px` borderless `ℒ_agent` objective (`141` vector paths + 1 robot visual anchor, `0` filters).*
 
 ---
 
@@ -29,6 +29,8 @@ Most AI-generated architecture diagrams immediately scream **"AI-made SaaS dashb
 
 **`topconf-paper-figure`** turns authentic human-drafted Oral / Best-Paper vector conventions into an executable Agent Skill:
 
+- **Flexible Layout Architecture (Single Spine + Macro–Micro or Horizontal)**：Never forces every paper into a rigid 4-column box grid — chooses between **Layout A (Top Macro Spine + Bottom Twin Micro Dissections)**, **Layout B (Left Macro Overview + Right Micro Zoom-In)**, or **Layout C (Compact 3–4 Stage Horizontal Flow)** so non-experts grasp the method in 0.5 seconds while reviewers see full technical depth.
+- **Visual Morphology Over Box-Spam & Ruthless Text Pruning（形态代框 + 去冗余弱字）**：Replaces scattered text-wrapped boxes with expressive visual structures (`cycle_slab` 3D depth stacks, crossed-out dashed ghost skip slabs, direct `⊖`/`⊕` operator circles, unboxed geometric manifolds, and borderless objective highlight strips), deletes low-value edge micro-notes, and renders large, high-contrast formulas (`15–17 px`, `~7 pt` printed) legible at 100% zoom.
 - **Gallery-Matched Style Emulation（从顶会图库精准匹配仿照风格）**：Actively browses [topconf-paper-figure-gallery.cn](https://topconf-paper-figure-gallery.cn/) at design time to select 1–2 published CVPR / ICML / NeurIPS diagrams whose structural topology best matches your paper's method, then emulates their visual grammar (framing, stroke hierarchy, pastel balance, block idioms) without copying unrelated content.
 - **Zero AI / Dashboard Look（彻底去 AI 味）**：Pure white canvas, crisp `#1A1A1A` technical linework, sharp or micro-chamfered corners (`rx <= 3`), strictly 90° orthogonal routing, and zero `<filter>` drop shadows.
 - **Strict Semantic Color Unification（同物同色、异物异色）**：Every muted pastel maps 1-to-1 to a single semantic role (Frozen Backbone = Sky Blue, Trainable Adapter = Soft Rose, Counterfactual Contrast = Warm Amber, Sibling Loss Blocks = Soft Lavender, Merged Deployed Model = Soft Teal), backed by a centered single-row legend.

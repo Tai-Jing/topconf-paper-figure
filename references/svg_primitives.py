@@ -113,6 +113,80 @@ def op_circle(cx: float, cy: float, sym: str, r: float = 9.5, fill: str = "#FFFF
     )
 
 
+def cycle_slab(
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    fill: str,
+    top_label: str,
+    sym_svg: str,
+    stroke: str | None = None,
+    with_lora: bool = False,
+    ghost: bool = False,
+    extra: bool = False,
+) -> str:
+    """Draw a tangible 3D-layered neural slab (ideal for depth/recurrent compression).
+
+    Supports four visual morphologies out of the box:
+      - Standard frozen slab (sky blue 3D stack)
+      - Highlighted extra-depth slab (`extra=True`)
+      - Trainable adapter slab with rose `+ θ` cap physically attached on top (`with_lora=True`)
+      - Crossed-out dashed ghost slab depicting skipped/omitted layers or cycles (`ghost=True`)
+    """
+    p = PALETTE
+    ink = p["ink"]
+    st = stroke or (p["gray_line"] if ghost else (p["blue_deep"] if extra else ink))
+    da = ' stroke-dasharray="3.5,2.2"' if ghost else ""
+    parts = []
+    if not ghost:
+        for k in (2, 1):
+            ox, oy = k * 3.0, -k * 2.4
+            bf = (
+                "#EDF4FC"
+                if (fill == p["blue_f"] or fill == p["blue_mid"])
+                else ("#E4F5EF" if fill == p["teal_f"] else "#F8FAFC")
+            )
+            parts.append(
+                f'<rect x="{x+ox:.1f}" y="{y+oy:.1f}" width="{w:.1f}" height="{h:.1f}" rx="2.0" '
+                f'fill="{bf}" stroke="{st}" stroke-width="0.75"/>'
+            )
+    parts.append(
+        f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="2.0" '
+        f'fill="{fill}" stroke="{st}" stroke-width="{1.15 if extra else 1.0:.2f}"{da}/>'
+    )
+    if with_lora:
+        parts.append(
+            f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="16.5" rx="1.8" '
+            f'fill="{p["rose_f"]}" stroke="{p["rose_deep"]}" stroke-width="0.95"/>'
+            f'<text x="{x+w/2:.1f}" y="{y+12.5:.1f}" text-anchor="middle" '
+            f'font-family="Times New Roman, serif" font-size="12.8" font-weight="700" fill="{p["rose_deep"]}">+ <tspan font-style="italic">θ</tspan></text>'
+            f'<text x="{x+w/2:.1f}" y="{y+32.0:.1f}" text-anchor="middle" '
+            f'font-family="Helvetica, Arial, sans-serif" font-size="12.0" font-weight="700" fill="{ink}">{top_label}</text>'
+            f'<text x="{x+w/2:.1f}" y="{y+46.5:.1f}" text-anchor="middle" '
+            f'font-family="Times New Roman, serif" font-size="14.6" font-weight="700" font-style="italic" fill="{ink}">{sym_svg}</text>'
+        )
+    elif ghost:
+        parts.append(
+            f'<line x1="{x+6:.1f}" y1="{y+6:.1f}" x2="{x+w-6:.1f}" y2="{y+h-6:.1f}" stroke="#CBD5E1" stroke-width="1.05"/>'
+            f'<line x1="{x+w-6:.1f}" y1="{y+6:.1f}" x2="{x+6:.1f}" y2="{y+h-6:.1f}" stroke="#CBD5E1" stroke-width="1.05"/>'
+            f'<text x="{x+w/2:.1f}" y="{y+23.5:.1f}" text-anchor="middle" '
+            f'font-family="Times New Roman, serif" font-size="14.0" font-weight="700" font-style="italic" fill="#334155">{top_label}</text>'
+            f'<text x="{x+w/2:.1f}" y="{y+41.0:.1f}" text-anchor="middle" '
+            f'font-family="Helvetica, Arial, sans-serif" font-size="11.8" font-weight="600" fill="#475569">{sym_svg}</text>'
+        )
+    else:
+        hc = p["blue_deep"] if extra else ink
+        parts.append(
+            f'<text x="{x+w/2:.1f}" y="{y+20.5:.1f}" text-anchor="middle" '
+            f'font-family="Helvetica, Arial, sans-serif" font-size="12.2" font-weight="700" fill="{hc}">{top_label}</text>'
+            f'<line x1="{x+8:.1f}" y1="{y+27.0:.1f}" x2="{x+w-8:.1f}" y2="{y+27.0:.1f}" stroke="{st}" stroke-width="0.6" stroke-opacity="0.35"/>'
+            f'<text x="{x+w/2:.1f}" y="{y+43.5:.1f}" text-anchor="middle" '
+            f'font-family="Times New Roman, serif" font-size="15.0" font-weight="700" font-style="italic" fill="{hc}">{sym_svg}</text>'
+        )
+    return "\n    ".join(parts)
+
+
 def icon_snowflake(cx: float, cy: float, r: float = 5.0) -> str:
     """Pure-vector snowflake icon indicating frozen parameters."""
     col = "#2B6CB0"

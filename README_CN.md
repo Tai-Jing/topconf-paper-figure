@@ -12,14 +12,14 @@
 [![Agent Skill](https://img.shields.io/badge/Agent%20Skill-SKILL.md-1B6B5F.svg)](SKILL.md)
 [![Pure Vector](https://img.shields.io/badge/Export-100%25%20%E7%BA%AF%E7%9F%A2%E9%87%8F%20SVG%20%E2%86%92%20PDF-4A3F8C.svg)](scripts/svg_tool.py)
 
-![示例 1：视觉语言多模态蒸馏架构图（真实 VQA 实景照）](examples/demo_pipeline.png)
-*示例 1 — 视觉 / VLM（[`examples/build_demo_pipeline.py`](examples/build_demo_pipeline.py)）：嵌入高对比真实 VQA 桌面实景照 + 等尺寸 Masked 反事实输入、放大版猫头鹰/小猫矢量吉祥物与右侧部署缩略图呼应（`242` 条纯矢量路径 + 1 张实景图、`0` 处光栅化滤镜，按 ICML/CVPR `\textwidth = 6.75 in` 定标）。*
+![示例 1：视觉语言深度压缩架构图（主线 + 整体/局部展开 + 形态代框范式）](examples/demo_pipeline.png)
+*示例 1 — 版式 A：顶部主线 + 底部双局部解剖（[`examples/build_demo_pipeline.py`](examples/build_demo_pipeline.py)）：一条贯穿顶部的 3D 叠片主线（`32L -> 8L` + 交叉虚线跳过块）让读者 0.5 秒看懂做法，直接用 `⊖` 算子替代冗余中转框，去框化几何流形与大字号公式（`~7.5 pt` 印刷字号），嵌入真实 VQA 实景照（`247` 条纯矢量路径 + 1 张实景图、`0` 处滤镜）。*
 
-![示例 2：医学影像（FLAIR MRI）与临床 ECG 多模态 MoE 架构图](examples/medical_pipeline.png)
-*示例 2 — 医学 AI（[`examples/build_medical_pipeline.py`](examples/build_medical_pipeline.py)）：嵌入高对比真实感脑部 FLAIR MRI 切片与精准矢量病灶 ROI 虚线环 + 临床毫米网格 ECG 心电波形、小狐狸稀疏路由与临床分诊依据（`227` 条纯矢量路径 + 1 张 MRI 切片、`0` 处滤镜）。*
+![示例 2：医学影像（FLAIR MRI）与临床 ECG 多模态 MoE — 版式 B（左主线 + 右局部校准）](examples/medical_pipeline.png)
+*示例 2 — 版式 B：左整体主线 + 右局部校准（[`examples/build_medical_pipeline.py`](examples/build_medical_pipeline.py)）：高清脑部 FLAIR MRI 切片与金色病灶 ROI 环 + 临床毫米网格 ECG、3D 冻结编码叠片、小狐狸 Top-2 稀疏路由（激活通道 vs 交叉虚线空闲专家）、去框化 `4×4` 跨模态热力图、3 态质量门控与 `16.4 px` 大字号无边框公式条（`186` 条矢量路径 + 1 张 MRI 切片、`0` 滤镜）。*
 
-![示例 3：自主工具调用 LLM Agent 架构图（3D 机器人主视觉 + 代码沙盒）](examples/agent_pipeline.png)
-*示例 3 — LLM Agent / 工具调用（[`examples/build_agent_pipeline.py`](examples/build_agent_pipeline.py)）：大尺寸 3D AI 研究员机器人主视觉锚点 + 真实 `sales.csv` 数据表 + 小狐狸工具路由 + Python 终端/浏览器沙盒 + 步骤级信用校验 + 最终可视化增长折线交付物（`153` 条纯矢量路径 + 1 个机器人视觉锚点、`0` 处滤镜）。*
+![示例 3：自主工具调用 LLM Agent — 版式 C（形态优先横向流）](examples/agent_pipeline.png)
+*示例 3 — 版式 C：形态优先横向多阶段流（[`examples/build_agent_pipeline.py`](examples/build_agent_pipeline.py)）：大尺寸 3D AI 研究员机器人主视觉 + `sales.csv` 数据表 + 小狐狸工具路由（深色 Python 终端 / 浏览器沙盒 vs 交叉空闲 SQL DB）+ 去框化步骤信用柱状图、`16.0 px` 大字号公式条与实时 `+24.8% Q4` 增长折线交付物（`141` 条矢量路径 + 1 个机器人视觉锚点、`0` 滤镜）。*
 
 ---
 
@@ -33,6 +33,8 @@
 
 **`topconf-paper-figure`** 将真实顶会 Oral / Best Paper 的人工矢量图（Illustrator / TikZ 审美）沉淀为可执行、可复用的 Agent Skill：
 
+- **灵活构图范式（一条主线 + 整体/局部展开，亦支持横向多阶段）**：不再把所有论文硬塞进零散四列方框，按方法拓扑自动选用 **版式 A（上整体主线 + 下双局部解剖）**、**版式 B（左整体主线 + 右核心模块放大）** 或 **版式 C（紧凑横向多阶段）**，兼顾“0.5 秒直觉印象”与“顶会级学术纵深”。
+- **结构形态代框 + 去冗余小字 + 大字号公式**：用 3D 叠片（`cycle_slab`）、交叉虚线跳过块、直接数学算子圆（`⊖`/`⊕`）、去框化几何流形与无边框浅底公式条替代零散的“矩形框套文字”；果断删掉无增量的边缘弱字，并将公式与正文全面放大到双栏 100% 视图不放大也清晰锐利的尺寸（核心公式 `15–17 px ≈ 7–7.6 pt` 印刷）。
 - **顶会图库风格匹配仿照**：工作流内置从 [topconf-paper-figure-gallery.cn](https://topconf-paper-figure-gallery.cn/) 检索并挑选 **1–2 张与当前论文方法拓扑最匹配的真实顶会主图**（如师生蒸馏、循环/迭代模型、对比反事实、训练+零开销部署等），提炼并仿照其分区框架、线条层次、色板饱和度与模块语言，绝不套用千篇一律的 AI 模板。
 - **彻底去 AI 味**：纯白底色、纯黑锐利技术线条（`#1A1A1A`, `0.95–1.15 pt`）、直角或极小技术倒角（`rx <= 3`）、严格 90° 正交折线箭头，**严禁 `<filter>` 阴影滤镜**。
 - **语义配色严格统一（同物同色、异物异色）**：低饱和柔和学术色板，每种颜色严格绑定唯一语义——冻结底座（天蓝）、可训练模块（淡粉）、反事实/对比信号（暖橙虚线）、并列 Loss 目标（淡紫）、离线合并部署模型（青绿），底部配水平居中的单行色卡图例。

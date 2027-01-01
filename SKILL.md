@@ -96,39 +96,67 @@ screenshot if web access is unavailable):
 3. **Emulate style, never copy content:** Adapt that visual grammar strictly to
    the current paper's verified modules, symbols, and data flow from Step 1.
 
-### Step 3: Plan the Macro Layout & Print-Scale Canvas
+### Step 3: Plan the Layout Architecture (Macro–Micro Spine or Horizontal) & Print-Scale Canvas
 
-Consult [references/style_guide.md](references/style_guide.md) and lock in:
+Consult [references/style_guide.md](references/style_guide.md) and choose the
+layout architecture that gives a **0.5-second intuitive impression** ("even a
+non-expert immediately grasps what the method does") while preserving
+publication-grade technical depth:
 
-1. **Macro structure:** Divide the pipeline into 3–4 clear horizontal stages
-   enclosed in a single thin dashed outer frame with vertical dashed dividers,
-   stage titles below the frame, and one centered single-row legend underneath.
-2. **Exact print-scale canvas:**
+1. **Choose the best layout structure for the paper's topology (not one-size-fits-all):**
+   - **Layout A — Top Macro Spine + Bottom Micro Dissections *(recommended for
+     distillation, recurrent/iterative models, or dual-objective methods)*:**
+     One unmistakable left-to-right main spine across the top panel `(a)`
+     (inputs → physical core transformation → deployed output), paired with
+     1–2 spacious local anatomy panels `(b)` / `(c)` underneath connected by
+     clean orthogonal dashed leaders.
+   - **Layout B — Left Macro Overview + Right Micro Zoom-In *(best for single
+     core module innovations, e.g., novel attention/router/block)*:** Main
+     end-to-end flow on the left (~55–60%), with the single proposed module
+     pulled out and dissected in detail on the right (~40–45%).
+   - **Layout C — Compact 3–4 Stage Horizontal Flow *(best for linear
+     multi-modal or agent pipelines with uniform stage depth)*:** Classic
+     horizontal dashed stages with a shaded right-hand deployment column.
+2. **Use visual morphology instead of "boxes wrapping text" (fewer boxes, richer intuition):**
+   - Avoid wrapping every label, intermediate summary, plot, or formula in its
+     own heavy rectangle (box-spam makes diagrams look scattered).
+   - Express **how the method physically works** through shape & structure:
+     3D layered slabs (`cycle_slab`) for depth/cycles (tall/long stack vs.
+     short stack + crossed-out dashed ghost slab for skipped compute), direct
+     mathematical operator circles (`⊖`, `⊕`) instead of redundant middleman
+     summary boxes, unboxed geometric vector plots breathing directly on a
+     lightly tinted panel, borderless soft-tint strips for final objectives,
+     and quiet hairlines instead of nested boxes-inside-boxes.
+3. **Exact print-scale canvas & generous formula/text sizing:**
    - Two-column full-width figure (ICML / CVPR / ACL, `\textwidth = 6.75–7.0 in`):
-     use **`1080 × 480–520 px`** (`~0.45×` print scale).
+     use **`1080 × 480–512 px`** (`~0.45×` print scale).
    - Single-column width (NeurIPS / ICLR, `\textwidth = 5.5 in`):
      use **`920 × 420–460 px`** (`~0.43×` print scale).
-   - **Readable font floor (never too small):** Every printed label must stay
-     effortlessly legible at 100% zoom on the compiled PDF page — stage headers
-     `6.8–7.5 pt` (`15–16.5 px` at `0.45×`), module labels/equations
-     `5.8–6.8 pt` (`13–15 px`), and micro-labels **`>= 4.8–5.0 pt`** (`>=
-     10.5–11 px` on a `1080 px` canvas; avoid sub-`10 px` body text).
+   - **Make equations and text generously large (effortlessly readable at 100% PDF zoom):**
+     - Panel / stage headers: **`15.5–16.5 px`** (`7.0–7.4 pt` printed)
+     - Core equations & main symbols ($\mathcal{L}$, $\Delta$, $h$): **`15.0–17.0 px`** (`6.8–7.6 pt` printed)
+     - Module labels, gate rows, bottom legend: **`13.0–14.5 px`** (`5.8–6.5 pt` printed)
+     - Smallest body labels: **`>= 11.5–12.0 px`** (`>= 5.2 pt` printed; only subscripts/superscripts at `8.5–10.5 px`).
    - **Balanced spatial distribution (no excessive empty voids):** Distribute
-     stage widths and module heights proportionally to their content so there
-     are **no large awkward blank gaps**; enlarge fonts, vector plots, or
-     module spacing to fill empty voids evenly while keeping clean breathing
-     margins (`10–16 px`) around boxes and arrows.
-3. **Strict 1-to-1 semantic color table:** Assign each muted pastel fill to
+     panel areas proportionally so there are **no large awkward blank gaps**;
+     enlarge fonts, plots, or visual slabs rather than leaving dead space.
+4. **Strict 1-to-1 semantic color table:** Assign each muted pastel fill to
    **one and only one** entity class (e.g., Frozen weights = sky blue,
    Trainable adapter = soft rose, Contrastive/auxiliary signal = warm amber,
-   Sibling loss blocks = soft lavender, Merged/deployed model = soft teal).
+   Objectives = soft lavender, Merged/deployed model = soft teal).
    Never reuse one fill for two unrelated meanings.
 
-### Step 4: Simplify Formulas & Visuals for 0.5-Second Readability
+### Step 4: Prune Non-Essential Text & Ground with Concrete Visual Anchors
 
-- **Architecture figure != equation dump:** Show only conceptual equations and
-  symbols that map 1-to-1 to incoming/outgoing arrows. Leave scalar
-  hyperparameters ($\lambda_1, \lambda_2, \mu, \beta, T$) in the paper text.
+- **Ruthlessly delete low-value text & pale edge micro-notes:**
+  - If a caption or edge note adds no information beyond the arrows, shapes, or
+    symbols (e.g., `"Zoom-In:"`, `"direct exit"`, `"same shared..."`, `"Answer"`,
+    or prose explanations duplicating `✓/✗` icons), **delete it**.
+  - Avoid washed-out pale gray commentary; keep every retained label in crisp
+    dark ink (`#1A1A1A` / `#2C3540`) or its semantic deep accent.
+  - Architecture figure != hyperparameter dump: keep conceptual equations that
+    map 1-to-1 to arrows; leave scalar hyperparameters ($\lambda_1, \mu, \beta$)
+    in the text.
 - **Create immediate visual impact with concrete, domain-authentic visual
   anchors (never flat abstract `"Input x"` boxes):**
   - Anchor the reader's eye on first glance using high-contrast, recognizable
@@ -169,9 +197,16 @@ editable `.svg` file.
 - **Zero `<filter>` tags:** Never use `feDropShadow` or Gaussian blur filters;
   headless browsers rasterize filtered SVG groups into blurry bitmap tiles
   inside PDF.
-- **Swiss-precision alignment:**
+- **Swiss-precision alignment & vertical clearance:**
   - Sibling blocks in the same row/column must share exact width, top `y`,
     bottom `y`, and center axis.
+  - Anchor combining brackets (`]`) and horizontal arrows to the **exact
+    vertical midpoints** of their flanking micro-charts/histograms so no
+    arrow or bracket looks optically shifted.
+  - Leave **`>= 6–8 px` vertical white clearance** below glyph descenders
+    (`p, g, y, q`) and subscripts (`p̃_T`, `h_0^(k)`) before any shaded
+    formula bar, row border, or divider line — never let a subscript graze
+    a colored strip edge.
   - Route all wires strictly orthogonally (90°) with evenly spaced parallel
     rails (`10–12 px` apart). Never let two distinct signals share the same
     horizontal/vertical segment (short-circuit illusion).
@@ -198,11 +233,16 @@ python3 scripts/svg_tool.py zoom --input diagram.png --box 0.32,0.0,0.58,1.0 --o
 python3 scripts/svg_tool.py check-pdf --input main.pdf --page 5 --output /tmp/page5.png --report /tmp/page5.json
 ```
 
-**MANDATORY visual inspection:** Open `diagram.png`, any dense-region zoomed
-crop, and (when applicable) the compiled LaTeX page PNG with your image-reading
-tool and verify every item in the [QA Checklist](references/style_guide.md#pixel-qa-checklist):
-- Zero text overlap, zero clipping, zero box-border crowding, and **no awkward
-  empty voids** (balanced spatial density across all stages)
+**MANDATORY visual inspection:** Open `diagram.png`, zoomed crops of **both**
+dense wire junctions **and** dense micro-plot / formula-strip boundaries (e.g.,
+brackets, histograms, subscripts right above shaded loss bars), and (when
+applicable) the compiled LaTeX page PNG with your image-reading tool and verify
+every item in the [QA Checklist](references/style_guide.md#pixel-qa-checklist):
+- Zero text overlap, zero clipping, zero descender/subscript grazing against
+  shaded formula bars (`>= 6–8 px` vertical clearance), and **no awkward empty
+  voids** (balanced spatial density across all stages)
+- Exact vertical midpoint alignment between brackets (`]`), arrows, and
+  flanking micro-charts/histograms
 - Zero merged/short-circuited wires and zero broken dashed dividers
 - Exact alignment across rows, columns, and bottom legend
 - Strict 1-to-1 semantic color consistency
