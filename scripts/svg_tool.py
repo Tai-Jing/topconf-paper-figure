@@ -68,17 +68,20 @@ def cmd_lint(args: argparse.Namespace) -> int:
             "message": "Detected <filter>/filter=url(...). Headless Chrome rasterizes filtered shapes into bitmap tiles in PDF; use flat crisp strokes instead.",
         })
 
-    # 2. Oversized SaaS-style rounded corners on <rect> elements (ignore <ellipse> mascot heads)
+    # 2. Oversized SaaS-style rounded bento cards on <rect> elements
+    # Allows Style 1 crisp corners (rx <= 3.5) and Style 2 soft academic outer containers (rx <= 10.5)
+    # as well as thin slider-gate pill tracks (rx <= h/2 when h <= 18); flags rx > 12 SaaS cards.
     big_rx = []
     for m in re.finditer(r"<rect\b[^>]*>", text):
-        rm = re.search(r'\brx\s*=\s*["\']([0-9]+(?:\.[0-9]+)?)', m.group(0))
-        if rm and float(rm.group(1)) > 6.0:
+        tag = m.group(0)
+        rm = re.search(r'\brx\s*=\s*["\']([0-9]+(?:\.[0-9]+)?)', tag)
+        if rm and float(rm.group(1)) > 12.0:
             big_rx.append(float(rm.group(1)))
     if big_rx:
         issues.append({
             "severity": "warning",
             "rule": "anti-ai-corners",
-            "message": f"Found {len(big_rx)} rounded corners with rx > 6 (max={max(big_rx):.1f}). Prefer sharp or subtle technical corners (rx <= 3.5).",
+            "message": f"Found {len(big_rx)} oversized rounded corners with rx > 12 (max={max(big_rx):.1f}). Use rx <= 3.5 (Style 1 Technical) or rx <= 10 (Style 2 Soft Academic outer containers).",
         })
 
     # 3. Print-scale readability check for two-column LaTeX (\textwidth = 486 pt)

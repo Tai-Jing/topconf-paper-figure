@@ -24,31 +24,42 @@ fits the target paper's method:
 low-saturation pastel balance, tensor/operator conventions, and legend rhythm.
 **What never to copy:** unrelated components, text, datasets, or equations.
 
-### Layout Architecture Matrix (Single Spine + Macro–Micro vs. Horizontal)
+### Layout Architecture Matrix (6 Top-Conference Patterns: A–F)
 
-Never force every paper into the same 4-column box grid. Pick the structural
-pattern that gives a **1-second intuitive impression** while preserving
-high-craft academic depth:
+Never force every paper into one rigid box grid. Pick the layout whose
+topology matches your paper's exact story so readers grasp the method in 0.5 s
+while reviewers inspect full mathematical depth:
 
-| Layout Pattern | Best Fit | Structure & Visual Rhythm |
+| Layout Pattern | Best Fit (Paper Types) | Structure & Visual Rhythm |
 |---|---|---|
-| **A. Top Macro Spine + Bottom Twin Micro Panels** | Distillation, recurrent/looped compression, dual-objective methods | Top `(a)` carries one uninterrupted left-to-right main spine (inputs → physical core transformation → deployment); bottom `(b)` & `(c)` zoom cleanly into geometry, distributions, and gates via orthogonal dashed leaders |
-| **B. Left Macro Overview + Right Micro Zoom-In** | Single-block innovations (novel attention, MoE router, calibration head) | Left ~58% shows the clean end-to-end spine (4–6 visual units); right ~42% expands the proposed mechanism in fine detail |
-| **C. Compact 3–4 Stage Horizontal Flow** | Linear multimodal, medical triage, or multi-tool Agent pipelines | Uniform horizontal stages with concrete visual anchors (real photo / MRI / 3D robot), 1–2 focal micro-plots, and shaded right-hand deployment |
+| **A. Top Macro Spine + Bottom Twin Micro Panels** | Distillation, looped/recurrent compression, dual-objective CV/VLM | Top `(a)` carries one uninterrupted left-to-right main spine; bottom `(b)` & `(c)` zoom cleanly into geometry, attention maps, and gates via orthogonal dashed leaders |
+| **B. Left Macro Overview + Right Micro Zoom-In** | Single-block innovations (U-Net skip gate, MoE router, calibration head) | Left ~58% shows the clean end-to-end spine; right ~42% expands the proposed mechanism and loss geometry in fine detail |
+| **C. Compact 3–4 Stage Horizontal Flow** | Linear multimodal, clinical triage, or embodied/robot diffusion policy | Uniform horizontal dashed stages with concrete visual anchors (real photo / MRI / 3D robot), focal micro-plots, and a shaded right-hand deployment/control column |
+| **D. Top Overview/Inference + Bottom 2-Stage Training** | Video/world models, EBM/LoRA generators, flow-matching distillation, decoupled train vs. test | Top full-width frame shows complete inference/overview; bottom splits cleanly into `Stage 1` (left) + `Stage 2` (right) training pipelines |
+| **E. Top Full-Width Spine + Bottom Deep-Module / Feature-Evolution Strip** | Repeated backbone blocks (3D point cloud), quantization/spectral whitening | Top full-width backbone with twin angled dashed zoom lines pulling down into a full-width module dissection or 4-step matrix/eigenspectrum evolution strip |
+| **F. Vertical Multi-Column Swimlanes** | Multi-view RGB-D reconstruction, surgical/3D point tracking, geometric consistency | 4–5 vertical rounded columns with flat pastel header banners (`stage_banner_box`), stacked multi-frame/multi-view thumbnails (`Frame 1…n`, `View 1…V`), joined by thick neutral `block_arrow` connectors |
 
-### Visual Morphology Over "Boxes Wrapping Text" (Fewer Boxes, Richer Intuition)
+### Scientific Visual Primitives & Visual Equations (Draw Objects, Not Text Boxes)
 
-Scattered diagrams almost always suffer from **box-spam** (20+ tiny rectangles
-wrapping text) and **pale edge micro-notes**. Replace redundant boxes with
-expressive visual forms:
+Authentic human-drawn top-conference diagrams stand out because they replace
+generic text-wrapped rectangles with **recognizable scientific visual objects**
+and **visualized equations** directly inside the flow:
 
-| Avoid (Scattered Box-Spam & Weak Micro-Text) | Use Instead (Morphology-First Academic Craft) |
-|---|---|
-| Identical rectangles differing only by `"× K"` vs `"× k"` text | Physical **3D layered slabs (`cycle_slab`)** showing longer/taller compute vs. shorter stack + crossed-out dashed ghost slab for skipped layers/cycles |
-| Middleman summary boxes (`"Loss A"`, `"Loss B"`, `"Grad"`) duplicating sub-panels | Direct 3D tensor stacks flowing into crisp **operator circles (`⊖`, `⊕`)** that route straight to the zoomed-in panels `(b)` / `(c)` |
-| Wide rectangular text boxes for intermediate references or nested speedup cards | Matching 3D tensor slices tapped directly from the backbone; subtle hairlines (`stroke-dasharray="3,2"`) instead of nested boxes-inside-boxes |
-| Inner rectangular borders around vector geometry plots or final loss equations | Let geometric vector manifolds breathe directly on lightly tinted panels; highlight final objectives with **borderless soft-lavender strips** |
-| Low-value edge micro-notes (`"Zoom-In:"`, `"direct exit"`, `"Answer"`, pale gray prose) | **Delete any text that adds no new information** beyond shapes/symbols; render all retained labels in crisp dark ink (`#1A1A1A` / `#2C3540`) |
+| ML / Math Concept | Avoid (Flat Box-Spam) | Use Pure-Vector Primitive (`svg_primitives.py`) |
+|---|---|---|
+| **3D / Spatiotemporal Tensor or Quantization** | Plain rectangle `"Quantized W"` | `voxel_cube_3d(..., mode="feature" \| "quantized" \| "wireframe")` — e.g., blue 3D grid `W` → multi-color Rubik cube `Ŵ` |
+| **Encoder / Decoder** | Plain square `"Encoder"` | `trapezoid_module(..., direction="encode" \| "decode", badge="frozen" \| "trainable")` — shrinking/expanding trapezoid with corner `❄️`/`🔥` badge |
+| **LoRA / Low-Rank Adapter** | Generic rectangle `"LoRA"` | `lora_bowtie(...)` — classic paired hourglass bottleneck |
+| **Hessian / Cholesky / Prior / Block-Sparse Matrix** | Text label `"L_0"`, `"A_block"` | `matrix_heatmap(..., kind="full" \| "lower_tri" \| "diag" \| "block_diag")` |
+| **Matrix / Spectral Equation** | Dense raw LaTeX string only | **Visual Equation:** place mini `matrix_heatmap` tiles directly inline between `+` and `=` operators (e.g., `[P_s] + [α·P_b] + [(1-α)P_b] = [Z*]`) |
+| **Latent Prior / Energy Refinement** | Text box `"Prior"` / `"EBM"` | `gaussian_bell_curve(...)` and `energy_landscape(...)` showing downhill trajectory `z^(0) → … → z^(K)` |
+| **Continuous Gate (`α ∈ [0, 1]`)** | Plain rectangle `"Reliability Gate"` | `slider_gate(..., left_label, right_label, bottom_label="α ∈ [0,1]")` |
+| **Special vs. Patch Tokens** | Label `"Tokens"` | `token_strip(..., highlight_idx=..., ellipsis_after=...)` |
+| **Recurrent / Skipped Depth** | Identical boxes differing only by `"×K"` | `cycle_slab(..., with_lora=..., ghost=...)` — tall 3D stack vs. short stack + crossed-out dashed ghost slab |
+| **Macro Stage vs. Micro Wire** | Same thin line everywhere | Thick neutral `block_arrow` (`➡`) between major stages; thin crisp `1.0–1.3 px` orthogonal arrows (`→`) inside stages |
+| **Frozen / Trainable Status** | Floating icon drifting above box | `corner_badge(..., kind="frozen" \| "trainable")` pinned neatly inside the upper-right corner of the module |
+| **Multi-Frame / Multi-View Input** | One lone thumbnail | 2–3 slightly offset stacked video frames (`F frames`) or `RGB + Depth + Mask` triplets |
+| **Low-Value Edge Micro-Notes** | `"Zoom-In:"`, `"direct exit"`, pale gray prose | **Delete any text adding no information beyond shapes/symbols**; keep all retained ink dark (`#1A1A1A` / `#2C3540`) |
 
 ### Visual Impact & Domain-Authentic Visual Anchors
 
@@ -67,16 +78,32 @@ vector geometry, attention heatmaps, traffic-light gates), and visibly sized
 
 ---
 
-## 1. Anti-AI Visual Rules (Hard Constraints)
+## 1. Anti-AI Visual Rules & Dual Academic Style Spectrum
 
-| Avoid (AI / SaaS Dashboard Tells) | Use Instead (Authentic Academic Vector) |
+Real top-conference papers span **two authentic academic aesthetic styles**
+(both 100% pure-vector, zero `<filter>` drop shadows, and zero empty SaaS
+text cards):
+
+- **Style 1 — Crisp Technical (`ICML / NeurIPS / ICLR` favorite):** Pure white
+  canvas, sharp or subtle technical corners (`rx = 1.5–3.0`), crisp `#1A1A1A`
+  dashed outer zones, no header bands.
+- **Style 2 — Soft Academic Container (`CVPR / AAAI / MICCAI / IJCV`
+  favorite):** Gently rounded outer stage containers (`rx = 8–10`,
+  `stage_banner_box`) with flat low-saturation pastel top title bands, subtle
+  `rx = 3–5` inner modules, and thick neutral `block_arrow` connectors between
+  stages. **Why it never looks like an AI dashboard:** zero drop shadows, zero
+  dark-mode/neon gradients, thin crisp `1.0–1.2 px` borders, Times New Roman
+  math typography, and an interior packed with real scientific objects (3D
+  cubes, heatmaps, trapezoids, curves, real imagery).
+
+| Avoid (AI / SaaS Dashboard Tells) | Use Instead (Authentic Academic Vector — Style 1 or Style 2) |
 |---|---|
-| 2×3 rounded bento cards (`rx >= 10`) | Sharp corners or subtle technical chamfer (`rx = 1.5–3.0`) |
-| Colored card header bars & drop shadows | Pure `#FFFFFF` canvas, flat crisp `#1A1A1A` strokes (`0.9–1.15 pt`), zero `<filter>` |
-| Dark CTA pill buttons & status badges | Clean editorial text boxes or thin bordered technical callouts |
-| Rainbow arrows (every wire a different color) | Pure black `#1A1A1A` orthogonal 90° arrows; reserve at most 1 accent color for backprop/gradient flow |
-| Verbose micro-copy ("No router · No overhead...") | Visual cues (`K−k skip`, `✓`/`✗` table) + one concise metric punchline |
-| Raw OS emojis (inconsistent cross-platform fonts) | Hand-crafted pure-vector SVG micro-icons (`svg_primitives.py`) |
+| Oversized SaaS bento pills (`rx > 12`) filled with bullet text & emojis | **Style 1:** `rx = 1.5–3.0` dashed frames; **Style 2:** `rx = 8–10` outer `stage_banner_box` packed with dense scientific primitives |
+| Drop shadows (`feDropShadow`, PPT shadows) & glossy/neon gradients | Pure `#FFFFFF` canvas, flat crisp strokes (`0.9–1.15 pt`), **zero `<filter>` tags** |
+| Dark CTA pill buttons & status badges | Clean editorial callouts, inline `corner_badge` (`❄️`/`🔥`), or `slider_gate` gauges |
+| Rainbow arrows (every wire a random hue) | Pure black / semantic-accent 90° orthogonal wires inside stages + optional neutral `block_arrow` between macro stages |
+| Verbose micro-copy ("No router · No overhead...") | Visual cues (`K−k skip`, `✓`/`✗` table, visual equations) + one concise takeaway |
+| Raw OS emojis (inconsistent cross-platform fonts) | Hand-crafted pure-vector SVG primitives & mascots (`svg_primitives.py`) |
 
 ---
 

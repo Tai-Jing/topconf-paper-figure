@@ -428,3 +428,535 @@ def icon_mri_slice(x: float, y: float, size: float = 48.0) -> str:
         f'<ellipse cx="{cx+rx*0.36:.1f}" cy="{cy-ry*0.1:.1f}" rx="{rx*0.24:.1f}" ry="{ry*0.42:.1f}" fill="#9CA3AF" fill-opacity="0.75"/>'
         f'<circle cx="{cx+rx*0.32:.1f}" cy="{cy-ry*0.22:.1f}" r="{size*0.09:.1f}" fill="{p["amber_mid"]}" stroke="#FFFFFF" stroke-width="0.8"/>'
     )
+
+
+# ---------------------------------------------------------------------------
+# v2.0 Scientific Object & Top-Conference Visual Primitives
+# (100% pure-vector SVG, ZERO <filter> tags — inspired by authentic CVPR/ICML/IJCV/AAAI/MICCAI figures)
+# ---------------------------------------------------------------------------
+
+
+def corner_badge(x: float, y: float, w: float, kind: str = "frozen", inset_x: float = 10.0, inset_y: float = 10.5) -> str:
+    """Pin a compact frozen (snowflake) or trainable (flame) badge inside the upper-right corner of a module."""
+    bx = x + w - inset_x
+    by = y + inset_y
+    if kind == "trainable":
+        return (
+            f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="6.8" fill="#FFF1F2" stroke="{PALETTE["rose_deep"]}" stroke-width="0.75"/>'
+            f'<g transform="translate({bx:.1f},{by+0.3:.1f}) scale(0.76) translate({-bx:.1f},{-(by+0.3):.1f})">{icon_flame(bx, by + 0.3)}</g>'
+        )
+    return (
+        f'<circle cx="{bx:.1f}" cy="{by:.1f}" r="6.8" fill="#EFF6FF" stroke="#2B6CB0" stroke-width="0.75"/>'
+        f'{icon_snowflake(bx, by, r=4.2)}'
+    )
+
+
+def voxel_cube_3d(
+    x: float,
+    y: float,
+    size: float = 42.0,
+    nx: int = 3,
+    ny: int = 3,
+    nz: int = 3,
+    mode: str = "feature",
+    fill: str | None = None,
+    stroke: str | None = None,
+) -> str:
+    """Draw a pure-vector 3D isometric/oblique gridded tensor or voxel cube.
+
+    Modes:
+      - "feature": shaded front/top/right faces with crisp tensor grid (e.g., full-precision W or latent Z_t)
+      - "quantized": multi-color quantized Rubik-style tensor cells (e.g., quantized weights W_hat)
+      - "wireframe": clean translucent spatiotemporal wireframe lattice
+    """
+    p = PALETTE
+    ink = stroke or p["ink"]
+    dx = size * 0.36
+    dy = -size * 0.28
+    # Front face origin is (x, y - dy) so entire cube fits neatly inside [x .. x+size+dx, y .. y+size-dy]
+    fx, fy = x, y - dy
+    cw, ch = size / nx, size / ny
+    cdx, cdy = dx / nz, dy / nz
+
+    q_palette = [
+        "#60A5FA", "#F59E0B", "#34D399", "#F472B6", "#A78BFA",
+        "#FBBF24", "#38BDF8", "#FB7185", "#4ADE80", "#818CF8",
+    ]
+    front_fill = fill or p["blue_f"]
+    top_fill = "#EDF4FC" if fill is None else fill
+    side_fill = p["blue_mid"] if fill is None else fill
+
+    parts = ['<g class="voxel-cube-3d">']
+    if mode == "wireframe":
+        # Back edges subtle
+        for k in range(nz, -1, -1):
+            ox, oy = k * cdx, k * cdy
+            op = 0.35 if k == nz else (0.55 if k > 0 else 0.92)
+            sw = 0.65 if k > 0 else 0.85
+            parts.append(
+                f'<rect x="{fx+ox:.1f}" y="{fy+oy:.1f}" width="{size:.1f}" height="{size:.1f}" '
+                f'fill="none" stroke="{ink}" stroke-width="{sw}" stroke-opacity="{op:.2f}"/>'
+            )
+        for i in range(1, nx):
+            parts.append(f'<line x1="{fx+i*cw:.1f}" y1="{fy:.1f}" x2="{fx+i*cw:.1f}" y2="{fy+size:.1f}" stroke="{ink}" stroke-width="0.6" stroke-opacity="0.7"/>')
+            parts.append(f'<line x1="{fx+i*cw:.1f}" y1="{fy:.1f}" x2="{fx+i*cw+dx:.1f}" y2="{fy+dy:.1f}" stroke="{ink}" stroke-width="0.55" stroke-opacity="0.55"/>')
+        for j in range(1, ny):
+            parts.append(f'<line x1="{fx:.1f}" y1="{fy+j*ch:.1f}" x2="{fx+size:.1f}" y2="{fy+j*ch:.1f}" stroke="{ink}" stroke-width="0.6" stroke-opacity="0.7"/>')
+            parts.append(f'<line x1="{fx+size:.1f}" y1="{fy+j*ch:.1f}" x2="{fx+size+dx:.1f}" y2="{fy+j*ch+dy:.1f}" stroke="{ink}" stroke-width="0.55" stroke-opacity="0.55"/>')
+        for cx0, cy0 in [(fx, fy), (fx + size, fy), (fx + size, fy + size), (fx, fy + size)]:
+            parts.append(f'<line x1="{cx0:.1f}" y1="{cy0:.1f}" x2="{cx0+dx:.1f}" y2="{cy0+dy:.1f}" stroke="{ink}" stroke-width="0.7" stroke-opacity="0.65"/>')
+    else:
+        # Top face cells
+        for i in range(nx):
+            for k in range(nz):
+                x0 = fx + i * cw + k * cdx
+                y0 = fy + k * cdy
+                cf = q_palette[(i * 3 + k * 5 + 1) % len(q_palette)] if mode == "quantized" else top_fill
+                pts = f"{x0:.1f},{y0:.1f} {x0+cw:.1f},{y0:.1f} {x0+cw+cdx:.1f},{y0+cdy:.1f} {x0+cdx:.1f},{y0+cdy:.1f}"
+                parts.append(f'<polygon points="{pts}" fill="{cf}" stroke="{ink}" stroke-width="0.65" stroke-linejoin="round"/>')
+        # Right face cells
+        for j in range(ny):
+            for k in range(nz):
+                x0 = fx + size + k * cdx
+                y0 = fy + j * ch + k * cdy
+                cf = q_palette[(j * 4 + k * 3 + 2) % len(q_palette)] if mode == "quantized" else side_fill
+                pts = f"{x0:.1f},{y0:.1f} {x0+cdx:.1f},{y0+cdy:.1f} {x0+cdx:.1f},{y0+ch+cdy:.1f} {x0:.1f},{y0+ch:.1f}"
+                parts.append(f'<polygon points="{pts}" fill="{cf}" stroke="{ink}" stroke-width="0.65" stroke-linejoin="round"/>')
+        # Front face cells
+        for i in range(nx):
+            for j in range(ny):
+                x0 = fx + i * cw
+                y0 = fy + j * ch
+                cf = q_palette[(i * 2 + j * 3) % len(q_palette)] if mode == "quantized" else front_fill
+                parts.append(f'<rect x="{x0:.1f}" y="{y0:.1f}" width="{cw:.1f}" height="{ch:.1f}" fill="{cf}" stroke="{ink}" stroke-width="0.65"/>')
+        # Crisp outer silhouette
+        parts.append(
+            f'<polygon points="{fx:.1f},{fy:.1f} {fx+dx:.1f},{fy+dy:.1f} {fx+size+dx:.1f},{fy+dy:.1f} '
+            f'{fx+size+dx:.1f},{fy+size+dy:.1f} {fx+size:.1f},{fy+size:.1f} {fx:.1f},{fy+size:.1f}" '
+            f'fill="none" stroke="{ink}" stroke-width="1.05" stroke-linejoin="round"/>'
+        )
+    parts.append("</g>")
+    return "\n    ".join(parts)
+
+
+def trapezoid_module(
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    direction: str = "encode",
+    fill: str | None = None,
+    stroke: str | None = None,
+    label: str = "",
+    sub_label: str = "",
+    badge: str | None = None,
+    vertical: bool = False,
+) -> str:
+    """Draw a classic top-conference trapezoid Encoder (shrinking) or Decoder (expanding).
+
+    Supports horizontal (`vertical=False`, left-to-right flow) and vertical (`vertical=True`, top-to-bottom flow)
+    orientations, with an optional embedded `badge` ("frozen" | "trainable") pinned neatly inside the corner.
+    """
+    p = PALETTE
+    fl = fill or (p["blue_f"] if direction == "encode" else p["rose_f"])
+    st = stroke or (p["blue_deep"] if direction == "encode" else p["rose_deep"])
+    ink = p["ink"]
+
+    if vertical:
+        inset = min(w * 0.18, 16.0)
+        if direction == "encode":
+            pts = f"{x:.1f},{y:.1f} {x+w:.1f},{y:.1f} {x+w-inset:.1f},{y+h:.1f} {x+inset:.1f},{y+h:.1f}"
+            bx, by = x + w - 12.0, y + 10.5
+        else:
+            pts = f"{x+inset:.1f},{y:.1f} {x+w-inset:.1f},{y:.1f} {x+w:.1f},{y+h:.1f} {x:.1f},{y+h:.1f}"
+            bx, by = x + w - inset - 8.5, y + 10.5
+    else:
+        inset = min(h * 0.18, 14.0)
+        if direction == "encode":
+            pts = f"{x:.1f},{y:.1f} {x+w:.1f},{y+inset:.1f} {x+w:.1f},{y+h-inset:.1f} {x:.1f},{y+h:.1f}"
+            bx, by = x + 11.0, y + 12.5
+        else:
+            pts = f"{x:.1f},{y+inset:.1f} {x+w:.1f},{y:.1f} {x+w:.1f},{y+h:.1f} {x:.1f},{y+h-inset:.1f}"
+            bx, by = x + w - 11.0, y + 12.5
+
+    parts = [f'<polygon points="{pts}" fill="{fl}" stroke="{st}" stroke-width="1.05" stroke-linejoin="round"/>']
+    cx, cy = x + w / 2.0, y + h / 2.0
+    if label and sub_label:
+        parts.append(
+            f'<text x="{cx:.1f}" y="{cy-2.5:.1f}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" '
+            f'font-size="11.8" font-weight="700" fill="{ink}">{label}</text>'
+            f'<text x="{cx:.1f}" y="{cy+13.0:.1f}" text-anchor="middle" font-family="Times New Roman, serif" '
+            f'font-size="12.2" font-style="italic" font-weight="700" fill="{st}">{sub_label}</text>'
+        )
+    elif label:
+        parts.append(
+            f'<text x="{cx:.1f}" y="{cy+4.2:.1f}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" '
+            f'font-size="12.0" font-weight="700" fill="{ink}">{label}</text>'
+        )
+    if badge in ("frozen", "trainable"):
+        parts.append(corner_badge(bx - 10.0, by - 10.5, 20.0, kind=badge, inset_x=10.0, inset_y=10.5))
+    return "\n    ".join(parts)
+
+
+def lora_bowtie(
+    x: float,
+    y: float,
+    w: float = 46.0,
+    h: float = 44.0,
+    fill_top: str | None = None,
+    fill_bot: str | None = None,
+    stroke: str | None = None,
+    label: str = "LoRA",
+    orientation: str = "vertical",
+) -> str:
+    """Draw a paired low-rank bottleneck bowtie/hourglass (classic LoRA / Adapter motif)."""
+    p = PALETTE
+    f1 = fill_top or p["rose_f"]
+    f2 = fill_bot or p["loss_f"]
+    st = stroke or p["rose_deep"]
+    gap = 2.0
+    parts = []
+    if orientation == "horizontal":
+        half_w = (w - gap) / 2.0
+        neck = h * 0.28
+        p1 = f"{x:.1f},{y:.1f} {x+half_w:.1f},{y+neck:.1f} {x+half_w:.1f},{y+h-neck:.1f} {x:.1f},{y+h:.1f}"
+        p2 = f"{x+half_w+gap:.1f},{y+neck:.1f} {x+w:.1f},{y:.1f} {x+w:.1f},{y+h:.1f} {x+half_w+gap:.1f},{y+h-neck:.1f}"
+        parts.append(f'<polygon points="{p1}" fill="{f1}" stroke="{st}" stroke-width="0.95" stroke-linejoin="round"/>')
+        parts.append(f'<polygon points="{p2}" fill="{f2}" stroke="{st}" stroke-width="0.95" stroke-linejoin="round"/>')
+    else:
+        half_h = (h - gap) / 2.0
+        neck = w * 0.26
+        p1 = f"{x:.1f},{y:.1f} {x+w:.1f},{y:.1f} {x+w-neck:.1f},{y+half_h:.1f} {x+neck:.1f},{y+half_h:.1f}"
+        p2 = f"{x+neck:.1f},{y+half_h+gap:.1f} {x+w-neck:.1f},{y+half_h+gap:.1f} {x+w:.1f},{y+h:.1f} {x:.1f},{y+h:.1f}"
+        parts.append(f'<polygon points="{p1}" fill="{f1}" stroke="{st}" stroke-width="0.95" stroke-linejoin="round"/>')
+        parts.append(f'<polygon points="{p2}" fill="{f2}" stroke="{st}" stroke-width="0.95" stroke-linejoin="round"/>')
+    if label:
+        parts.append(
+            f'<text x="{x+w/2:.1f}" y="{y+h+14.0:.1f}" text-anchor="middle" font-family="Times New Roman, serif" '
+            f'font-size="12.0" font-weight="700" fill="{p["ink"]}">{label}</text>'
+        )
+    return "\n    ".join(parts)
+
+
+def matrix_heatmap(
+    x: float,
+    y: float,
+    size: float = 38.0,
+    n: int = 6,
+    kind: str = "full",
+    palette: str = "coolwarm",
+    border: str | None = None,
+    label: str = "",
+) -> str:
+    """Draw a pure-vector 2D matrix heatmap grid (embeddable inside modules or inline Visual Equations).
+
+    Kinds:
+      - "full": dense symmetric/covariance heatmap (e.g., Hessian H, whitened geometry Z)
+      - "lower_tri": lower-triangular factor (e.g., Cholesky L_0)
+      - "diag": diagonal matrix (e.g., prior / isotropic scaling)
+      - "block_diag": sparse block-diagonal attention or group interaction matrix
+    """
+    p = PALETTE
+    cw = size / n
+    st = border or "#94A3B8"
+    if palette == "blues":
+        ramp = ["#F8FAFC", "#DBEAFE", "#93C5FD", "#3B82F6", "#1D4ED8"]
+    elif palette == "amber":
+        ramp = ["#FFFBEB", "#FEF3C7", "#FCD34D", "#F59E0B", "#B45309"]
+    else:  # coolwarm diverging (authentic scientific matrix palette)
+        ramp = ["#2563EB", "#93C5FD", "#EFF6FF", "#FED7AA", "#EA580C"]
+
+    parts = [f'<g class="matrix-heatmap">']
+    for r in range(n):
+        for c in range(n):
+            val_idx = 2
+            if kind == "lower_tri":
+                if c > r:
+                    col = "#FFFFFF"
+                else:
+                    val_idx = 4 if r == c else ((r * 3 + c * 5) % 4)
+                    col = ramp[val_idx]
+            elif kind == "diag":
+                col = ramp[0] if r == c else "#FFFFFF"
+            elif kind == "block_diag":
+                bsize = max(2, n // 3)
+                in_blk = (r // bsize) == (c // bsize)
+                if not in_blk:
+                    col = "#F8FAFC"
+                else:
+                    col = ramp[4] if r == c else ramp[3 if (r + c) % 2 == 0 else 1]
+            else:
+                # Structured symmetric-ish covariance pattern (stronger diagonal + off-diagonal clusters)
+                dist = abs(r - c)
+                if dist == 0:
+                    val_idx = 4
+                elif dist == 1:
+                    val_idx = 3 if (r + c) % 3 != 0 else 1
+                else:
+                    val_idx = (r * 2 + c * 3) % 4
+                col = ramp[val_idx]
+            parts.append(
+                f'<rect x="{x+c*cw:.2f}" y="{y+r*cw:.2f}" width="{cw:.2f}" height="{cw:.2f}" '
+                f'fill="{col}" stroke="#FFFFFF" stroke-width="0.35"/>'
+            )
+    parts.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{size:.1f}" height="{size:.1f}" fill="none" stroke="{st}" stroke-width="0.9"/>')
+    if label:
+        parts.append(
+            f'<text x="{x+size/2:.1f}" y="{y+size+14.0:.1f}" text-anchor="middle" font-family="Times New Roman, serif" '
+            f'font-size="12.6" font-style="italic" font-weight="700" fill="{p["ink"]}">{label}</text>'
+        )
+    parts.append("</g>")
+    return "\n    ".join(parts)
+
+
+def gaussian_bell_curve(
+    x: float,
+    y: float,
+    w: float = 68.0,
+    h: float = 40.0,
+    fill: str | None = None,
+    stroke: str | None = None,
+    label: str = "",
+    mean_line: bool = True,
+) -> str:
+    """Draw a pure-vector Gaussian probability density curve (for VAE/Diffusion/EBM priors)."""
+    p = PALETTE
+    fl = fill or p["blue_f"]
+    st = stroke or p["blue_deep"]
+    ink = p["ink"]
+    base_y = y + h
+    pts = []
+    steps = 28
+    for i in range(steps + 1):
+        t = -3.0 + 6.0 * (i / steps)
+        px = x + (i / steps) * w
+        py = base_y - (h * 0.88) * math.exp(-0.5 * t * t)
+        pts.append((px, py))
+    line_d = " ".join(f"{'M' if i == 0 else 'L'} {px:.1f},{py:.1f}" for i, (px, py) in enumerate(pts))
+    area_d = f"{line_d} L {x+w:.1f},{base_y:.1f} L {x:.1f},{base_y:.1f} Z"
+    parts = [
+        f'<path d="{area_d}" fill="{fl}" fill-opacity="0.72"/>',
+        f'<path d="{line_d}" fill="none" stroke="{st}" stroke-width="1.5" stroke-linecap="round"/>',
+        f'<line x1="{x-3:.1f}" y1="{base_y:.1f}" x2="{x+w+3:.1f}" y2="{base_y:.1f}" stroke="{ink}" stroke-width="0.95"/>',
+    ]
+    if mean_line:
+        mx = x + w / 2.0
+        parts.append(f'<line x1="{mx:.1f}" y1="{y+h*0.12:.1f}" x2="{mx:.1f}" y2="{base_y:.1f}" stroke="{st}" stroke-width="0.85" stroke-dasharray="2.5,2"/>')
+    if label:
+        parts.append(
+            f'<text x="{x+w/2:.1f}" y="{base_y+14.5:.1f}" text-anchor="middle" font-family="Times New Roman, serif" '
+            f'font-size="12.6" font-style="italic" font-weight="700" fill="{ink}">{label}</text>'
+        )
+    return "\n    ".join(parts)
+
+
+def energy_landscape(
+    x: float,
+    y: float,
+    w: float = 136.0,
+    h: float = 58.0,
+    n_steps: int = 4,
+    labels: list[str] | None = None,
+) -> str:
+    """Draw a pure-vector layered energy contour landscape with downhill gradient-refinement trajectory."""
+    p = PALETTE
+    ink = p["ink"]
+    # Layered organic contour bands from warm high-energy (left) to cool low-energy basin (right)
+    bands = [
+        (0.0, "#FDE68A", "#F59E0B"),
+        (0.14, "#FDBA74", "#EA580C"),
+        (0.32, "#A7F3D0", "#10B981"),
+        (0.54, "#93C5FD", "#3B82F6"),
+        (0.74, "#60A5FA", "#1D4ED8"),
+    ]
+    cid = f"clip-ebm-{int(x)}-{int(y)}"
+    parts = [
+        f'<defs><clipPath id="{cid}"><rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="4"/></clipPath></defs>',
+        f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="4" fill="#FEF3C7"/>',
+        f'<g clip-path="url(#{cid})">',
+    ]
+    # Smooth diagonal contour ribbons
+    for idx, (frac, fl, st) in enumerate(bands):
+        x0 = x + w * frac
+        cx1 = x0 + w * 0.16
+        cx2 = x0 + w * 0.04
+        parts.append(
+            f'<path d="M {x0:.1f},{y-4:.1f} C {cx1:.1f},{y+h*0.35:.1f} {cx2:.1f},{y+h*0.65:.1f} {x0+w*0.18:.1f},{y+h+4:.1f} '
+            f'L {x+w+4:.1f},{y+h+4:.1f} L {x+w+4:.1f},{y-4:.1f} Z" fill="{fl}" fill-opacity="0.72" stroke="{st}" stroke-width="0.65" stroke-opacity="0.6"/>'
+        )
+    parts.append("</g>")
+    parts.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="4" fill="none" stroke="{ink}" stroke-width="0.9"/>')
+
+    # Downhill refinement nodes z^(0) -> ... -> z^(K)
+    n_pts = max(2, n_steps)
+    node_pts = []
+    for i in range(n_pts):
+        t = i / (n_pts - 1)
+        nx = x + 18.0 + t * (w - 36.0)
+        ny = y + 23.0 + t * (h - 34.0) - 4.0 * math.sin(t * math.pi)
+        node_pts.append((nx, ny))
+    for i in range(n_pts - 1):
+        x1, y1 = node_pts[i]
+        x2, y2 = node_pts[i + 1]
+        dx, dy = x2 - x1, y2 - y1
+        dist = max(1e-6, math.hypot(dx, dy))
+        sx, sy = x1 + dx / dist * 4.6, y1 + dy / dist * 4.6
+        ex, ey = x2 - dx / dist * 6.0, y2 - dy / dist * 6.0
+        parts.append(f'<line x1="{sx:.1f}" y1="{sy:.1f}" x2="{ex:.1f}" y2="{ey:.1f}" stroke="{ink}" stroke-width="1.2" marker-end="url(#arr-sm)"/>')
+    default_lbls = [
+        f'z<tspan dy="-3.6" font-size="8.0" font-style="normal">({i if i < n_pts - 1 else "K"})</tspan>'
+        for i in range(n_pts)
+    ]
+    lbls = labels or default_lbls
+    for i, (nx, ny) in enumerate(node_pts):
+        parts.append(f'<circle cx="{nx:.1f}" cy="{ny:.1f}" r="3.6" fill="{p["loss_deep"]}" stroke="#FFFFFF" stroke-width="0.9"/>')
+        if i < len(lbls) and lbls[i]:
+            parts.append(
+                f'<text x="{nx:.1f}" y="{ny-7.5:.1f}" text-anchor="middle" font-family="Times New Roman, serif" '
+                f'font-size="11.6" font-style="italic" font-weight="700" fill="{ink}">{lbls[i]}</text>'
+            )
+    return "\n    ".join(parts)
+
+
+def slider_gate(
+    x: float,
+    y: float,
+    w: float = 112.0,
+    h: float = 12.0,
+    pos: float = 0.5,
+    left_label: str = "Low",
+    right_label: str = "High",
+    bottom_label: str = "",
+) -> str:
+    """Draw an intuitive horizontal slider-gauge gate (e.g., Reliability Gate α ∈ [0, 1])."""
+    p = PALETTE
+    ink = p["ink"]
+    gid = f"grad-gate-{int(x)}-{int(y)}"
+    pos_clamped = max(0.08, min(0.92, pos))
+    kx = x + w * pos_clamped
+    ky = y + h / 2.0
+    parts = [
+        f'<defs><linearGradient id="{gid}" x1="0%" y1="0%" x2="100%" y2="0%">'
+        f'<stop offset="0%" stop-color="{p["teal_mid"]}"/>'
+        f'<stop offset="50%" stop-color="{p["amber_f"]}"/>'
+        f'<stop offset="100%" stop-color="{p["rose_mid"]}"/>'
+        f'</linearGradient></defs>',
+        f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{h/2:.1f}" fill="url(#{gid})" stroke="{ink}" stroke-width="0.95"/>',
+        f'<circle cx="{kx:.1f}" cy="{ky:.1f}" r="{h*0.46:.1f}" fill="#FFFFFF" stroke="{ink}" stroke-width="1.15"/>',
+        f'<circle cx="{kx:.1f}" cy="{ky:.1f}" r="{h*0.20:.1f}" fill="{ink}"/>',
+    ]
+    if left_label:
+        parts.append(
+            f'<text x="{x-5:.1f}" y="{ky+3.8:.1f}" text-anchor="end" font-family="Helvetica, Arial, sans-serif" '
+            f'font-size="10.4" font-weight="700" fill="{p["teal_deep"]}">{left_label}</text>'
+        )
+    if right_label:
+        parts.append(
+            f'<text x="{x+w+5:.1f}" y="{ky+3.8:.1f}" text-anchor="start" font-family="Helvetica, Arial, sans-serif" '
+            f'font-size="10.4" font-weight="700" fill="{p["rose_deep"]}">{right_label}</text>'
+        )
+    if bottom_label:
+        parts.append(
+            f'<text x="{x+w/2:.1f}" y="{y+h+14.5:.1f}" text-anchor="middle" font-family="Times New Roman, serif" '
+            f'font-size="12.6" font-style="italic" font-weight="700" fill="{ink}">{bottom_label}</text>'
+        )
+    return "\n    ".join(parts)
+
+
+def token_strip(
+    x: float,
+    y: float,
+    n: int = 6,
+    cell: float = 11.0,
+    gap: float = 3.0,
+    highlight_idx: int | None = 3,
+    highlight_fill: str | None = None,
+    base_fill: str | None = None,
+    ellipsis_after: int | None = None,
+) -> str:
+    """Draw a clean horizontal token sequence strip with an optional highlighted special token & ellipsis."""
+    p = PALETTE
+    hf = highlight_fill or p["rose_deep"]
+    bf = base_fill or p["blue_f"]
+    parts = []
+    cur_x = x
+    for i in range(n):
+        is_hi = highlight_idx is not None and i == highlight_idx
+        fl = hf if is_hi else bf
+        st = p["ink"] if is_hi else "#64748B"
+        parts.append(
+            f'<rect x="{cur_x:.1f}" y="{y:.1f}" width="{cell:.1f}" height="{cell:.1f}" rx="1.4" '
+            f'fill="{fl}" stroke="{st}" stroke-width="{0.95 if is_hi else 0.75}"/>'
+        )
+        cur_x += cell + gap
+        if ellipsis_after is not None and i == ellipsis_after:
+            parts.append(
+                f'<text x="{cur_x+5.5:.1f}" y="{y+cell*0.68:.1f}" text-anchor="middle" '
+                f'font-family="Times New Roman, serif" font-size="13.0" font-weight="700" fill="{p["ink"]}">⋯</text>'
+            )
+            cur_x += 13.0
+    return "\n    ".join(parts)
+
+
+def block_arrow(
+    x1: float,
+    y1: float,
+    x2: float,
+    y2: float,
+    shaft_w: float = 9.0,
+    head_w: float = 18.0,
+    head_len: float = 10.0,
+    fill: str = "#CBD5E1",
+    stroke: str = "#64748B",
+) -> str:
+    """Draw a thick neutral macro stage-transition block arrow (distinguishes macro stages from micro wires)."""
+    dx, dy = x2 - x1, y2 - y1
+    dist = max(1e-6, math.hypot(dx, dy))
+    ux, uy = dx / dist, dy / dist
+    px, py = -uy, ux  # perpendicular unit vector
+    hl = min(head_len, dist * 0.55)
+    bx, by = x2 - ux * hl, y2 - uy * hl
+    sw, hw = shaft_w / 2.0, head_w / 2.0
+    pts = [
+        (x1 + px * sw, y1 + py * sw),
+        (bx + px * sw, by + py * sw),
+        (bx + px * hw, by + py * hw),
+        (x2, y2),
+        (bx - px * hw, by - py * hw),
+        (bx - px * sw, by - py * sw),
+        (x1 - px * sw, y1 - py * sw),
+    ]
+    pts_str = " ".join(f"{ax:.1f},{ay:.1f}" for ax, ay in pts)
+    return f'<polygon points="{pts_str}" fill="{fill}" stroke="{stroke}" stroke-width="0.9" stroke-linejoin="round"/>'
+
+
+def stage_banner_box(
+    x: float,
+    y: float,
+    w: float,
+    h: float,
+    title: str,
+    header_fill: str | None = None,
+    title_color: str | None = None,
+    border: str | None = None,
+    body_fill: str = "#FFFFFF",
+    rx: float = 8.0,
+    header_h: float = 24.0,
+) -> str:
+    """Draw a Style-2 Soft Academic Container: flat low-saturation header band + subtle rounded outer frame (zero shadow)."""
+    p = PALETTE
+    hf = header_fill or p["blue_f"]
+    tc = title_color or p["blue_deep"]
+    bd = border or p["blue_deep"]
+    cid = f"clip-banner-{int(x)}-{int(y)}-{int(w)}"
+    return (
+        f'<defs><clipPath id="{cid}"><rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx:.1f}"/></clipPath></defs>\n    '
+        f'<g clip-path="url(#{cid})">\n    '
+        f'  <rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" fill="{body_fill}"/>\n    '
+        f'  <rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{header_h:.1f}" fill="{hf}"/>\n    '
+        f'  <line x1="{x:.1f}" y1="{y+header_h:.1f}" x2="{x+w:.1f}" y2="{y+header_h:.1f}" stroke="{bd}" stroke-width="0.8" stroke-opacity="0.45"/>\n    '
+        f'</g>\n    '
+        f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx:.1f}" fill="none" stroke="{bd}" stroke-width="1.05"/>\n    '
+        f'<text x="{x+w/2:.1f}" y="{y+header_h*0.70:.1f}" text-anchor="middle" font-family="Times New Roman, serif" '
+        f'font-size="14.2" font-weight="700" fill="{tc}">{title}</text>'
+    )

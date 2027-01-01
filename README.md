@@ -21,6 +21,9 @@
 ![Showcase 3: FiLM-Conditioned 3D Visuomotor Diffusion Policy with CFG — Layout C (Clean Horizontal Flow)](examples/agent_pipeline.png)
 *Example 3 — Layout C: Clean Horizontal Flow ([`examples/build_agent_pipeline.py`](examples/build_agent_pipeline.py)): Embodied 3D visuomotor diffusion policy with hero 3D robot VLA conditioner (`2D+3D Fusion`, `Horizon Window`, `FiLM Proj φ`), multi-view RGB + 3D point-cloud + 6-DoF joint inputs, `N×Diffusion DiT` iterative DDIM denoising (`T -> 0`), classifier-free guidance (`CFG`) vector steering + noise decay schedule, and 6-DoF end-effector trajectory + gripper aperture closed-loop control (`132` vector paths + 2 assets, `0` filters).*
 
+![v2.0 Pure-Vector Scientific Primitives & Style 2 Containers](examples/primitives_gallery.png)
+*Built-in v2.0 Pure-Vector Scientific Primitives ([`references/svg_primitives.py`](references/svg_primitives.py) · [`examples/build_primitives_gallery.py`](examples/build_primitives_gallery.py)): 3D feature/quantized/wireframe voxel cubes, trapezoid Encoders/Decoders with embedded corner `❄️`/`🔥` badges, LoRA hourglass bowties, Gaussian priors & downhill energy landscapes, inline Visual Equations with 2D matrix heatmaps (`full`, `lower_tri`, `diag`, `block_diag`), continuous slider gates, special-token strips, two-tier macro/micro arrows, and Style 2 soft academic banner containers (`344` pure vector paths, `0` bitmaps, `0` filters).*
+
 ---
 
 ## Why This Skill? / 为什么做这个 Skill？
@@ -29,10 +32,10 @@ Most AI-generated architecture diagrams immediately scream **"AI-made SaaS dashb
 
 **`topconf-paper-figure`** turns authentic human-drafted Oral / Best-Paper vector conventions into an executable Agent Skill:
 
-- **Flexible Layout Architecture (Single Spine + Macro–Micro or Horizontal)**：Never forces every paper into a rigid 4-column box grid — chooses between **Layout A (Top Macro Spine + Bottom Twin Micro Dissections)**, **Layout B (Left Macro Overview + Right Micro Zoom-In)**, or **Layout C (Compact 3–4 Stage Horizontal Flow)** so non-experts grasp the method in 0.5 seconds while reviewers see full technical depth.
-- **Visual Morphology Over Box-Spam & Ruthless Text Pruning（形态代框 + 去冗余弱字）**：Replaces scattered text-wrapped boxes with expressive visual structures (`cycle_slab` 3D depth stacks, crossed-out dashed ghost skip slabs, direct `⊖`/`⊕` operator circles, unboxed geometric manifolds, and borderless objective highlight strips), deletes low-value edge micro-notes, and renders large, high-contrast formulas (`15–17 px`, `~7 pt` printed) legible at 100% zoom.
-- **Gallery-Matched Style Emulation（从顶会图库精准匹配仿照风格）**：Actively browses [topconf-paper-figure-gallery.cn](https://topconf-paper-figure-gallery.cn/) at design time to select 1–2 published CVPR / ICML / NeurIPS diagrams whose structural topology best matches your paper's method, then emulates their visual grammar (framing, stroke hierarchy, pastel balance, block idioms) without copying unrelated content.
-- **Zero AI / Dashboard Look（彻底去 AI 味）**：Pure white canvas, crisp `#1A1A1A` technical linework, sharp or micro-chamfered corners (`rx <= 3`), strictly 90° orthogonal routing, and zero `<filter>` drop shadows.
+- **6-Pattern Top-Conference Layout Matrix (Layouts A–F)**：Never forces every paper into one rigid box grid — selects across **A (Top Macro Spine + Bottom Twin Micro)**, **B (Left Macro + Right Micro Zoom-In)**, **C (Compact Horizontal Flow)**, **D (Top Overview/Inference + Bottom 2-Stage Training)**, **E (Top Full-Width Spine + Bottom Module/Evolution Strip)**, and **F (Vertical Multi-Column Swimlanes)** using a built-in Paper-Type Quick-Select Table.
+- **Scientific Object Primitives & Inline Visual Equations（科学原语库 + 视觉化公式）**：Draws recognizable scientific objects directly (`voxel_cube_3d` feature/quantized/wireframe cubes, `trapezoid_module` Enc/Dec with embedded corner `❄️`/`🔥` badges, `lora_bowtie` hourglass, `matrix_heatmap` full/Cholesky/diag/block-diag grids, `gaussian_bell_curve`, `energy_landscape` downhill trajectories, `slider_gate`, `token_strip`, `cycle_slab`), embeds mini heatmaps directly inline inside equations, deletes low-value edge micro-notes, and keeps core equations large (`15–17 px`, `~7 pt` printed).
+- **Gallery-Matched Style Emulation（从顶会图库精准匹配仿照风格）**：Actively browses [topconf-paper-figure-gallery.cn](https://topconf-paper-figure-gallery.cn/) at design time to select 1–2 published CVPR / ICML / NeurIPS diagrams whose structural topology best matches your paper's method, then emulates their visual grammar without copying unrelated content.
+- **Dual Authentic Academic Styles — Zero AI Look（双风格去 AI 味）**：Supports both **Style 1 (Crisp Technical, `rx <= 3`, ICML/NeurIPS favorite)** and **Style 2 (Soft Academic Container, `rx = 8–10` outer `stage_banner_box` + flat pastel header bands + thick neutral `block_arrow` macro connectors, CVPR/AAAI/MICCAI/IJCV favorite)**, while strictly forbidding `<filter>` drop shadows, neon gradients, and empty SaaS text cards.
 - **Strict Semantic Color Unification（同物同色、异物异色）**：Every muted pastel maps 1-to-1 to a single semantic role (Frozen Backbone = Sky Blue, Trainable Adapter = Soft Rose, Counterfactual Contrast = Warm Amber, Sibling Loss Blocks = Soft Lavender, Merged Deployed Model = Soft Teal), backed by a centered single-row legend.
 - **0.5-Second Conceptual Clarity, Concrete Domain Anchors & Pure-Vector Mascots**：Replaces abstract `"Input x"` placeholders with concrete domain scenarios (real VQA photos & Q/A pairs for Vision/VLMs, real MRI/CT slices & ECG waves for Medical AI, prominent robot/fox mascots & concrete tasks for Agent papers), paired with intuitive `✓/✗` gates and visibly sized (`1.2–1.5×`) pure-vector academic mascots (`owl`, `cat`, `fox`, `robot`, `teacher`, `student`, `doctor`, `❄`, `🔥`, `🛡`, `⚡`).
 - **Print-Scale Exactness, Readable Font Floor & Balanced Spatial Layout**：Calibrates SVG canvas dimensions directly to `\textwidth` (`1080 × 480–520 px` for `6.75 in` two-column venues) so main labels print at `5.5–7.5 pt` and micro-labels stay `>= 4.6–5.2 pt`, while balancing module proportions evenly with **no awkward empty voids** and no page-budget overflow.
@@ -86,7 +89,9 @@ topconf-paper-figure/
     ├── build_medical_pipeline.py   # Example 2 (Layout B · Medical AI): 4-Scale Hybrid Swin-UNet + Deep Sup
     ├── medical_pipeline.{svg,pdf,png}
     ├── build_agent_pipeline.py     # Example 3 (Layout C · Robotics/VLA): FiLM-CFG 3D Diffusion Policy
-    └── agent_pipeline.{svg,pdf,png}
+    ├── agent_pipeline.{svg,pdf,png}
+    ├── build_primitives_gallery.py # v2.0 Pure-Vector Scientific Primitives & Style 2 Showcase
+    └── primitives_gallery.{svg,pdf,png}
 ```
 
 ---

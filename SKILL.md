@@ -10,7 +10,7 @@ description: >-
   semantic color consistency, print-scale typography, and PDF page budgets.
 metadata:
   author: Tai-Jing
-  version: "1.0.0"
+  version: "2.0.0"
 ---
 
 # Top-Conference Paper Architecture Figure (`topconf-paper-figure`)
@@ -36,9 +36,12 @@ diagrams from `https://topconf-paper-figure-gallery.cn/`:
    `https://topconf-paper-figure-gallery.cn/`, select 1–2 published top-conf
    diagrams whose topology best fits the current paper's method, and emulate
    their visual grammar (framing, line weights, pastel harmony, block idioms).
-3. **Zero-AI-look technical style** — pure white canvas, crisp black linework,
-   minimal technical corners (`rx <= 3`), zero rasterized drop-shadow filters,
-   and strict semantic color unification.
+3. **Zero-AI-look academic dual-style craft** — supports both **Style 1
+   (Crisp Technical, `rx <= 3`, ICML/NeurIPS)** and **Style 2 (Soft Academic
+   Container, `rx = 8–10` outer frames + flat pastel stage banners + thick
+   macro block arrows, CVPR/AAAI/MICCAI/IJCV)**, while strictly banning
+   rasterized `<filter>` drop shadows, hollow SaaS text cards, and inconsistent
+   colors.
 4. **Print-scale exactness** — size the SVG canvas directly to the venue's
    `\textwidth` so every printed label lands at `5.5–7.5 pt` (legible at 100%
    zoom without overflowing page limits).
@@ -52,12 +55,17 @@ diagrams from `https://topconf-paper-figure-gallery.cn/`:
   anti-AI layout, strict semantic color mapping, formula distillation, print
   sizing, and the pixel-QA checklist. Read before designing a new diagram.
 - [Reusable SVG Vector Primitives](references/svg_primitives.py) — pure-vector
-  Python helpers for 3D stacked tensor slices, diagonal-hatched `<pattern>`
-  tokens, mathematical operator circles (`+`, `−`), orthogonal arrows,
-  tasteful academic micro-icons & cute vector mascots (wise owl, agile cat,
-  clever fox, mini-robot, professor/student/clinician heads, snowflake, flame,
-  shield, check/cross, lightning bolt), and domain icons (MRI slice, ECG wave,
-  medical cross).
+  Python helpers for **scientific visual objects** (`voxel_cube_3d` feature /
+  quantized Rubik / wireframe tensor cubes, `trapezoid_module` shrinking
+  Encoder / expanding Decoder with embedded corner `🔥`/`❄️` badges,
+  `lora_bowtie` low-rank hourglass, `matrix_heatmap` full / lower-triangular /
+  diagonal / block-diagonal grids, `gaussian_bell_curve`, `energy_landscape`
+  contour + downhill trajectory, `slider_gate`, `token_strip`, `block_arrow`,
+  `stage_banner_box`, `corner_badge`), plus 3D stacked slices (`cycle_slab`,
+  `tensor_slices`), diagonal-hatched `<pattern>` tokens, operator circles
+  (`+`, `−`, `⊗`, `⊕`), and academic mascots/icons (`owl`, `cat`, `fox`,
+  `robot`, `teacher`, `student`, `doctor`, `❄`, `🔥`, `🛡`, `✓/✗`, `⚡`,
+  MRI/ECG).
 - [SVG Export & QA CLI](scripts/svg_tool.py) — multi-command helper (`lint`,
   `export`, `render-png`, `zoom`, `check-pdf`) with automatic cross-platform
   export fallback (`Chrome/Chromium -> Inkscape -> rsvg-convert -> CairoSVG`).
@@ -96,38 +104,56 @@ screenshot if web access is unavailable):
 3. **Emulate style, never copy content:** Adapt that visual grammar strictly to
    the current paper's verified modules, symbols, and data flow from Step 1.
 
-### Step 3: Plan the Layout Architecture (Macro–Micro Spine or Horizontal) & Print-Scale Canvas
+### Step 3: Plan Layout (6-Pattern Matrix), Academic Style & Print-Scale Canvas
 
-Consult [references/style_guide.md](references/style_guide.md) and choose the
-layout architecture that gives a **0.5-second intuitive impression** ("even a
-non-expert immediately grasps what the method does") while preserving
-publication-grade technical depth:
+Consult [references/style_guide.md](references/style_guide.md) and select the
+layout and visual style that give a **0.5-second intuitive impression** while
+delivering publication-grade technical depth:
 
-1. **Choose the best layout structure for the paper's topology (not one-size-fits-all):**
-   - **Layout A — Top Macro Spine + Bottom Micro Dissections *(recommended for
-     distillation, recurrent/iterative models, or dual-objective methods)*:**
-     One unmistakable left-to-right main spine across the top panel `(a)`
-     (inputs → physical core transformation → deployed output), paired with
-     1–2 spacious local anatomy panels `(b)` / `(c)` underneath connected by
-     clean orthogonal dashed leaders.
-   - **Layout B — Left Macro Overview + Right Micro Zoom-In *(best for single
-     core module innovations, e.g., novel attention/router/block)*:** Main
-     end-to-end flow on the left (~55–60%), with the single proposed module
-     pulled out and dissected in detail on the right (~40–45%).
-   - **Layout C — Compact 3–4 Stage Horizontal Flow *(best for linear
-     multi-modal or agent pipelines with uniform stage depth)*:** Classic
-     horizontal dashed stages with a shaded right-hand deployment column.
-2. **Use visual morphology instead of "boxes wrapping text" (fewer boxes, richer intuition):**
-   - Avoid wrapping every label, intermediate summary, plot, or formula in its
-     own heavy rectangle (box-spam makes diagrams look scattered).
-   - Express **how the method physically works** through shape & structure:
-     3D layered slabs (`cycle_slab`) for depth/cycles (tall/long stack vs.
-     short stack + crossed-out dashed ghost slab for skipped compute), direct
-     mathematical operator circles (`⊖`, `⊕`) instead of redundant middleman
-     summary boxes, unboxed geometric vector plots breathing directly on a
-     lightly tinted panel, borderless soft-tint strips for final objectives,
-     and quiet hairlines instead of nested boxes-inside-boxes.
-3. **Exact print-scale canvas & generous formula/text sizing:**
+1. **Choose from the 6-Layout Matrix using this Paper-Type Quick-Select Table:**
+
+   | Paper Method Topology | Recommended Layout | Structural Blueprint |
+   |---|---|---|
+   | **Distillation, looped/recurrent models, dual-objective CV/VLM** | **Layout A — Top Macro Spine + Bottom Twin Micro Panels** | Top `(a)` carries one uninterrupted left-to-right spine; bottom `(b)` & `(c)` zoom into geometry, attention maps, and gates via orthogonal dashed leaders |
+   | **Single core module innovation (U-Net skip, MoE router, calibration head)** | **Layout B — Left Macro Overview + Right Micro Zoom-In** | Left ~58% shows the clean end-to-end spine; right ~42% dissects the proposed block and loss geometry |
+   | **Linear multimodal, medical triage, or embodied/robot diffusion policy** | **Layout C — Compact 3–4 Stage Horizontal Flow** | Uniform horizontal dashed stages with concrete visual anchors and a shaded right-hand deployment/control column |
+   | **Training vs. inference asymmetry or 2-stage training (video/world model, EBM, flow matching)** | **Layout D — Top Overview/Inference + Bottom 2-Stage Training** | Top full-width zone shows the complete inference/overview flow; bottom splits cleanly into `Stage 1` (left) + `Stage 2` (right) training panels |
+   | **Repeated backbone block or feature-evolution walkthrough (3D point cloud, quantization/spectral)** | **Layout E — Top Full-Width Spine + Bottom Deep-Module Zoom / Evolution Strip** | Top shows the multi-stage backbone; bottom spans full width with twin angled dashed zoom lines dissecting one repeated block or a 4-step visual matrix/spectrum evolution strip |
+   | **Multi-view RGB-D reconstruction, surgical/3D tracking, multi-step geometric pipeline** | **Layout F — Vertical Multi-Column Swimlanes** | 4–5 vertical rounded columns with flat pastel header banners (`stage_banner_box`), stacked multi-frame/multi-view thumbnails, connected by thick neutral `block_arrow` transitions |
+
+2. **Choose between the 2 Authentic Academic Visual Styles (both 100% zero-AI-look):**
+   - **Style 1 — Crisp Technical (`rx <= 3`, ICML / NeurIPS / ICLR favorite):**
+     Pure white canvas, crisp `#1A1A1A` strokes, dashed macro dividers, flat
+     pastel modules, no header bars.
+   - **Style 2 — Soft Academic Container (`rx = 8–10` outer frames, CVPR / AAAI /
+     MICCAI / IJCV favorite):** Gently rounded outer stage containers
+     (`stage_banner_box`) with flat low-saturation header bands and thick
+     neutral stage-transition arrows (`block_arrow`) separating stages, while
+     inner data flows use crisp thin `1.0–1.3 px` wires. **Still strictly
+     forbids `<filter>` drop shadows, neon gradients, and empty text-only SaaS
+     cards** — the interior must be dense with authentic scientific objects.
+
+3. **Express mechanisms with Scientific Primitives & Visual Equations (fewer boxes, richer intuition):**
+   - **Draw the scientific object itself instead of a box wrapping text:** Use
+     `voxel_cube_3d` (feature / quantized Rubik / wireframe) for 3D tensors and
+     quantization, `trapezoid_module` for Encoders/Decoders, `lora_bowtie` for
+     LoRA adapters, `matrix_heatmap` (full / lower-triangular / diagonal /
+     block-diagonal) for matrix ops, `gaussian_bell_curve` for priors,
+     `energy_landscape` for EBM/diffusion refinement, `slider_gate` for
+     continuous `[0, 1]` gates, `token_strip` for `[CLS]`/scale vs. patch
+     tokens, and `cycle_slab` for depth/recurrent stacks.
+   - **Visual Equations:** Whenever an equation combines matrices, spectra, or
+     distributions, embed mini `matrix_heatmap` or curve primitives **directly
+     inline inside the equation** (e.g., `[Matrix P_s] + [Matrix α·P_b] +
+     [Diag (1-α)P_b] = [Matrix Z*]`) so readers understand the math in 0.5 s.
+   - **Pin `🔥`/`❄️` badges inside module corners:** Use `corner_badge(...)` (or
+     `trapezoid_module(..., badge="frozen"|"trainable")`) tucked neatly inside
+     the upper corner of the block instead of floating awkwardly outside.
+   - **Two-tier arrow hierarchy:** Use thick neutral `block_arrow` (`➡`) for
+     coarse stage-to-stage transitions (especially in Layouts D/E/F) and thin
+     crisp `1.0–1.3 px` orthogonal wires (`→`) for fine tensor data flow.
+
+4. **Exact print-scale canvas & generous formula/text sizing:**
    - Two-column full-width figure (ICML / CVPR / ACL, `\textwidth = 6.75–7.0 in`):
      use **`1080 × 480–512 px`** (`~0.45×` print scale).
    - Single-column width (NeurIPS / ICLR, `\textwidth = 5.5 in`):
