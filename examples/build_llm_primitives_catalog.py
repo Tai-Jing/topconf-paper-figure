@@ -88,7 +88,7 @@ def build_llm_catalog_svg() -> str:
   <g id="panel-rl-reasoning">
     {stage_banner_box(10, 270, 344, 248, "4. RL Reasoning: GRPO, DPO &amp; MCTS", header_fill=P["loss_f"], title_color=P["loss_deep"], border=P["loss_deep"])}
 
-    {grpo_group_rollout(22, 306, w=176, h=86, rewards=(0.9, 0.2, 0.8, 0.3), label="GRPO Group Rollout")}
+    {grpo_group_rollout(22, 306, w=176, h=86, label="GRPO rollout")}
     {mcts_search_tree(214, 308, w=128, h=80, highlight_path=True, label="MCTS / ToT Tree")}
 
     <line x1="22" y1="418" x2="342" y2="418" stroke="#CBD5E1" stroke-width="0.85" stroke-dasharray="3,2"/>
