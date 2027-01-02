@@ -10,7 +10,7 @@ description: >-
   semantic color consistency, print-scale typography, and PDF page budgets.
 metadata:
   author: Tai-Jing
-  version: "3.2.0"
+  version: "3.3.0"
 ---
 
 # Top-Conference Paper Architecture Figure (`topconf-paper-figure`)
@@ -54,13 +54,20 @@ diagrams from `https://topconf-paper-figure-gallery.cn/`:
 - [Style & Anti-AI Grammar Guide](references/style_guide.md) — full rules for
   anti-AI layout, strict semantic color mapping, formula distillation, print
   sizing, and the pixel-QA checklist. Read before designing a new diagram.
-- [Reusable SVG Vector Primitives](references/svg_primitives.py) — **46 pure-vector
+- [Evidence & Purpose Decisions](references/figure_decisions.md) &
+  [Figure Plan Contracts](references/figure_plan.py) — lightweight triage
+  before layout selection (`motivation`, `mechanism`, `comparison`, `evidence`,
+  `concept`, `quantitative`), fair slot-aligned Baseline-vs-Ours comparisons
+  (`aligned_methods`), RAG read/write edge separation (`retrieval_edges`), and
+  grayscale-safe text/code locators (`excerpt`).
+- [Reusable SVG Vector Primitives](references/svg_primitives.py) — **48 pure-vector
   Python helpers** covering every mainstream LLM & multimodal research subfield:
   - *Core LLM & Architectures:* `causal_attention_mask` (`causal` / `sink_window`
     / `tiled` FlashAttention), `rope_freq_spectrum`, `moe_router_bank` (Router +
     inline softmax histogram + active/inactive + shared experts),
-    `ssm_chunk_matrix` (Mamba/SSD), `trapezoid_module` (Encoder/Decoder + corner
-    `❄️`/`🔥` badges), `lora_bowtie`, `cycle_slab`.
+    `ssm_chunk_matrix` (Mamba/SSD), `module_block` (decoupled box/trapezoid shape
+    & explicit training state), `trapezoid_module` (Encoder/Decoder + corner
+    `❄️`/`🔥` badges), `lora_bowtie` (with optional `directed=True` `A→B`), `cycle_slab`.
   - *Inference Efficiency & Compression:* `kv_cache_grid` (`streaming` / `paged`
     / `quantized`), `speculative_verify_strip` (draft tokens + `✓`/`✗` + bonus),
     `sparsity_24_grid` (2:4 pruning + 2-bit index), `memory_hierarchy_bar`
@@ -69,26 +76,45 @@ diagrams from `https://topconf-paper-figure-gallery.cn/`:
     rollouts + rewards + advantage), `mcts_search_tree` (MCTS/ToT/PRM),
     `preference_pair_fork` (DPO `y_w`/`y_l`), `dual_pdf_fusion`,
     `gaussian_bell_curve`, `energy_landscape`, `slider_gate`.
-  - *RAG, Memory & Agents:* `vector_db_cylinder`, `doc_stack_icon`,
-    `knowledge_graph_mini` (GraphRAG), `tool_pill` (`search`/`code`/`db` +
-    `✓`/`✗`), `react_cycle_ring` (Think–Act–Obs–Plan), `step_badge`.
+  - *RAG, Memory & Agents:* `agent_mark` (`human` / `assistant` / `policy` /
+    `member` / `router`), `vector_db_cylinder`, `doc_stack_icon`,
+    `knowledge_graph_mini` (GraphRAG), `tool_pill` (`search` / `code` / `db` /
+    `calculator` / `tool` + optional `✓`/`✗` execution status),
+    `react_cycle_ring` (Think–Act–Obs–Plan with empty/text/role center), `step_badge`.
   - *Multimodal, Scientific & Layout Chrome:* `interleaved_modal_ribbon`,
-    `matrix_heatmap` (`full` / `lower_tri` / `diag` / `block_diag`),
-    `diagnostic_sparkline` (`eigenspectrum` / `inflection` / `sparkline`),
+    `matrix_heatmap` (`full` / `lower_tri` / `diag` / `block_diag`, supporting
+    both symmetric schematics and measured `values` + shared `limits`),
+    `diagnostic_sparkline` (`eigenspectrum` / `inflection` / `sparkline`, or
+    measured `values` series),
     `token_strip`, `block_arrow`, `stage_banner_box(highlight=...)`,
     `highlight_frame` (Tier-1 Core Innovation double-layer halo + bold stroke),
     `corner_badge`, `tensor_slices`, `op_circle`, plus academic mascots/icons
     (`owl`, `cat`, `fox`, `robot`, `teacher`, `student`, `doctor`, `❄`, `🔥`,
     `🛡`, `✓/✗`, `⚡`, MRI/ECG).
-- [SVG Export & QA CLI](scripts/svg_tool.py) — multi-command helper (`lint`,
-  `export`, `render-png`, `density`, `zoom`, `check-pdf`) with automatic
-  cross-platform export fallback (`Chrome/Chromium -> Inkscape -> rsvg-convert -> CairoSVG`)
+- [SVG Export, Layer Audit & QA CLI](scripts/svg_tool.py) (powered by
+  [svg_audit.py](scripts/svg_audit.py)) — multi-command helper (`lint`,
+  `export`, `render-png`, `density`, `zoom`, `check-pdf`) with placement-aware
+  nested-transform font checking (`--width`, `--width-source`, `--strict`),
+  PDF searchable-text & bitmap-layer auditing (`--pdf`), cross-platform export
+  fallback (macOS/Linux/Windows `Chrome/Edge -> Inkscape -> rsvg-convert -> CairoSVG`),
   and automatic whitespace-density checking.
 
 ## Workflow
 
-### Step 1: Ground the Method & Architecture (Strict vs. Flexible)
+### Step 1: Identify Figure Purpose & Ground the Method (Strict vs. Flexible)
 
+- **First, confirm what question the requested figure answers** (see
+  [references/figure_decisions.md](references/figure_decisions.md) &
+  [references/figure_plan.py](references/figure_plan.py)):
+  - **Method / Architecture Overview (`mechanism`):** Proceed directly into
+    Steps 2–6 (Layouts A–F).
+  - **Baseline vs. Ours Comparison (`comparison`):** Keep shared input, crop,
+    scale, and column slots identical across compared methods (`aligned_methods`);
+    do not add sequential cross-panel arrows between independent alternatives.
+  - **Motivation / Text-Code Evidence / Concept Graph / Quantitative:** Keep
+    decisive words/line numbers (`excerpt`), allow diagonal/curved arrows on
+    conceptual variable DAGs, and **never substitute schematic presets for
+    missing experimental data** (`source="measured"` requires real values).
 - **If a LaTeX paper (`.tex`) is provided (strict mode):** Read the method and
   preliminary sections first. Verify exact backbone components (e.g., whether
   blocks use `Attention`, `Linear Attention`, or `SSM` — never guess), exact
@@ -161,9 +187,7 @@ delivering publication-grade technical depth:
      distributions, embed mini `matrix_heatmap` or curve primitives **directly
      inline inside the equation** (e.g., `[Matrix P_s] + [Matrix α·P_b] +
      [Diag (1-α)P_b] = [Matrix Z*]`) so readers understand the math in 0.5 s.
-   - **Pin `🔥`/`❄️` badges inside module corners:** Use `corner_badge(...)` (or
-     `trapezoid_module(..., badge="frozen"|"trainable")`) tucked neatly inside
-     the upper corner of the block instead of floating awkwardly outside.
+   - **Pin `🔥`/`❄️` badges inside module corners only when update state is confirmed:** Use `corner_badge(..., kind="frozen"|"trainable")` (or `module_block(..., shape="box"|"encode"|"decode", state=...)`) tucked neatly inside the upper corner; omit badges when update state is unknown or mixed across phases, and use equal boxes for peer modules vs. trapezoids for actual dimensional bottlenecks.
    - **Two-tier arrow hierarchy:** Use thick neutral `block_arrow` (`➡`) for
      coarse stage-to-stage transitions (especially in Layouts D/E/F) and thin
      crisp `1.0–1.3 px` orthogonal wires (`→`) for fine tensor data flow.
@@ -263,11 +287,13 @@ editable `.svg` file.
 Run [scripts/svg_tool.py](scripts/svg_tool.py) (with `uv run` or `python3`):
 
 ```bash
-# 1. Lint SVG for rasterized filters, bad rx, or syntax issues
-python3 scripts/svg_tool.py lint --input diagram.svg --output /tmp/lint.json
+# 1. Lint SVG for rasterized filters, bad rx, nested-transform print scale & PDF layers
+#    (Pass --width 220 --width-source columnwidth --strict for single-column slots)
+python3 scripts/svg_tool.py lint --input diagram.svg --textwidth-pt 486 --output /tmp/lint.json
 
-# 2. Export 100% lossless pure-vector PDF (auto-fallback across Chrome/Inkscape/rsvg/CairoSVG)
+# 2. Export 100% lossless pure-vector PDF (auto-fallback across Chrome/Edge/Inkscape/rsvg/CairoSVG)
 python3 scripts/svg_tool.py export --input diagram.svg --output diagram.pdf --report /tmp/export.json
+python3 scripts/svg_tool.py lint --input diagram.svg --pdf diagram.pdf --output /tmp/lint_pdf.json
 
 # 3. Render high-DPI PNG + check spatial fill density + zoomed crops of dense wire junctions
 python3 scripts/svg_tool.py render-png --input diagram.pdf --output diagram.png --dpi 260

@@ -48,7 +48,7 @@ and **visualized equations** directly inside the flow:
 | ML / Math Concept | Avoid (Flat Box-Spam) | Use Pure-Vector Primitive (`svg_primitives.py`) |
 |---|---|---|
 | **3D / Spatiotemporal Tensor or Quantization** | Plain rectangle `"Quantized W"` | `voxel_cube_3d(..., mode="feature" \| "quantized" \| "wireframe")` — e.g., blue 3D grid `W` → multi-color Rubik cube `Ŵ` |
-| **Encoder / Decoder** | Plain square `"Encoder"` | `trapezoid_module(..., direction="encode" \| "decode", badge="frozen" \| "trainable")` — shrinking/expanding trapezoid with corner `❄️`/`🔥` badge |
+| **Encoder / Decoder** | Inferring compression or frozen state from name alone | `module_block(..., shape="box")` for equal-dimension peers; `trapezoid_module(..., direction="encode" \| "decode")` for bottlenecks; pin `❄️`/`🔥` only for confirmed states |
 | **LoRA / Low-Rank Adapter** | Generic rectangle `"LoRA"` | `lora_bowtie(...)` — classic paired hourglass bottleneck |
 | **Hessian / Cholesky / Prior / Block-Sparse Matrix** | Text label `"L_0"`, `"A_block"` | `matrix_heatmap(..., kind="full" \| "lower_tri" \| "diag" \| "block_diag")` |
 | **Matrix / Spectral Equation** | Dense raw LaTeX string only | **Visual Equation:** place mini `matrix_heatmap` tiles directly inline between `+` and `=` operators (e.g., `[P_s] + [α·P_b] + [(1-α)P_b] = [Z*]`) |
@@ -76,7 +76,7 @@ pure-vector helpers from `references/svg_primitives.py` instead of generic boxes
 | **5. RLHF, DPO & GRPO / RLVR** | GRPO group rollouts + reward scores + `(r_i − μ)/σ` advantage, DPO `y_w ✓` / `y_l ✗` preference fork, RL inflection mini-plot | `grpo_group_rollout(...)`, `preference_pair_fork(...)`, `diagnostic_sparkline(mode="inflection")` |
 | **6. Test-Time Search & Reasoning** | MCTS / ToT / PRM colored search tree (feasible, bold-ring selected, pruned, dashed backprop), numbered step badges (`1..N`) | `mcts_search_tree(...)`, `step_badge(...)` |
 | **7. RAG, Knowledge Graphs & Memory** | Stacked retrieved chunks, 3D Vector DB cylinder, GraphRAG multi-hop subgraph, overlapping RAG vs. LLM token distribution fusion | `doc_stack_icon(...)`, `vector_db_cylinder(...)`, `knowledge_graph_mini(...)`, `dual_pdf_fusion(...)` |
-| **8. Agents, Tool-Use & Multimodal** | Tool-call pills (`Search`, `</>` Python, `SQL DB`) with `✓`/`✗`, cyclic `Think–Act–Obs–Plan` ring, interleaved modal token ribbons | `tool_pill(...)`, `react_cycle_ring(...)`, `interleaved_modal_ribbon(...)`, `diagnostic_sparkline(...)` |
+| **8. Agents, Tool-Use & Multimodal** | Role-specific actor marks (`human`/`assistant`/`policy`/`member`/`router`), typed tool pills (`Search`, `</>` Code, `SQL DB`, `Calculator`, `Tool`), cyclic `Think–Act–Obs–Plan` ring, interleaved modal token ribbons | `agent_mark(...)`, `tool_pill(...)`, `react_cycle_ring(...)`, `interleaved_modal_ribbon(...)`, `diagnostic_sparkline(...)` |
 
 ### Visual Impact & Domain-Authentic Visual Anchors
 
@@ -224,9 +224,10 @@ Inspect `diagram.png`, cropped zooms of **both** dense wire corridors **and**
 micro-chart/formula-strip boundaries, and the compiled LaTeX page PNG against
 every item below before declaring completion:
 
-- [ ] **Zero `<filter>` rasterization:** `svg_tool.py lint` passes and `export`
-      reports crisp vector drawings (`drawings > 50`, `images <=` number of
-      intentional embedded photos).
+- [ ] **Layer-verified pure-vector & PDF audit:** `svg_tool.py lint --pdf diagram.pdf`
+      confirms searchable live text, crisp vector geometry, zero `<filter>`
+      rasterization, and every embedded raster corresponds strictly to an
+      intentional domain photo/asset (never rely on path count alone).
 - [ ] **Zero overlaps, grazing, or clipping:** No text, descender (`p, y`), or
       subscript touches or crowds a border, shaded formula strip (`>= 6–8 px`
       vertical clearance), arrow tip, or adjacent label.

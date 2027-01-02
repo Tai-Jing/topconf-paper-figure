@@ -423,7 +423,7 @@
     <rect x="10.0" y="270.0" width="344.0" height="248.0" rx="8.0" fill="none" stroke="#4A3F8C" stroke-width="0.92" stroke-opacity="0.82"/>
     <text x="182.0" y="286.8" text-anchor="middle" font-family="Times New Roman, serif" font-size="14.2" font-weight="700" fill="#4A3F8C">4. RL Reasoning: GRPO, DPO &amp; MCTS</text>
 
-    <g class="grpo-group">
+    <g class="grpo-group" data-source="measured">
     <rect x="22.0" y="334.0" width="32.0" height="30.0" rx="3.5" fill="#DCE9F7" stroke="#143973" stroke-width="0.9"/>
     <text x="38.0" y="353.2" text-anchor="middle" font-family="Times New Roman, serif" font-size="13.2" font-style="italic" font-weight="700" fill="#143973">π<tspan dy="2" font-size="9.0">θ</tspan></text>
     <rect x="146.0" y="326.0" width="52.0" height="46.0" rx="4.0" fill="#EAE7F7" stroke="#4A3F8C" stroke-width="0.9"/>
@@ -560,25 +560,26 @@
     <line x1="378" y1="388" x2="702" y2="388" stroke="#CBD5E1" stroke-width="0.85" stroke-dasharray="3,2"/>
 
     <circle cx="388.0" cy="416.0" r="8.5" fill="#143973"/><text x="388.0" y="419.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#FFFFFF">1</text>
-    <rect x="402.0" y="404.0" width="108.0" height="24.0" rx="4.0" fill="#D4EFE8" stroke="#1B6B5F" stroke-width="0.95"/>
+    <rect x="402.0" y="404.0" width="108.0" height="24.0" rx="4" fill="#D4EFE8" stroke="#1B6B5F" stroke-width="0.95"/>
     <circle cx="413.8" cy="414.8" r="4.0" fill="#FFFFFF" stroke="#1B6B5F" stroke-width="1.1"/>
     <line x1="416.8" y1="417.8" x2="420.0" y2="421.0" stroke="#1B6B5F" stroke-width="1.35" stroke-linecap="round"/>
     <text x="428.0" y="419.8" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1A1A1A">Search</text>
     <circle cx="499.0" cy="416.0" r="5.0" fill="#D1FAE5" stroke="#1B6B5F" stroke-width="0.85"/><path d="M 496.7,416.1 L 498.4,418.0 L 501.6,414.0" fill="none" stroke="#1B6B5F" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
     <circle cx="388.0" cy="449.0" r="8.5" fill="#143973"/><text x="388.0" y="452.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#FFFFFF">2</text>
-    <rect x="402.0" y="437.0" width="108.0" height="24.0" rx="4.0" fill="#FAD8E1" stroke="#B83B57" stroke-width="0.95"/>
+    <rect x="402.0" y="437.0" width="108.0" height="24.0" rx="4" fill="#FAD8E1" stroke="#B83B57" stroke-width="0.95"/>
     <text x="415.0" y="452.4" text-anchor="middle" font-family="Courier New, monospace" font-size="9.2" font-weight="700" fill="#B83B57">&lt;/&gt;</text>
     <text x="428.0" y="452.8" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1A1A1A">Python</text>
     <circle cx="499.0" cy="449.0" r="5.0" fill="#FCE7EC" stroke="#B83B57" stroke-width="0.85"/><line x1="496.9" y1="446.9" x2="501.1" y2="451.1" stroke="#B83B57" stroke-width="1.3" stroke-linecap="round"/><line x1="501.1" y1="446.9" x2="496.9" y2="451.1" stroke="#B83B57" stroke-width="1.3" stroke-linecap="round"/>
     <circle cx="388.0" cy="482.0" r="8.5" fill="#143973"/><text x="388.0" y="485.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#FFFFFF">3</text>
-    <rect x="402.0" y="470.0" width="108.0" height="24.0" rx="4.0" fill="#D4EFE8" stroke="#1B6B5F" stroke-width="0.95"/>
+    <rect x="402.0" y="470.0" width="108.0" height="24.0" rx="4" fill="#D4EFE8" stroke="#1B6B5F" stroke-width="0.95"/>
     <ellipse cx="415.0" cy="478.5" rx="4.5" ry="2.0" fill="#FFFFFF" stroke="#1B6B5F" stroke-width="0.9"/>
     <path d="M 410.5,478.5 L 410.5,485.5 A 4.5,2.0 0 0,0 419.5,485.5 L 419.5,478.5" fill="none" stroke="#1B6B5F" stroke-width="0.9"/>
     <text x="428.0" y="485.8" font-family="Helvetica, Arial, sans-serif" font-size="10.5" font-weight="700" fill="#1A1A1A">SQL DB</text>
     <circle cx="499.0" cy="482.0" r="5.0" fill="#D1FAE5" stroke="#1B6B5F" stroke-width="0.85"/><path d="M 496.7,482.1 L 498.4,484.0 L 501.6,480.0" fill="none" stroke="#1B6B5F" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>
 
     <g class="react-ring">
-    <circle cx="614.0" cy="448.0" r="18.0" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="0.85"/>
+    <circle cx="614.0" cy="448.0" r="18.5" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="0.85"/>
+    <g transform="translate(614 443) scale(.68)"><g transform="translate(0 0)" data-role="assistant"><title>Agent</title><g transform="translate(0.0,0.0) scale(1.00)"><line x1="0" y1="-8.8" x2="0" y2="-5.4" stroke="#1A1A1A" stroke-width="0.95"/><circle cx="0" cy="-9.2" r="1.4" fill="#1B6B5F"/><rect x="-7.2" y="-5.2" width="14.4" height="11.2" rx="2.6" fill="#D4EFE8" stroke="#1A1A1A" stroke-width="0.9"/><rect x="-4.8" y="-2.6" width="9.6" height="5.2" rx="1.4" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="0.65"/><circle cx="-2.0" cy="0.0" r="1.05" fill="#1B6B5F"/><circle cx="2.0" cy="0.0" r="1.05" fill="#1B6B5F"/></g><text text-anchor="middle" y="27" font-size="12" fill="#152B46">Agent</text></g></g>
     <path d="M 638.0,412.0 Q 662.0,412.0 664.0,436.0" fill="none" stroke="#334155" stroke-width="1.2" marker-end="url(#arr-sm)"/>
     <path d="M 664.0,460.0 Q 662.0,484.0 638.0,484.0" fill="none" stroke="#334155" stroke-width="1.2" marker-end="url(#arr-sm)"/>
     <path d="M 590.0,484.0 Q 566.0,484.0 564.0,460.0" fill="none" stroke="#334155" stroke-width="1.2" marker-end="url(#arr-sm)"/>
@@ -591,7 +592,6 @@
     <text x="614.0" y="487.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10.0" font-weight="700" fill="#1B6B5F">Obs.</text>
     <rect x="541.0" y="438.0" width="46.0" height="20.0" rx="5.0" fill="#FAD8E1" stroke="#B83B57" stroke-width="0.9"/>
     <text x="564.0" y="451.6" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10.0" font-weight="700" fill="#B83B57">Plan</text>
-    <g transform="translate(614.0,449.5) scale(1.12)"><line x1="0" y1="-8.8" x2="0" y2="-5.4" stroke="#1A1A1A" stroke-width="0.95"/><circle cx="0" cy="-9.2" r="1.4" fill="#1B6B5F"/><rect x="-7.2" y="-5.2" width="14.4" height="11.2" rx="2.6" fill="#D4EFE8" stroke="#1A1A1A" stroke-width="0.9"/><rect x="-4.8" y="-2.6" width="9.6" height="5.2" rx="1.4" fill="#FFFFFF" stroke="#1A1A1A" stroke-width="0.65"/><circle cx="-2.0" cy="0.0" r="1.05" fill="#1B6B5F"/><circle cx="2.0" cy="0.0" r="1.05" fill="#1B6B5F"/></g>
     </g>
     <text x="614" y="509" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10.4" font-weight="700" fill="#1A1A1A">ReAct Decision Cycle</text>
   </g>
@@ -639,6 +639,7 @@
     <line x1="738" y1="388" x2="1058" y2="388" stroke="#CBD5E1" stroke-width="0.85" stroke-dasharray="3,2"/>
 
     <text x="898" y="410" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11.2" font-weight="700" fill="#2C3540">Embedded Diagnostic Mini-Plots</text>
+    <g data-source="schematic"><title>Schematic</title>
     <defs><linearGradient id="diag-eigenspectrum-742-426-b" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#B8D3F0" stop-opacity="0.55"/><stop offset="100%" stop-color="#DCE9F7" stop-opacity="0.05"/></linearGradient><linearGradient id="diag-eigenspectrum-742-426-t" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#9CD7C8" stop-opacity="0.55"/><stop offset="100%" stop-color="#D4EFE8" stop-opacity="0.05"/></linearGradient></defs>
     <line x1="742.0" y1="445.1" x2="838.0" y2="445.1" stroke="#E2E8F0" stroke-width="0.6" stroke-dasharray="2,2"/>
     <line x1="742.0" y1="464.3" x2="838.0" y2="464.3" stroke="#E2E8F0" stroke-width="0.6" stroke-dasharray="2,2"/>
@@ -652,6 +653,8 @@
     <circle cx="751.6" cy="441.0" r="1.9" fill="#B83B57" stroke="#FFFFFF" stroke-width="0.5"/>
     <circle cx="758.3" cy="449.0" r="1.9" fill="#B83B57" stroke="#FFFFFF" stroke-width="0.5"/>
     <text x="790.0" y="497.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#1A1A1A">Spike vs. Bulk</text>
+    </g>
+    <g data-source="schematic"><title>Schematic</title>
     <defs><linearGradient id="diag-inflection-850-426-b" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#B8D3F0" stop-opacity="0.55"/><stop offset="100%" stop-color="#DCE9F7" stop-opacity="0.05"/></linearGradient><linearGradient id="diag-inflection-850-426-t" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#9CD7C8" stop-opacity="0.55"/><stop offset="100%" stop-color="#D4EFE8" stop-opacity="0.05"/></linearGradient></defs>
     <line x1="850.0" y1="445.1" x2="946.0" y2="445.1" stroke="#E2E8F0" stroke-width="0.6" stroke-dasharray="2,2"/>
     <line x1="850.0" y1="464.3" x2="946.0" y2="464.3" stroke="#E2E8F0" stroke-width="0.6" stroke-dasharray="2,2"/>
@@ -663,6 +666,8 @@
     <circle cx="899.9" cy="449.0" r="5.5" fill="#FAD8E1" fill-opacity="0.75"/>
     <circle cx="899.9" cy="449.0" r="3.0" fill="#B83B57" stroke="#FFFFFF" stroke-width="0.9"/>
     <text x="898.0" y="497.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#1A1A1A">RL Inflection</text>
+    </g>
+    <g data-source="schematic"><title>Schematic</title>
     <defs><linearGradient id="diag-sparkline-958-426-b" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#B8D3F0" stop-opacity="0.55"/><stop offset="100%" stop-color="#DCE9F7" stop-opacity="0.05"/></linearGradient><linearGradient id="diag-sparkline-958-426-t" x1="0%" y1="0%" x2="0%" y2="100%"><stop offset="0%" stop-color="#9CD7C8" stop-opacity="0.55"/><stop offset="100%" stop-color="#D4EFE8" stop-opacity="0.05"/></linearGradient></defs>
     <line x1="958.0" y1="445.1" x2="1054.0" y2="445.1" stroke="#E2E8F0" stroke-width="0.6" stroke-dasharray="2,2"/>
     <line x1="958.0" y1="464.3" x2="1054.0" y2="464.3" stroke="#E2E8F0" stroke-width="0.6" stroke-dasharray="2,2"/>
@@ -680,5 +685,6 @@
     <circle cx="1039.0" cy="471.0" r="1.4" fill="#1B6B5F"/>
     <circle cx="1050.0" cy="452.8" r="1.4" fill="#1B6B5F"/>
     <text x="1006.0" y="497.5" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10.2" font-weight="700" fill="#1A1A1A">Head Activity</text>
+    </g>
   </g>
 </svg>

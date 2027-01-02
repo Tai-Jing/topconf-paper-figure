@@ -118,7 +118,7 @@ def build_llm_catalog_svg() -> str:
     {step_badge(388, 482, 3)}
     {tool_pill(402, 470, w=108, h=24, kind="db", label="SQL DB", status="ok")}
 
-    {react_cycle_ring(614, 448, r=36, labels=("Think", "Act", "Obs.", "Plan"))}
+    {react_cycle_ring(614, 448, r=36, labels=("Think", "Act", "Obs.", "Plan"), center="Agent", role="assistant")}
     <text x="614" y="509" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="10.4" font-weight="700" fill="{ink}">ReAct Decision Cycle</text>
   </g>
 

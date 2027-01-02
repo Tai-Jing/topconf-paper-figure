@@ -40,13 +40,13 @@
 **`topconf-paper-figure`** 将真实顶会 Oral / Best Paper 的人工矢量图（Illustrator / TikZ 审美）沉淀为可执行、可复用的 Agent Skill：
 
 - **6 大顶会经典版式矩阵（A–F 速查选型）**：按论文方法拓扑自动选用 **A（上主线 + 下双局部解剖）**、**B（左主线 + 右局部放大）**、**C（紧凑横向流）**、**D（上总览/推理 + 下两阶段训练）**、**E（上主干 + 下单模块/特征演化放大带）** 或 **F（多列纵向泳道）**，兼顾“0.5 秒直觉印象”与“顶会级学术纵深”。
-- **46 个全方向 LLM / 科学纯矢量原语库 + 视觉化公式**：全面覆盖 **8 大主流 LLM 顶会研究方向**——核心注意力/RoPE/FlashAttention、稀疏 MoE 与 Mamba/SSM、KV-Cache（StreamingLLM/PagedAttention）与 SRAM/HBM 内存墙、投机解码与 2:4 稀疏/量化、RLHF/DPO/GRPO 与 MCTS/ToT 推理树、RAG/向量库/GraphRAG、ReAct/工具调用 Agent、以及多模态交错 Token 丝带与诊断曲线；外加 3D 魔方张量、内嵌 `❄️`/`🔥` 角标梯形编解码器、LoRA 沙漏及**内嵌迷你矩阵热力图的视觉化公式**。
+- **48 个全方向 LLM / 科学纯矢量原语库 + 视觉化公式**：全面覆盖 **8 大主流 LLM 顶会研究方向**——核心注意力/RoPE/FlashAttention、稀疏 MoE 与 Mamba/SSM、KV-Cache（StreamingLLM/PagedAttention）与 SRAM/HBM 内存墙、投机解码与 2:4 稀疏/量化、RLHF/DPO/GRPO 与 MCTS/ToT 推理树、RAG/向量库/GraphRAG、分角色 ReAct/工具调用 Agent（`agent_mark`、计算器/通用工具胶囊）、以及多模态交错 Token 丝带与示意/实测双模式小曲线；外加 3D 魔方张量、外形与训练状态解耦的 `module_block`/梯形编解码器、支持有向流向的 LoRA 沙漏及**内嵌严格对称/实测矩阵热力图的视觉化公式**。
 - **顶会图库风格匹配仿照**：工作流内置从 [topconf-paper-figure-gallery.cn](https://topconf-paper-figure-gallery.cn/) 检索并挑选 **1–2 张与当前论文方法拓扑最匹配的真实顶会主图**，提炼并仿照其分区框架、线条层次与模块语言，绝不套用千篇一律的 AI 模板。
 - **双风格学术审美（彻底去 AI 味）**：同时支持 **风格 1（极简锐利技术风，`rx <= 3`，ICML / NeurIPS 偏爱）** 与 **风格 2（柔和学术容器风，外框 `rx = 8–10` + 浅色平铺标题条 + 粗灰宏观阶段过渡箭头，CVPR / AAAI / MICCAI / IJCV 常见）**；两种风格均严格禁止 `<filter>` 阴影滤镜、霓虹渐变与空洞文字卡片。
 - **语义配色严格统一（同物同色、异物异色）**：低饱和柔和学术色板，每种颜色严格绑定唯一语义——冻结底座（天蓝）、可训练模块（淡粉）、反事实/对比信号（暖橙虚线）、并列 Loss 目标（淡紫）、离线合并部署模型（青绿），底部配水平居中的单行色卡图例。
 - **真实场景具象化 + 内置纯矢量小人/小动物图标库**：拒绝空洞的 `"Input x"` 占位框，按论文领域自动融入真实具象案例——视觉/多模态顶会直接嵌入真实 VQA 实景图与问答对、医学影像直接嵌入真实脱敏 MRI/CT 切片与 ECG 波形、Agent 工作用大尺寸精致机器人/小狐狸代表智能体与路由器；配套醒目尺寸（`1.2–1.5×`）纯矢量图标库（**猫头鹰、小猫、小狐狸、机器人、教授/学生/医生头像、❄、🔥、🛡、✓/✗、⚡**）。
 - **紧凑少留白 + 创新点 3 级视觉高亮（Tier 1 / 2 / 3）**：双栏主图默认压缩至 **`1080 × 445–475 px`**、容器内边距 `10–12 px`、模块间隙 `8–14 px`，配套 `svg_tool.py density` 自动检测空间填充率与空洞；核心创新模块（Tier 1）强制放大 `1.35×–1.6×` 并用**纯矢量双层柔光外环 + `1.8–2.2 px` 加粗主色框（`highlight_frame` / `highlight=True`）+ 加粗主干箭头**突出视觉 C 位，常规底座细线退后，0.5 秒一眼锁定核心贡献。
-- **无损矢量导出 + 强制逐像素 QA 闭环**：内置跨平台工具脚本 [`scripts/svg_tool.py`](scripts/svg_tool.py)，自动按 **`Chrome / Chromium → Inkscape → rsvg-convert → CairoSVG`** 降级导出纯矢量 PDF，自动扫描光栅化滤镜，并强制渲染高清整图、密集连线区**局部放大图**及论文整页 PDF 做肉眼验收。
+- **无损矢量导出 + 嵌套缩放/单双栏审计 + 强制逐像素 QA 闭环**：内置跨平台工具脚本 [`scripts/svg_tool.py`](scripts/svg_tool.py) 与 [`scripts/svg_audit.py`](scripts/svg_audit.py)，支持 macOS / Linux / Windows 自动按 **`Chrome / Edge / Chromium → Inkscape → rsvg-convert → CairoSVG`** 降级导出纯矢量 PDF；完整解析 `viewBox` 与嵌套 `<g transform>` 印刷字号（支持 `--width 220 --width-source columnwidth --strict` 单栏严格检查与 `--pdf` 文字层/位图层复核），配套 **33 项自动化验收回归测试**（[`docs/VALIDATION.md`](docs/VALIDATION.md)）。
 
 ---
 
@@ -88,9 +88,14 @@ topconf-paper-figure/
 ├── README_CN.md                    # 简体中文文档（本文件）
 ├── references/
 │   ├── style_guide.md              # 反 AI 味设计规范、一色一义色板、印刷字号公式与 QA 检查表
-│   └── svg_primitives.py           # 可复用纯矢量 SVG 组件库（3D 张量切片、斜线纹理、正交箭头、学术微图标）
+│   ├── figure_decisions.md         # 首图用途分流、公平并列对照与文本/多模态证据规则
+│   ├── figure_plan.py              # 用途判断、并列面板槽位对齐与证据片段定位辅助
+│   └── svg_primitives.py           # 48 个可复用纯矢量 SVG 原语（3D 张量、LLM 全方向原语、学术微图标）
 ├── scripts/
-│   └── svg_tool.py                 # 跨平台 CLI 工具：lint / export / render-png / zoom / check-pdf
+│   ├── svg_tool.py                 # 跨平台 CLI 工具：lint / export / render-png / density / zoom / check-pdf
+│   └── svg_audit.py                # 真实栏宽、嵌套变换字号与 PDF 文字/位图层静态审计器
+├── tests/
+│   └── test_acceptance.py          # 33 项自动化验收与回归测试（T01–T09）
 └── examples/
     ├── assets/                     # 高对比无版权领域视觉锚点素材（桌面实景照、脑部 FLAIR MRI、3D 机器人）
     ├── build_demo_pipeline.py      # 示例 1（版式 A · 视觉/CV）：多尺度开放词汇定位与掩码分割脚本
@@ -112,7 +117,8 @@ topconf-paper-figure/
 支持 `uv run`（内置 PEP 723 依赖声明）或任意 Python 3.10+ 环境（`lint` 与 `export` 仅需标准库；`render-png` / `zoom` / `check-pdf` 需 `pymupdf` 与 `pillow`）：
 
 ```bash
-# 1. 静态检查 SVG：检测 <filter> 光栅化、大圆角及双栏印刷字号
+# 1. 静态检查 SVG：检测 <filter> 光栅化、大圆角、嵌套变换及印刷字号
+#    （单栏插图可传入真实栏宽：--width 220 --width-source columnwidth --strict）
 python3 scripts/svg_tool.py lint --input examples/demo_pipeline.svg --textwidth-pt 486
 
 # 2. 导出 100% 无损纯矢量 PDF（自动降级：Chrome -> Inkscape -> rsvg-convert -> CairoSVG）

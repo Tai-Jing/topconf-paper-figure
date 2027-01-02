@@ -1,11 +1,12 @@
 """Reusable pure-vector SVG primitives for top-conference architecture diagrams.
 
 All primitives emit flat, crisp, pure-vector SVG markup with ZERO <filter> tags
-so headless Chrome / Inkscape / rsvg-convert export 100% lossless vector PDFs.
+to favor vector export. Inspect the exported PDF for text and raster content.
 """
 from __future__ import annotations
 
 import math
+from html import escape
 
 # ---------------------------------------------------------------------------
 # Paper-harmonized semantic color palette (1 color = 1 semantic meaning)
@@ -482,8 +483,50 @@ def highlight_frame(
     return "\n    ".join(parts)
 
 
-def corner_badge(x: float, y: float, w: float, kind: str = "frozen", inset_x: float = 10.0, inset_y: float = 10.5) -> str:
+def agent_mark(cx: float, cy: float, role: str, name: str) -> str:
+    """Stable, monochrome-readable identity. Keep the same role/name across turns."""
+    if not name.strip():
+        raise ValueError("Provide a speaker, policy ID, group ID or routing label")
+    if role == "assistant":
+        icon = icon_robot(0, 0)
+    elif role == "human":
+        icon = ('<circle cy="-5" r="5" fill="#EDF2FA" stroke="#263E60" stroke-width="1.5"/>'
+                '<path d="M-10 10 Q-10 1 0 1 T10 10Z" fill="#DDE7F6" stroke="#263E60" stroke-width="1.5"/>')
+    elif role == "policy":
+        icon = ('<rect x="-12" y="-10" width="24" height="20" fill="#E5F4F0" stroke="#195953"/>'
+                '<text text-anchor="middle" y="5" fill="#195953" font-size="16">π</text>')
+    elif role == "member":
+        icon = '<circle r="5" fill="#244663"/>'
+    elif role == "router":
+        icon = ('<path d="M-12 0H-5L0 -7H11 M-5 0L0 7H11 M7 -10L11 -7 7 -4 M7 4L11 7 7 10" '
+                'fill="none" stroke="#244663" stroke-width="1.8"/>')
+    else:
+        raise ValueError("Choose human, assistant, policy, member or router")
+    return (f'<g transform="translate({cx} {cy})" data-role="{role}"><title>{escape(name)}</title>{icon}'
+            f'<text text-anchor="middle" y="{19 if role == "member" else 27}" font-size="12" '
+            f'fill="#152B46">{escape(name)}</text></g>')
+
+
+def module_block(x: float, y: float, w: float, h: float, label: str, *,
+                 shape: str = "box", state: str | None = None,
+                 fill: str = "#E9F0FA", stroke: str = "#345982", font_size: float = 13) -> str:
+    """Use equal boxes for peers, tapered blocks only for known bottlenecks."""
+    if shape in ("encode", "decode"):
+        return trapezoid_module(x, y, w, h, direction=shape, label=escape(label), badge=state,
+                                fill=fill, stroke=stroke, font_size=font_size)
+    if shape != "box":
+        raise ValueError("Expected box, encode or decode")
+    return (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="4" fill="{fill}" stroke="{stroke}"/>'
+            f'<text x="{x + w / 2}" y="{y + h / 2 + 4}" text-anchor="middle" font-size="{font_size:g}" '
+            f'fill="#152B46">{escape(label)}</text>{corner_badge(x, y, w, state)}')
+
+
+def corner_badge(x: float, y: float, w: float, kind: str | None = None, inset_x: float = 10.0, inset_y: float = 10.5) -> str:
     """Pin a compact frozen (snowflake) or trainable (flame) badge inside the upper-right corner of a module."""
+    if kind in (None, "unknown", "mixed"):
+        return ""
+    if kind not in ("trainable", "frozen"):
+        raise ValueError(f"Unrecognized training state {kind!r}")
     bx = x + w - inset_x
     by = y + inset_y
     if kind == "trainable":
@@ -609,8 +652,11 @@ def trapezoid_module(
     badge: str | None = None,
     vertical: bool = False,
     highlight: bool = False,
+    *, font_size: float | None = None,
 ) -> str:
     """Draw a refined satin-shaded trapezoid Encoder (shrinking) or Decoder (expanding) with embedded corner badge."""
+    if direction not in ("encode","decode"):
+        raise ValueError("Choose encode or decode")
     p = PALETTE
     base_fl = fill or (p["blue_f"] if direction == "encode" else p["rose_f"])
     st = stroke or (p["blue_deep"] if direction == "encode" else p["rose_deep"])
@@ -650,16 +696,16 @@ def trapezoid_module(
     if label and sub_label:
         parts.append(
             f'<text x="{cx:.1f}" y="{cy-2.5:.1f}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" '
-            f'font-size="11.6" font-weight="700" fill="{ink}">{label}</text>'
+            f'font-size="{font_size or 11.6:g}" font-weight="700" fill="{ink}">{label}</text>'
             f'<text x="{cx:.1f}" y="{cy+13.0:.1f}" text-anchor="middle" font-family="Times New Roman, serif" '
             f'font-size="12.2" font-style="italic" font-weight="700" fill="{st}">{sub_label}</text>'
         )
     elif label:
         parts.append(
             f'<text x="{cx:.1f}" y="{cy+4.2:.1f}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" '
-            f'font-size="11.8" font-weight="700" fill="{ink}">{label}</text>'
+            f'font-size="{font_size or 11.8:g}" font-weight="700" fill="{ink}">{label}</text>'
         )
-    if badge in ("frozen", "trainable"):
+    if badge is not None:
         parts.append(corner_badge(bx - 10.0, by - 10.5, 20.0, kind=badge, inset_x=10.0, inset_y=10.5))
     return "\n    ".join(parts)
 
@@ -674,6 +720,7 @@ def lora_bowtie(
     stroke: str | None = None,
     label: str = "LoRA",
     orientation: str = "vertical",
+    *, gap: float = 2.6, font_size: float = 11.2, directed: bool = False,
 ) -> str:
     """Draw a refined paired low-rank bottleneck bowtie/hourglass with crisp A/B labels & rank-r waist."""
     p = PALETTE
@@ -681,7 +728,10 @@ def lora_bowtie(
     f2 = fill_bot or p["loss_f"]
     st = stroke or p["rose_deep"]
     st2 = p["loss_deep"] if stroke is None else stroke
-    gap = 2.6
+    if orientation not in ("horizontal", "vertical") or not 0 <= gap < (w if orientation == "horizontal" else h):
+        raise ValueError("Check LoRA orientation and gap")
+    if directed and gap < 12:
+        raise ValueError("Allow at least 12 units for the A to B arrow")
     gid = f"lora-{int(x)}-{int(y)}"
     parts = [
         f'<defs><linearGradient id="{gid}" x1="0%" y1="0%" x2="0%" y2="100%">'
@@ -696,8 +746,8 @@ def lora_bowtie(
         p2 = f"{x+half_w+gap:.1f},{y+neck:.1f} {x+w:.1f},{y:.1f} {x+w:.1f},{y+h:.1f} {x+half_w+gap:.1f},{y+h-neck:.1f}"
         parts.append(f'<polygon points="{p1}" fill="{f1}" stroke="{st}" stroke-width="0.9" stroke-linejoin="round"/>')
         parts.append(f'<polygon points="{p2}" fill="{f2}" stroke="{st2}" stroke-width="0.9" stroke-linejoin="round"/>')
-        parts.append(f'<text x="{x+half_w*0.44:.1f}" y="{y+h/2+3.6:.1f}" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.2" font-style="italic" font-weight="700" fill="{st}">A</text>')
-        parts.append(f'<text x="{x+w-half_w*0.44:.1f}" y="{y+h/2+3.6:.1f}" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.2" font-style="italic" font-weight="700" fill="{st2}">B</text>')
+        parts.append(f'<text x="{x+half_w*0.44:.1f}" y="{y+h/2+3.6:.1f}" text-anchor="middle" font-family="Times New Roman, serif" font-size="{font_size:g}" font-style="italic" font-weight="700" fill="{st}">A</text>')
+        parts.append(f'<text x="{x+w-half_w*0.44:.1f}" y="{y+h/2+3.6:.1f}" text-anchor="middle" font-family="Times New Roman, serif" font-size="{font_size:g}" font-style="italic" font-weight="700" fill="{st2}">B</text>')
     else:
         half_h = (h - gap) / 2.0
         neck = w * 0.28
@@ -705,15 +755,45 @@ def lora_bowtie(
         p2 = f"{x+neck:.1f},{y+half_h+gap:.1f} {x+w-neck:.1f},{y+half_h+gap:.1f} {x+w:.1f},{y+h:.1f} {x:.1f},{y+h:.1f}"
         parts.append(f'<polygon points="{p1}" fill="{f1}" stroke="none"/><polygon points="{p1}" fill="url(#{gid})" stroke="{st}" stroke-width="0.9" stroke-linejoin="round"/>')
         parts.append(f'<polygon points="{p2}" fill="{f2}" stroke="none"/><polygon points="{p2}" fill="url(#{gid})" stroke="{st2}" stroke-width="0.9" stroke-linejoin="round"/>')
-        parts.append(f'<line x1="{x+neck-5:.1f}" y1="{y+half_h+gap/2:.1f}" x2="{x+w-neck+5:.1f}" y2="{y+half_h+gap/2:.1f}" stroke="{p["gray_line"]}" stroke-width="0.7" stroke-dasharray="2,1.5"/>')
-        parts.append(f'<text x="{x+w/2:.1f}" y="{y+half_h*0.64:.1f}" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.0" font-style="italic" font-weight="700" fill="{st}">A</text>')
-        parts.append(f'<text x="{x+w/2:.1f}" y="{y+half_h+gap+half_h*0.72:.1f}" text-anchor="middle" font-family="Times New Roman, serif" font-size="11.0" font-style="italic" font-weight="700" fill="{st2}">B</text>')
+        if not directed:
+            parts.append(f'<line x1="{x+neck-5:.1f}" y1="{y+half_h+gap/2:.1f}" x2="{x+w-neck+5:.1f}" y2="{y+half_h+gap/2:.1f}" stroke="{p["gray_line"]}" stroke-width="0.7" stroke-dasharray="2,1.5"/>')
+        parts.append(f'<text x="{x+w/2:.1f}" y="{y+half_h*0.64:.1f}" text-anchor="middle" font-family="Times New Roman, serif" font-size="{font_size:g}" font-style="italic" font-weight="700" fill="{st}">A</text>')
+        parts.append(f'<text x="{x+w/2:.1f}" y="{y+half_h+gap+half_h*0.72:.1f}" text-anchor="middle" font-family="Times New Roman, serif" font-size="{font_size:g}" font-style="italic" font-weight="700" fill="{st2}">B</text>')
+    if directed:
+        cx, cy = x+w/2, y+h/2
+        wire = (f"M{cx-gap/2:g} {cy:g}h{gap-2:g}" if orientation == "horizontal"
+                else f"M{cx:g} {cy-gap/2:g}v{gap-2:g}")
+        parts.append(f'<path d="{wire}" stroke="{p["ink"]}" stroke-width="1.4" marker-end="url(#arr-sm)"/>')
     if label:
         parts.append(
             f'<text x="{x+w/2:.1f}" y="{y+h+14.0:.1f}" text-anchor="middle" font-family="Times New Roman, serif" '
             f'font-size="12.0" font-weight="700" fill="{p["ink"]}">{label}</text>'
         )
     return "\n    ".join(parts)
+
+
+def _data_mode(source, values):
+    if source is None:
+        return "schematic" if values is None else "measured"
+    if source not in ("measured", "schematic"):
+        raise ValueError("Choose measured or schematic")
+    if source == "measured" and values is None:
+        raise ValueError("Missing measured values. Supply the source matrix or series and its units.")
+    if source == "schematic" and values is not None:
+        raise ValueError("Remove values for a schematic, or use measured for supplied data")
+    return source
+
+
+def _range(numbers, limits=None):
+    if not numbers or any(isinstance(v, bool) or not math.isfinite(v) for v in numbers):
+        raise ValueError("Provide finite numeric observations")
+    low, high = min(numbers), max(numbers)
+    if limits is not None:
+        a, b = limits
+        if not (math.isfinite(a) and math.isfinite(b) and a <= low <= high <= b):
+            raise ValueError("The color scale must cover all visible observations")
+        return a, b
+    return low, high
 
 
 def matrix_heatmap(
@@ -725,15 +805,34 @@ def matrix_heatmap(
     palette: str = "coolwarm",
     border: str | None = None,
     label: str = "",
+    *, values=None, source: str | None = None, limits: tuple[float, float] | None = None,
 ) -> str:
-    """Draw a pure-vector 2D matrix heatmap grid (embeddable inside modules or inline Visual Equations).
+    """Square matrix. Row zero is at the top. Masks never transpose observations.
 
-    Kinds:
-      - "full": dense symmetric/covariance heatmap (e.g., Hessian H, whitened geometry Z)
-      - "lower_tri": lower-triangular factor (e.g., Cholesky L_0)
-      - "diag": diagonal matrix (e.g., prior / isotropic scaling)
-      - "block_diag": sparse block-diagonal attention or group interaction matrix
+    Pass the same (low, high) and palette for comparable panels. Without
+    observations only the structure is shown. Labels may contain trusted SVG tspans.
     """
+    source = _data_mode(source, values)
+    if kind not in ("full", "lower_tri", "diag", "block_diag"):
+        raise ValueError(f"Unknown matrix mask {kind!r}")
+    if values is not None:
+        n = len(values)
+        if not n or any(len(row) != n for row in values):
+            raise ValueError("Provide a non-empty square matrix")
+    if n <= 0 or size <= 0 or palette not in ("coolwarm", "blues", "amber"):
+        raise ValueError("Check matrix dimensions and palette")
+    if source == "schematic" and limits is not None:
+        raise ValueError("A schematic has no numerical scale")
+
+    def visible(i, j):
+        block = max(2, n // 3)
+        return (kind == "full" or (kind == "diag" and i == j)
+                or (kind == "lower_tri" and i >= j)
+                or (kind == "block_diag" and i // block == j // block))
+
+    if values is not None:
+        low, high = _range([v for i, row in enumerate(values)
+                            for j, v in enumerate(row) if visible(i, j)], limits)
     p = PALETTE
     cw = size / n
     st = border or "#94A3B8"
@@ -744,39 +843,50 @@ def matrix_heatmap(
     else:  # coolwarm diverging (authentic scientific matrix palette)
         ramp = ["#2563EB", "#93C5FD", "#EFF6FF", "#FED7AA", "#EA580C"]
 
-    parts = [f'<g class="matrix-heatmap">']
+    scale = "" if values is None else f' data-min="{low}" data-max="{high}"'
+    parts = [f'<g class="matrix-heatmap" data-source="{source}"{scale}>']
+    if values is None:
+        parts.append("<title>Schematic</title>")
+    bsize = max(2, n // 3)
     for r in range(n):
         for c in range(n):
-            val_idx = 2
-            if kind == "lower_tri":
-                if c > r:
-                    col = "#FFFFFF"
+            attr = f'data-row="{r}" data-col="{c}"'
+            if not visible(r, c):
+                col = "#FFFFFF"
+                attr += ' data-mask="true"'
+            elif values is None:
+                # Strictly symmetric / mask-structured scientific schematic (never pseudo-random data)
+                if kind == "diag":
+                    col = ramp[0]
+                elif kind == "lower_tri":
+                    col = ramp[4 if r == c else ((r * 3 + c * 5) % 4)]
+                elif kind == "block_diag":
+                    col = ramp[4 if r == c else (3 if (r + c) % 2 == 0 else 1)]
                 else:
-                    val_idx = 4 if r == c else ((r * 3 + c * 5) % 4)
+                    dist = abs(r - c)
+                    if dist == 0:
+                        val_idx = 4
+                    elif dist == 1:
+                        val_idx = 3 if (r + c) % 3 != 0 else 1
+                    else:
+                        val_idx = ((r + c) * 2 + min(r, c) * max(r, c)) % 4
                     col = ramp[val_idx]
-            elif kind == "diag":
-                col = ramp[0] if r == c else "#FFFFFF"
-            elif kind == "block_diag":
-                bsize = max(2, n // 3)
-                in_blk = (r // bsize) == (c // bsize)
-                if not in_blk:
-                    col = "#F8FAFC"
-                else:
-                    col = ramp[4] if r == c else ramp[3 if (r + c) % 2 == 0 else 1]
             else:
-                # Structured symmetric-ish covariance pattern (stronger diagonal + off-diagonal clusters)
-                dist = abs(r - c)
-                if dist == 0:
-                    val_idx = 4
-                elif dist == 1:
-                    val_idx = 3 if (r + c) % 3 != 0 else 1
-                else:
-                    val_idx = (r * 2 + c * 3) % 4
-                col = ramp[val_idx]
+                value = values[r][c]
+                t = (value - low) / (high - low) if high != low else 0.5
+                col = ramp[round(t * (len(ramp) - 1))]
+                attr += f' data-value="{value}"'
             parts.append(
-                f'<rect x="{x+c*cw:.2f}" y="{y+r*cw:.2f}" width="{cw:.2f}" height="{cw:.2f}" '
+                f'<rect {attr} x="{x+c*cw:.2f}" y="{y+r*cw:.2f}" width="{cw:.2f}" height="{cw:.2f}" '
                 f'fill="{col}" stroke="#FFFFFF" stroke-width="0.35"/>'
             )
+    if values is not None:
+        footer = y + size + (29 if label else 14)
+        for i, color in enumerate(ramp):
+            parts.append(f'<rect x="{x+i*size/5}" y="{footer-9}" width="{size/5}" height="5" fill="{color}"/>')
+        for xpos, anchor, value in ((x, "start", low), (x+size, "end", high)):
+            parts.append(f'<text x="{xpos}" y="{footer+9}" text-anchor="{anchor}" '
+                         f'font-size="12" fill="#233951">{value:g}</text>')
     parts.append(f'<rect x="{x:.1f}" y="{y:.1f}" width="{size:.1f}" height="{size:.1f}" fill="none" stroke="{st}" stroke-width="0.9"/>')
     if label:
         parts.append(
@@ -1500,14 +1610,20 @@ def grpo_group_rollout(
     y: float,
     w: float = 166.0,
     h: float = 84.0,
-    rewards: tuple[float, ...] = (0.92, 0.18, 0.85, 0.25),
+    rewards: tuple[float, ...] | None = None,
     label: str = "GRPO Group Advantage",
 ) -> str:
     """Draw a refined GRPO / RLVR group-sampling rollout with smooth S-curve forks & inline reward meter fills."""
     p = PALETTE
     ink = p["ink"]
-    n = len(rewards)
-    parts = ['<g class="grpo-group">']
+    if rewards is not None:
+        _range(rewards)
+    n = len(rewards) if rewards is not None else 4
+    normalized = rewards is not None and all(0 <= score <= 1 for score in rewards)
+    src_mode = "schematic" if rewards is None else "measured"
+    parts = [f'<g class="grpo-group" data-source="{src_mode}">']
+    if rewards is None:
+        parts.append("<title>Schematic</title>")
     py = y + h / 2.0
     parts.append(f'<rect x="{x:.1f}" y="{py-15:.1f}" width="32.0" height="30.0" rx="3.5" fill="{p["blue_f"]}" stroke="{p["blue_deep"]}" stroke-width="0.9"/>')
     parts.append(f'<text x="{x+16:.1f}" y="{py+4.2:.1f}" text-anchor="middle" font-family="Times New Roman, serif" font-size="13.2" font-style="italic" font-weight="700" fill="{p["blue_deep"]}">π<tspan dy="2" font-size="9.0">θ</tspan></text>')
@@ -1521,22 +1637,28 @@ def grpo_group_rollout(
     parts.append(f'<line x1="{gx+8:.1f}" y1="{py+2.5:.1f}" x2="{gx+gw-8:.1f}" y2="{py+2.5:.1f}" stroke="{p["loss_deep"]}" stroke-width="0.55" stroke-opacity="0.4"/>')
     parts.append(f'<text x="{gx+gw/2:.1f}" y="{py+15.0:.1f}" text-anchor="middle" font-family="Times New Roman, serif" font-size="9.8" fill="{ink}">(rᵢ−μ)/σ</text>')
 
-    for i, rval in enumerate(rewards):
+    mean_r = (sum(rewards) / len(rewards)) if rewards else 0.5
+    for i in range(n):
         ry = y + i * step
         rmid = ry + rh / 2.0
-        good = rval >= 0.5
-        fl = "#F2FBF8" if good else "#FFF5F7"
-        meter = p["teal_mid"] if good else p["rose_mid"]
-        st = p["teal_deep"] if good else p["rose_deep"]
+        if normalized:
+            good = rewards[i] >= mean_r
+            fl = "#F2FBF8" if good else "#FFF5F7"
+            meter = p["teal_mid"] if good else p["rose_mid"]
+            st = p["teal_deep"] if good else p["rose_deep"]
+        else:
+            fl, st, meter = p["blue_f"], p["blue_deep"], p["blue_mid"]
+        caption = f"o{i+1}" if rewards is None else f"o{i+1}: {rewards[i]:g}"
         # Smooth S-curve cubic Bezier fan-out & converge
         parts.append(f'<path d="M {x+32:.1f},{py:.1f} C {x+42:.1f},{py:.1f} {ox-10:.1f},{rmid:.1f} {ox-2:.1f},{rmid:.1f}" fill="none" stroke="#475569" stroke-width="0.9" marker-end="url(#arr-sm)"/>')
         parts.append(f'<rect x="{ox:.1f}" y="{ry:.1f}" width="{ow:.1f}" height="{rh:.1f}" rx="2.5" fill="{fl}" stroke="{st}" stroke-width="0.8"/>')
         # Inline proportional reward fill bar inside pill
-        mw = max(4.0, (ow - 1.6) * min(1.0, max(0.0, rval)))
-        parts.append(f'<rect x="{ox+0.8:.1f}" y="{ry+0.8:.1f}" width="{mw:.1f}" height="{rh-1.6:.1f}" rx="1.8" fill="{meter}" fill-opacity="0.45"/>')
+        if normalized:
+            mw = max(3.0, (ow - 1.6) * rewards[i])
+            parts.append(f'<rect x="{ox+0.8:.1f}" y="{ry+0.8:.1f}" width="{mw:.1f}" height="{rh-1.6:.1f}" rx="1.8" fill="{meter}" fill-opacity="0.45"/>')
         parts.append(
             f'<text x="{ox+ow/2:.1f}" y="{ry+rh*0.74:.1f}" text-anchor="middle" font-family="Times New Roman, serif" '
-            f'font-size="9.8" font-weight="700" fill="{st}">o{i+1}: {rval:.1f}</text>'
+            f'font-size="9.8" font-weight="700" fill="{st}">{caption}</text>'
         )
         parts.append(f'<path d="M {ox+ow:.1f},{rmid:.1f} C {ox+ow+9:.1f},{rmid:.1f} {gx-9:.1f},{py:.1f} {gx-2:.1f},{py:.1f}" fill="none" stroke="{st}" stroke-width="0.9"/>')
 
@@ -1808,18 +1930,24 @@ def tool_pill(
     y: float,
     w: float = 92.0,
     h: float = 24.0,
-    kind: str = "search",
-    label: str = "Search",
+    kind: str = "tool",
+    label: str = "",
     status: str | None = None,
+    *, font_size: float = 10.5, rx: float = 4.,
 ) -> str:
-    """Draw a pure-vector LLM Agent tool-call pill with mini tool icon and optional ✓/✗ execution status."""
+    """Status belongs to this call only. Leave unset for capability lists."""
+    if kind not in ("code", "db", "search", "calculator", "tool"):
+        raise ValueError(f"Unsupported tool {kind!r}. Use kind='tool' with an explicit label.")
+    if status not in (None, "ok", "fail"):
+        raise ValueError("Expected ok, fail or None for execution status")
+    label = escape(label or kind.capitalize())
     p = PALETTE
     ink = p["ink"]
     cy = y + h / 2.0
     ix = x + 13.0
     fl = p["teal_f"] if status == "ok" else (p["rose_f"] if status == "fail" else p["slate_f"])
     st = p["teal_deep"] if status == "ok" else (p["rose_deep"] if status == "fail" else p["blue_deep"])
-    parts = [f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="4.0" fill="{fl}" stroke="{st}" stroke-width="0.95"/>']
+    parts = [f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx:g}" fill="{fl}" stroke="{st}" stroke-width="0.95"/>']
     if kind == "code":
         parts.append(
             f'<text x="{ix:.1f}" y="{cy+3.4:.1f}" text-anchor="middle" font-family="Courier New, monospace" '
@@ -1828,12 +1956,20 @@ def tool_pill(
     elif kind == "db":
         parts.append(f'<ellipse cx="{ix:.1f}" cy="{cy-3.5:.1f}" rx="4.5" ry="2.0" fill="#FFFFFF" stroke="{st}" stroke-width="0.9"/>')
         parts.append(f'<path d="M {ix-4.5:.1f},{cy-3.5:.1f} L {ix-4.5:.1f},{cy+3.5:.1f} A 4.5,2.0 0 0,0 {ix+4.5:.1f},{cy+3.5:.1f} L {ix+4.5:.1f},{cy-3.5:.1f}" fill="none" stroke="{st}" stroke-width="0.9"/>')
-    else:  # search magnifying glass
+    elif kind == "calculator":
+        parts.append(
+            f'<g transform="translate({ix} {cy})" stroke="{st}" fill="none">'
+            '<rect x="-5" y="-7" width="10" height="14" rx="1"/>'
+            '<path d="M-3 -4H3 M-3 0H-1 M1 0H3 M-3 3H-1 M1 3H3" stroke-width="1.6"/></g>')
+    elif kind == "tool":
+        parts.append(f'<path d="M{ix-4} {cy-5}h-2v10h2m8 0h2v-10h-2M{ix-2} {cy}h4" '
+                     f'fill="none" stroke="{st}" stroke-width="1.4"/>')
+    elif kind == "search":
         parts.append(f'<circle cx="{ix-1.2:.1f}" cy="{cy-1.2:.1f}" r="4.0" fill="#FFFFFF" stroke="{st}" stroke-width="1.1"/>')
         parts.append(f'<line x1="{ix+1.8:.1f}" y1="{cy+1.8:.1f}" x2="{ix+5.0:.1f}" y2="{cy+5.0:.1f}" stroke="{st}" stroke-width="1.35" stroke-linecap="round"/>')
     parts.append(
-        f'<text x="{x+26:.1f}" y="{cy+3.8:.1f}" font-family="Helvetica, Arial, sans-serif" '
-        f'font-size="10.5" font-weight="700" fill="{ink}">{label}</text>'
+        f'<text x="{x+26:.1f}" y="{cy+font_size*.36:.1f}" font-family="Helvetica, Arial, sans-serif" '
+        f'font-size="{font_size:g}" font-weight="700" fill="{ink}">{label}</text>'
     )
     if status == "ok":
         parts.append(icon_check(x + w - 11.0, cy, r=5.0))
@@ -1847,6 +1983,7 @@ def react_cycle_ring(
     cy: float,
     r: float = 34.0,
     labels: tuple[str, str, str, str] = ("Think", "Act", "Obs.", "Plan"),
+    *, center: str | None = None, role: str | None = None,
 ) -> str:
     """Draw a refined 4-node cyclic ReAct decision loop with smooth Bezier arcs & concentric core halo."""
     p = PALETTE
@@ -1855,8 +1992,15 @@ def react_cycle_ring(
     strokes = [p["blue_deep"], p["amber_deep"], p["teal_deep"], p["rose_deep"]]
     coords = [(cx, cy - r), (cx + r + 14.0, cy), (cx, cy + r), (cx - r - 14.0, cy)]
     parts = ['<g class="react-ring">']
-    # Soft concentric inner badge halo behind center robot
-    parts.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="18.0" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="0.85"/>')
+    # No implied actor. A role needs a name, even in a monochrome loop.
+    if role and not center:
+        raise ValueError("A center role needs a name")
+    if role or center:
+        parts.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="18.5" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="0.85"/>')
+    if role:
+        parts.append(f'<g transform="translate({cx} {cy-5}) scale(.68)">{agent_mark(0, 0, role, center)}</g>')
+    elif center:
+        parts.append(f'<text x="{cx}" y="{cy+4}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="{ink}">{escape(center)}</text>')
     rx_o, ry_o = r + 14.0, r
     arcs = [
         (cx + 24, cy - ry_o, cx + rx_o - 2, cy - ry_o, cx + rx_o, cy - 12),
@@ -1872,7 +2016,6 @@ def react_cycle_ring(
             f'<text x="{nx:.1f}" y="{ny+3.6:.1f}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" '
             f'font-size="10.0" font-weight="700" fill="{st}">{lbl}</text>'
         )
-    parts.append(icon_robot(cx, cy + 1.5, scale=1.12))
     parts.append("</g>")
     return "\n    ".join(parts)
 
@@ -1927,13 +2070,29 @@ def diagnostic_sparkline(
     h: float = 46.0,
     mode: str = "eigenspectrum",
     label: str = "",
+    *, values=None, source: str | None = None,
 ) -> str:
-    """Draw a refined embedded scientific diagnostic mini-plot with faint gridlines & pure-vector area gradients."""
+    """Supplied series are connected in index order, without smoothing or extrapolation."""
+    source = _data_mode(source, values)
+    if w <= 0 or h <= 0 or mode not in ("eigenspectrum", "inflection", "sparkline"):
+        raise ValueError("Check dimensions and diagnostic mode")
+    if source == "measured":
+        if len(values) < 2:
+            raise ValueError("A trace needs at least two observations")
+        lo, hi = _range(values)
+        points = " ".join(
+            f"{x + w*i/(len(values)-1):.4f},{y+h*(1-(v-lo)/(hi-lo) if hi!=lo else 0.5):.4f}"
+            for i, v in enumerate(values))
+        return (f'<polyline data-source="measured" data-min="{lo}" data-max="{hi}" '
+                f'points="{points}" stroke="#195953" stroke-width="1.6" fill="none"/>'
+                f'<text x="{x+w/2}" y="{y+h+13}" text-anchor="middle" font-size="11">{escape(label)}</text>')
+    label = escape(label) if label else ""
     p = PALETTE
     ink = p["ink"]
     base_y = y + h
     gid = f"diag-{mode}-{int(x)}-{int(y)}"
-    parts = [
+    parts = ['<g data-source="schematic"><title>Schematic</title>']
+    parts += [
         f'<defs>'
         f'<linearGradient id="{gid}-b" x1="0%" y1="0%" x2="0%" y2="100%">'
         f'<stop offset="0%" stop-color="{p["blue_mid"]}" stop-opacity="0.55"/><stop offset="100%" stop-color="{p["blue_f"]}" stop-opacity="0.05"/>'
@@ -1983,4 +2142,5 @@ def diagnostic_sparkline(
             f'<text x="{x+w/2:.1f}" y="{base_y+13.5:.1f}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" '
             f'font-size="10.2" font-weight="700" fill="{ink}">{label}</text>'
         )
+    parts.append("</g>")
     return "\n    ".join(parts)
