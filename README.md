@@ -36,13 +36,13 @@ Most AI-generated architecture diagrams immediately scream **"AI-made SaaS dashb
 **`topconf-paper-figure`** turns authentic human-drafted Oral / Best-Paper vector conventions into an executable Agent Skill:
 
 - **6-Pattern Top-Conference Layout Matrix (Layouts A–F)**：Never forces every paper into one rigid box grid — selects across **A (Top Macro Spine + Bottom Twin Micro)**, **B (Left Macro + Right Micro Zoom-In)**, **C (Compact Horizontal Flow)**, **D (Top Overview/Inference + Bottom 2-Stage Training)**, **E (Top Full-Width Spine + Bottom Module/Evolution Strip)**, and **F (Vertical Multi-Column Swimlanes)** using a built-in Paper-Type Quick-Select Table.
-- **46 Pure-Vector Scientific & Full-Spectrum LLM Primitives + Inline Visual Equations（46 个全方向 LLM/科学纯矢量原语 + 视觉化公式）**：Grounded in real accepted NeurIPS / ICML / ICLR / ACL diagrams across **all 8 LLM directions** — Attention/RoPE/FlashAttention, Sparse MoE & Mamba/SSM, KV-Cache (`StreamingLLM`/`PagedAttention`) & SRAM/HBM walls, Speculative Decoding & 2:4 Sparsity/Quantization, RLHF/DPO/GRPO & MCTS/ToT search trees, RAG/Vector DB/GraphRAG, ReAct/Tool-Use Agents, and Interleaved Multimodal Ribbons + Diagnostic Mini-Plots — plus 3D cubes, trapezoid Enc/Dec with embedded corner `❄️`/`🔥` badges, LoRA bowties, and inline matrix-heatmap visual equations.
+- **48 Pure-Vector Scientific & Full-Spectrum LLM Primitives + Inline Visual Equations（48 个全方向 LLM/科学纯矢量原语 + 视觉化公式）**：Grounded in real accepted NeurIPS / ICML / ICLR / ACL diagrams across **all 8 LLM directions** — Attention/RoPE/FlashAttention, Sparse MoE & Mamba/SSM, KV-Cache (`StreamingLLM`/`PagedAttention`) & SRAM/HBM walls, Speculative Decoding & 2:4 Sparsity/Quantization, RLHF/DPO/GRPO & MCTS/ToT search trees, RAG/Vector DB/GraphRAG, Role-Aware ReAct/Tool-Use Agents (`agent_mark`, `calculator`/`tool` pills), and Interleaved Multimodal Ribbons + Schematic/Measured Mini-Plots — plus 3D cubes, decoupled `module_block`/trapezoid Enc/Dec with validated corner `❄️`/`🔥` badges, directed LoRA bowties, and inline symmetric/measured matrix-heatmap visual equations.
 - **Gallery-Matched Style Emulation（从顶会图库精准匹配仿照风格）**：Actively browses [topconf-paper-figure-gallery.cn](https://topconf-paper-figure-gallery.cn/) at design time to select 1–2 published CVPR / ICML / NeurIPS diagrams whose structural topology best matches your paper's method, then emulates their visual grammar without copying unrelated content.
 - **Dual Authentic Academic Styles — Zero AI Look（双风格去 AI 味）**：Supports both **Style 1 (Crisp Technical, `rx <= 3`, ICML/NeurIPS favorite)** and **Style 2 (Soft Academic Container, `rx = 8–10` outer `stage_banner_box` + flat pastel header bands + thick neutral `block_arrow` macro connectors, CVPR/AAAI/MICCAI/IJCV favorite)**, while strictly forbidding `<filter>` drop shadows, neon gradients, and empty SaaS text cards.
 - **Strict Semantic Color Unification（同物同色、异物异色）**：Every muted pastel maps 1-to-1 to a single semantic role (Frozen Backbone = Sky Blue, Trainable Adapter = Soft Rose, Counterfactual Contrast = Warm Amber, Sibling Loss Blocks = Soft Lavender, Merged Deployed Model = Soft Teal), backed by a centered single-row legend.
 - **0.5-Second Conceptual Clarity, Concrete Domain Anchors & Pure-Vector Mascots**：Replaces abstract `"Input x"` placeholders with concrete domain scenarios (real VQA photos & Q/A pairs for Vision/VLMs, real MRI/CT slices & ECG waves for Medical AI, prominent robot/fox mascots & concrete tasks for Agent papers), paired with intuitive `✓/✗` gates and visibly sized (`1.2–1.5×`) pure-vector academic mascots (`owl`, `cat`, `fox`, `robot`, `teacher`, `student`, `doctor`, `❄`, `🔥`, `🛡`, `⚡`).
 - **Compact Spatial Budget & 3-Tier Visual Weight Hierarchy（紧凑少留白 + 创新点 3 级视觉高亮）**：Targets compact **`1080 × 445–475 px`** two-column canvases (`10–12 px` padding, `8–14 px` gaps) paired with an automated `svg_tool.py density` whitespace checker, while elevating **Tier 1 core innovations** via enlarged `1.35×–1.6×` focal footprints, bold `1.8–2.2 px` double-halo frames (`highlight_frame` / `highlight=True`), and bold `1.9 px` main-spine arrows so reviewers spot the key contribution in 0.5 seconds.
-- **Lossless Vector Export + Mandatory Pixel QA（无损矢量导出 + 强制逐像素验收）**：Includes `scripts/svg_tool.py` with automatic cross-platform fallback (`Chrome / Chromium → Inkscape → rsvg-convert → CairoSVG`), automatic `<filter>` rasterization linting, high-DPI PNG rendering, zoomed wire-junction crops, and compiled LaTeX page-count checking.
+- **Lossless Vector Export, Placement-Aware Audit + Mandatory Pixel QA（无损矢量导出 + 嵌套缩放/单双栏审计 + 强制逐像素验收）**：Includes `scripts/svg_tool.py` & `scripts/svg_audit.py` with automatic cross-platform fallback (macOS/Linux/Windows `Chrome / Edge / Chromium → Inkscape → rsvg-convert → CairoSVG`), full `viewBox` + nested `<g transform>` print-size propagation (`--width 220 --width-source columnwidth --strict`), PDF searchable-text & raster-layer verification (`--pdf`), high-DPI PNG rendering, zoomed wire-junction crops, compiled LaTeX page-count checking, and a 33-test regression suite ([`docs/VALIDATION.md`](docs/VALIDATION.md)).
 
 ---
 
@@ -82,9 +82,14 @@ topconf-paper-figure/
 ├── SKILL.md                        # Agent skill workflow, hard rules, and QA protocol
 ├── references/
 │   ├── style_guide.md              # Anti-AI grammar, semantic palette, print-scale math & QA checklist
-│   └── svg_primitives.py           # Pure-vector SVG components (3D slices, hatches, arrows, micro-icons)
+│   ├── figure_decisions.md         # Purpose triage, fair aligned comparisons & evidence rules
+│   ├── figure_plan.py              # Contracts for figure purpose, aligned panels & traceable excerpts
+│   └── svg_primitives.py           # 48 pure-vector SVG components (3D slices, LLM primitives, micro-icons)
 ├── scripts/
-│   └── svg_tool.py                 # CLI: lint, export (auto-fallback), render-png, zoom, check-pdf
+│   ├── svg_tool.py                 # CLI: lint, export (auto-fallback), render-png, density, zoom, check-pdf
+│   └── svg_audit.py                # Placement-aware SVG transform/font & PDF layer inspector
+├── tests/
+│   └── test_acceptance.py          # 33 automated acceptance & regression checks (T01–T09)
 └── examples/
     ├── assets/                     # High-contrast royalty-free domain visual anchors (tabletop photo, FLAIR MRI, 3D robot)
     ├── build_demo_pipeline.py      # Example 1 (Layout A · Vision/CV): Multi-Scale Open-Vocab Grounding & Mask
@@ -106,7 +111,8 @@ topconf-paper-figure/
 Works with `uv run` (PEP 723 inline dependencies) or any Python 3.10+ environment (`pymupdf` & `pillow` for PNG/zoom/PDF checks; stdlib-only for `lint` & `export`):
 
 ```bash
-# 1. Lint SVG for <filter> rasterization, oversized rx corners, and print-scale typography
+# 1. Lint SVG for <filter> rasterization, oversized rx corners, nested transforms & print-scale typography
+#    (For single-column figures, pass e.g.: --width 220 --width-source columnwidth --strict)
 python3 scripts/svg_tool.py lint --input examples/demo_pipeline.svg --textwidth-pt 486
 
 # 2. Export 100% lossless pure-vector PDF (auto-fallback: Chrome -> Inkscape -> rsvg-convert -> CairoSVG)

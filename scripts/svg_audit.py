@@ -219,6 +219,7 @@ def inspect_svg(
         if (name == "svg" and el is not root) or name in ("use", "textPath", "foreignObject"):
             known = False
             manual.append(f"Resolve <{name}> in the rendered output")
+        parent_size = size
         try:
             matrix = compose(matrix, transform(el.get("transform", "")))
             font = style.get("font-size", el.get("font-size", "inherit"))
@@ -229,8 +230,16 @@ def inspect_svg(
         except ValueError as exc:
             known = False
             manual.append(str(exc))
+        dy_attr = (el.get("dy") or "").strip()
+        is_dy_script = False
+        if name == "tspan" and dy_attr and size <= parent_size * 0.85:
+            try:
+                is_dy_script = abs(length(dy_attr, parent_size)) > 0.2
+            except ValueError:
+                pass
         script = (
             script
+            or is_dy_script
             or style.get("baseline-shift", el.get("baseline-shift")) in ("sub", "super")
             or el.get("data-script") in ("sub", "super")
         )

@@ -54,7 +54,8 @@ in one clock for alignment, and source samples plus sampling rate for a waveform
 - `v.diagnostic_sparkline(0,0,values=ys,source="measured")` uses index order.
   For irregular observations draw the actual x/y coordinates. Supply a legend,
   units and range. No observations means no measured chart. Default miniature
-  plots without data are explicitly illustrative. Keep that caption visible.
+  plots without data carry `data-source="schematic"` and `<title>Schematic</title>`
+  metadata without adding visual label clutter.
 - Use `lint --width 85 --unit mm --scale 1 --width-source linewidth --strict`
   after measuring the paper. With no width the 486 pt result is an estimate.
   The 5.2 pt threshold is a project target. Mark scripts via `baseline-shift`

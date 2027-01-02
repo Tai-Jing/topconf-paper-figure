@@ -48,7 +48,7 @@ and **visualized equations** directly inside the flow:
 | ML / Math Concept | Avoid (Flat Box-Spam) | Use Pure-Vector Primitive (`svg_primitives.py`) |
 |---|---|---|
 | **3D / Spatiotemporal Tensor or Quantization** | Plain rectangle `"Quantized W"` | `voxel_cube_3d(..., mode="feature" \| "quantized" \| "wireframe")` — e.g., blue 3D grid `W` → multi-color Rubik cube `Ŵ` |
-| **Encoder / Decoder** | Inferring training state or compression from the name | `module_block` for peers, `trapezoid_module` for actual bottlenecks. Pin only confirmed update states. |
+| **Encoder / Decoder** | Inferring compression or frozen state from name alone | `module_block(..., shape="box")` for equal-dimension peers; `trapezoid_module(..., direction="encode" \| "decode")` for bottlenecks; pin `❄️`/`🔥` only for confirmed states |
 | **LoRA / Low-Rank Adapter** | Generic rectangle `"LoRA"` | `lora_bowtie(...)` — classic paired hourglass bottleneck |
 | **Hessian / Cholesky / Prior / Block-Sparse Matrix** | Text label `"L_0"`, `"A_block"` | `matrix_heatmap(..., kind="full" \| "lower_tri" \| "diag" \| "block_diag")` |
 | **Matrix / Spectral Equation** | Dense raw LaTeX string only | **Visual Equation:** place mini `matrix_heatmap` tiles directly inline between `+` and `=` operators (e.g., `[P_s] + [α·P_b] + [(1-α)P_b] = [Z*]`) |
@@ -76,22 +76,30 @@ pure-vector helpers from `references/svg_primitives.py` instead of generic boxes
 | **5. RLHF, DPO & GRPO / RLVR** | GRPO group rollouts + reward scores + `(r_i − μ)/σ` advantage, DPO `y_w ✓` / `y_l ✗` preference fork, RL inflection mini-plot | `grpo_group_rollout(...)`, `preference_pair_fork(...)`, `diagnostic_sparkline(mode="inflection")` |
 | **6. Test-Time Search & Reasoning** | MCTS / ToT / PRM colored search tree (feasible, bold-ring selected, pruned, dashed backprop), numbered step badges (`1..N`) | `mcts_search_tree(...)`, `step_badge(...)` |
 | **7. RAG, Knowledge Graphs & Memory** | Stacked retrieved chunks, 3D Vector DB cylinder, GraphRAG multi-hop subgraph, overlapping RAG vs. LLM token distribution fusion | `doc_stack_icon(...)`, `vector_db_cylinder(...)`, `knowledge_graph_mini(...)`, `dual_pdf_fusion(...)` |
-| **8. Agents, Tool-Use & Multimodal** | Tool-call pills (`Search`, `</>` Python, `SQL DB`) with `✓`/`✗`, cyclic `Think–Act–Obs–Plan` ring, interleaved modal token ribbons | `tool_pill(...)`, `react_cycle_ring(...)`, `interleaved_modal_ribbon(...)`, `diagnostic_sparkline(...)` |
+| **8. Agents, Tool-Use & Multimodal** | Role-specific actor marks (`human`/`assistant`/`policy`/`member`/`router`), typed tool pills (`Search`, `</>` Code, `SQL DB`, `Calculator`, `Tool`), cyclic `Think–Act–Obs–Plan` ring, interleaved modal token ribbons | `agent_mark(...)`, `tool_pill(...)`, `react_cycle_ring(...)`, `interleaved_modal_ribbon(...)`, `diagnostic_sparkline(...)` |
 
 ### Visual Impact & Domain-Authentic Visual Anchors
 
-[Choose the drawing by purpose](figure_decisions.md). A concrete task may
-need one verifiable photo, phrase, source line or observation. Conceptual
-diagrams can use unboxed variables. Avatars distinguish named speakers.
-Represent policy parameters by indices and routing decisions by branches.
-Show a real waveform only from supplied samples. Mark any illustrative trace.
+A great conference figure arrests the reviewer's eye within 0.5 seconds on a
+dense printed page. Create **immediate visual impact** by anchoring the pipeline
+with vivid, high-contrast domain imagery, bold semantic focal points (e.g.,
+vector geometry, attention heatmaps, traffic-light gates), and visibly sized
+(`1.2–1.5×`) pure-vector mascots — never dry generic `"Input x"` boxes:
+
+| Research Domain | Concrete Input & Visual Anchor to Embed | Recommended Icons / Mascots |
+|---|---|---|
+| **Vision / Multimodal VLM** | Real cropped VQA photo (`base64` inside `<clipPath>`) + concrete question (*"Where is the mint?"*) & concrete answer (*"C"*) | `icon_owl` (Teacher), `icon_cat` (Student), `❄`, `🔥` |
+| **Medical Imaging & Clinical AI** | Real anonymized MRI/CT/X-ray/pathology slice (or crisp vector `icon_mri_slice`) + ECG/PPG waveform (`icon_ecg_wave`) + concrete clinical rationale | `icon_doctor`, `icon_medical_cross`, `icon_robot` (Clinical LLM), `icon_fox` (MoE Router) |
+| **LLM Agents / Tool-Use / Embodied** | Concrete user task prompt, environment screenshot/state, and concrete tool call + observation trace | `icon_robot` (Agent), `icon_fox` (Planner/Router), `icon_shield_check` (Verifier) |
+| **NLP / Reasoning / Distillation** | Concrete short QA/math prompt + real words on token sensitivity bars (*"The / cube / is / ... / red"*) | `icon_teacher`, `icon_student`, `icon_check` / `icon_cross` |
 
 ---
 
 ## 1. Anti-AI Visual Rules & Dual Academic Style Spectrum
 
 Real top-conference papers span **two authentic academic aesthetic styles**
-(keep vector layers editable and separately identify embedded images).
+(both 100% pure-vector, zero `<filter>` drop shadows, and zero empty SaaS
+text cards):
 
 - **Style 1 — Crisp Technical (`ICML / NeurIPS / ICLR` favorite):** Pure white
   canvas, sharp or subtle technical corners (`rx = 1.5–3.0`), crisp `#1A1A1A`
@@ -110,7 +118,7 @@ Real top-conference papers span **two authentic academic aesthetic styles**
 | Oversized SaaS bento pills (`rx > 12`) filled with bullet text & emojis | **Style 1:** `rx = 1.5–3.0` dashed frames; **Style 2:** `rx = 8–10` outer `stage_banner_box` packed with dense scientific primitives |
 | Drop shadows (`feDropShadow`, PPT shadows) & glossy/neon gradients | Pure `#FFFFFF` canvas, flat crisp strokes (`0.9–1.15 pt`), **zero `<filter>` tags** |
 | Dark CTA pill buttons & status badges | Clean editorial callouts, inline `corner_badge` (`❄️`/`🔥`), or `slider_gate` gauges |
-| Wiring | Hidden connections | Orthogonal module-data wires, directed or curved concept relations as appropriate |
+| Rainbow arrows (every wire a random hue) | Pure black / semantic-accent 90° orthogonal wires inside stages + optional neutral `block_arrow` between macro stages |
 | Verbose micro-copy ("No router · No overhead...") | Visual cues (`K−k skip`, `✓`/`✗` table, visual equations) + one concise takeaway |
 | Raw OS emojis (inconsistent cross-platform fonts) | Hand-crafted pure-vector SVG primitives & mascots (`svg_primitives.py`) |
 
@@ -148,10 +156,10 @@ Calculate the exact printed scale factor **before** choosing SVG coordinates:
 $$\text{scale} = \frac{\text{LaTeX } \backslash\text{textwidth (pt)}}{\text{SVG width (px)} \times 0.75} \quad \text{or directly} \quad \text{pt}_{\text{printed}} \approx \text{px}_{\text{svg}} \times \frac{\backslash\text{textwidth (pt)}}{\text{SVG width (px)}}$$
 
 ### Compact Whitespace Budget (Tight, Full, Zero Dead Voids)
-- **Example full-width canvas (verify actual placement, `\textwidth = 6.75 in = 486 pt`):**
+- **Recommended two-column canvas (ICML / CVPR / ACL, `\textwidth = 6.75 in = 486 pt`):**
   **`1080 × 445–475 px`** (`scale = 0.45×`) — trim unused vertical padding rather than stretching to `520+ px`.
 - **Tight padding & gaps:** Panel internal padding **`10–12 px`**; inter-module horizontal/vertical gaps **`8–14 px`**. Reinvest saved space by enlarging core innovative blocks, micro-plots, and equations (`+15%–25%`).
-- **Automated density check:** Run `python scripts/svg_tool.py density --input diagram.png` to verify bounding-box fill (`>= 84%`), visual ink coverage (`>= 22%`), and zero empty void tiles.
+- **Automated density check:** Run `python3 scripts/svg_tool.py density --input diagram.png` to verify bounding-box fill (`>= 84%`), visual ink coverage (`>= 22%`), and zero empty void tiles.
 
 ### 3-Tier Visual Weight Hierarchy (Highlight Core Innovation Immediately)
 
@@ -164,14 +172,11 @@ Structure every diagram into **3 deliberate visual tiers**:
 | **Tier 2 · Standard Backbones / Aux** | Frozen ViT/LLM, standard Conv/Decoder, regular Loss | **Compact (`30%–40%` smaller)** | Fine stroke **`0.80–0.95 px`**; secondary wires `1.1–1.2 px` | Soft low-saturation fill or clean white so it recedes behind Tier 1 |
 | **Tier 3 · Inputs / Auxiliary Chrome** | Preprocessing tags, axes, legend | Minimal footprint | **`0.65–0.80 px`** hairlines or unboxed | Neutral slate/dark ink |
 
-For a 220 pt slot, reflow around 480 px and test at that exact width.
-The full-width density template does not apply to sparse evidence or causal figures.
-
 ### Print-Scale Font Targets (`scale = 0.45×` at `1080 px` width)
 - **Panel / stage headers (`(a)–(c)` or `(I)–(IV)`):** **`15.5–16.5 px`** → **`7.0–7.4 pt`** printed.
 - **Core equations & primary vector/math symbols:** **`15.0–17.0 px`** → **`6.8–7.6 pt`** printed (effortlessly legible at 100% zoom without zooming in!).
 - **Module titles, gate rows, bottom legend:** **`13.0–14.5 px`** → **`5.8–6.5 pt`** printed.
-- **Smallest body labels (`Cycle 1`, `Blank`, bar ticks, tags):** **`>= 11.6–12.5 px`** → **`>= 5.2–5.6 pt`** printed (**avoid sub-`11 px` body text**; only math subscripts/superscripts sit at `8.5–10.5 px`).
+- **Smallest body labels (`Cycle 1`, `Blank`, bar ticks, tags):** **`>= 11.5–12.5 px`** → **`>= 5.2–5.6 pt`** printed (**avoid sub-`11 px` body text**; only math subscripts/superscripts sit at `8.5–10.5 px`).
 - **Academic mascots & vector icons (`owl`, `cat`, `fox`, `robot`, `doctor`, `❄`, `🛡`, `⚡`):** Size visibly at **`scale = 1.20–1.50`** (`~18–26 px` on a `1080 px` canvas) so character expressions and icons stay crisp and recognizable at print scale rather than turning into tiny specks.
 - **Font pairing:** `Times New Roman, serif` (with italic math variables) for
   titles, equations, and legend; `Helvetica, Arial, sans-serif` (weight 600–700)
@@ -219,11 +224,10 @@ Inspect `diagram.png`, cropped zooms of **both** dense wire corridors **and**
 micro-chart/formula-strip boundaries, and the compiled LaTeX page PNG against
 every item below before declaring completion:
 
-- [ ] Check live text, vector objects and every embedded image by region.
-      A small causal diagram can be entirely vector. Any number of paths
-      can surround a flattened screenshot. Compare PDF text extraction and
-      image placements with the source. Check icons, arrows and marks at
-      actual size and in grayscale. Document uncertain provenance.
+- [ ] **Layer-verified pure-vector & PDF audit:** `svg_tool.py lint --pdf diagram.pdf`
+      confirms searchable live text, crisp vector geometry, zero `<filter>`
+      rasterization, and every embedded raster corresponds strictly to an
+      intentional domain photo/asset (never rely on path count alone).
 - [ ] **Zero overlaps, grazing, or clipping:** No text, descender (`p, y`), or
       subscript touches or crowds a border, shaded formula strip (`>= 6–8 px`
       vertical clearance), arrow tip, or adjacent label.

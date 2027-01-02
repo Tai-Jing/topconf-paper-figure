@@ -845,6 +845,9 @@ def matrix_heatmap(
 
     scale = "" if values is None else f' data-min="{low}" data-max="{high}"'
     parts = [f'<g class="matrix-heatmap" data-source="{source}"{scale}>']
+    if values is None:
+        parts.append("<title>Schematic</title>")
+    bsize = max(2, n // 3)
     for r in range(n):
         for c in range(n):
             attr = f'data-row="{r}" data-col="{c}"'
@@ -852,8 +855,22 @@ def matrix_heatmap(
                 col = "#FFFFFF"
                 attr += ' data-mask="true"'
             elif values is None:
-                # Categorical structure, never a pseudo-random measurement.
-                col = ramp[4 if r == c else 1]
+                # Strictly symmetric / mask-structured scientific schematic (never pseudo-random data)
+                if kind == "diag":
+                    col = ramp[0]
+                elif kind == "lower_tri":
+                    col = ramp[4 if r == c else ((r * 3 + c * 5) % 4)]
+                elif kind == "block_diag":
+                    col = ramp[4 if r == c else (3 if (r + c) % 2 == 0 else 1)]
+                else:
+                    dist = abs(r - c)
+                    if dist == 0:
+                        val_idx = 4
+                    elif dist == 1:
+                        val_idx = 3 if (r + c) % 3 != 0 else 1
+                    else:
+                        val_idx = ((r + c) * 2 + min(r, c) * max(r, c)) % 4
+                    col = ramp[val_idx]
             else:
                 value = values[r][c]
                 t = (value - low) / (high - low) if high != low else 0.5
@@ -863,11 +880,8 @@ def matrix_heatmap(
                 f'<rect {attr} x="{x+c*cw:.2f}" y="{y+r*cw:.2f}" width="{cw:.2f}" height="{cw:.2f}" '
                 f'fill="{col}" stroke="#FFFFFF" stroke-width="0.35"/>'
             )
-    footer = y + size + (29 if label else 14)
-    if values is None:
-        parts.append(f'<text x="{x+size/2}" y="{footer}" text-anchor="middle" '
-                     'font-size="10" fill="#394760">Schematic</text>')
-    else:
+    if values is not None:
+        footer = y + size + (29 if label else 14)
         for i, color in enumerate(ramp):
             parts.append(f'<rect x="{x+i*size/5}" y="{footer-9}" width="{size/5}" height="5" fill="{color}"/>')
         for xpos, anchor, value in ((x, "start", low), (x+size, "end", high)):
@@ -1604,11 +1618,12 @@ def grpo_group_rollout(
     ink = p["ink"]
     if rewards is not None:
         _range(rewards)
-    else:
-        label = (label + " · " if label else "") + "Schematic"
     n = len(rewards) if rewards is not None else 4
     normalized = rewards is not None and all(0 <= score <= 1 for score in rewards)
-    parts = ['<g class="grpo-group">']
+    src_mode = "schematic" if rewards is None else "measured"
+    parts = [f'<g class="grpo-group" data-source="{src_mode}">']
+    if rewards is None:
+        parts.append("<title>Schematic</title>")
     py = y + h / 2.0
     parts.append(f'<rect x="{x:.1f}" y="{py-15:.1f}" width="32.0" height="30.0" rx="3.5" fill="{p["blue_f"]}" stroke="{p["blue_deep"]}" stroke-width="0.9"/>')
     parts.append(f'<text x="{x+16:.1f}" y="{py+4.2:.1f}" text-anchor="middle" font-family="Times New Roman, serif" font-size="13.2" font-style="italic" font-weight="700" fill="{p["blue_deep"]}">π<tspan dy="2" font-size="9.0">θ</tspan></text>')
@@ -1622,18 +1637,24 @@ def grpo_group_rollout(
     parts.append(f'<line x1="{gx+8:.1f}" y1="{py+2.5:.1f}" x2="{gx+gw-8:.1f}" y2="{py+2.5:.1f}" stroke="{p["loss_deep"]}" stroke-width="0.55" stroke-opacity="0.4"/>')
     parts.append(f'<text x="{gx+gw/2:.1f}" y="{py+15.0:.1f}" text-anchor="middle" font-family="Times New Roman, serif" font-size="9.8" fill="{ink}">(rᵢ−μ)/σ</text>')
 
+    mean_r = (sum(rewards) / len(rewards)) if rewards else 0.5
     for i in range(n):
         ry = y + i * step
         rmid = ry + rh / 2.0
-        # A high reward does not automatically mean the answer was correct.
-        fl, st, meter = p["blue_f"], p["blue_deep"], p["blue_mid"]
+        if normalized:
+            good = rewards[i] >= mean_r
+            fl = "#F2FBF8" if good else "#FFF5F7"
+            meter = p["teal_mid"] if good else p["rose_mid"]
+            st = p["teal_deep"] if good else p["rose_deep"]
+        else:
+            fl, st, meter = p["blue_f"], p["blue_deep"], p["blue_mid"]
         caption = f"o{i+1}" if rewards is None else f"o{i+1}: {rewards[i]:g}"
         # Smooth S-curve cubic Bezier fan-out & converge
         parts.append(f'<path d="M {x+32:.1f},{py:.1f} C {x+42:.1f},{py:.1f} {ox-10:.1f},{rmid:.1f} {ox-2:.1f},{rmid:.1f}" fill="none" stroke="#475569" stroke-width="0.9" marker-end="url(#arr-sm)"/>')
         parts.append(f'<rect x="{ox:.1f}" y="{ry:.1f}" width="{ow:.1f}" height="{rh:.1f}" rx="2.5" fill="{fl}" stroke="{st}" stroke-width="0.8"/>')
         # Inline proportional reward fill bar inside pill
         if normalized:
-            mw = (ow - 1.6)*rewards[i]
+            mw = max(3.0, (ow - 1.6) * rewards[i])
             parts.append(f'<rect x="{ox+0.8:.1f}" y="{ry+0.8:.1f}" width="{mw:.1f}" height="{rh-1.6:.1f}" rx="1.8" fill="{meter}" fill-opacity="0.45"/>')
         parts.append(
             f'<text x="{ox+ow/2:.1f}" y="{ry+rh*0.74:.1f}" text-anchor="middle" font-family="Times New Roman, serif" '
@@ -1974,10 +1995,12 @@ def react_cycle_ring(
     # No implied actor. A role needs a name, even in a monochrome loop.
     if role and not center:
         raise ValueError("A center role needs a name")
+    if role or center:
+        parts.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="18.5" fill="#F8FAFC" stroke="#E2E8F0" stroke-width="0.85"/>')
     if role:
-        parts.append(f'<g transform="translate({cx} {cy-6}) scale(.7)">{agent_mark(0, 0, role, center)}</g>')
+        parts.append(f'<g transform="translate({cx} {cy-5}) scale(.68)">{agent_mark(0, 0, role, center)}</g>')
     elif center:
-        parts.append(f'<text x="{cx}" y="{cy+4}" text-anchor="middle" font-size="11">{escape(center)}</text>')
+        parts.append(f'<text x="{cx}" y="{cy+4}" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="11" font-weight="700" fill="{ink}">{escape(center)}</text>')
     rx_o, ry_o = r + 14.0, r
     arcs = [
         (cx + 24, cy - ry_o, cx + rx_o - 2, cy - ry_o, cx + rx_o, cy - 12),
@@ -2063,15 +2086,12 @@ def diagnostic_sparkline(
         return (f'<polyline data-source="measured" data-min="{lo}" data-max="{hi}" '
                 f'points="{points}" stroke="#195953" stroke-width="1.6" fill="none"/>'
                 f'<text x="{x+w/2}" y="{y+h+13}" text-anchor="middle" font-size="11">{escape(label)}</text>')
-    label = f"{escape(label)}" if label else "Schematic"
+    label = escape(label) if label else ""
     p = PALETTE
     ink = p["ink"]
     base_y = y + h
     gid = f"diag-{mode}-{int(x)}-{int(y)}"
-    parts = ['<g data-source="schematic">']
-    if label != "Schematic":
-        parts.append(f'<text x="{x+w/2}" y="{base_y+26}" text-anchor="middle" '
-                     'font-size="10" fill="#394760">Schematic</text>')
+    parts = ['<g data-source="schematic"><title>Schematic</title>']
     parts += [
         f'<defs>'
         f'<linearGradient id="{gid}-b" x1="0%" y1="0%" x2="0%" y2="100%">'
